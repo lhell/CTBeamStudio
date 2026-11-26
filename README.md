@@ -135,7 +135,8 @@ Streamlit's first-run email prompt blocks a non-interactive start.
 ## Usage
 
 1. **Start the app:** `streamlit run src/visualization/app.py`
-2. **Load data:** enter a DICOM folder path in the sidebar, or start without data to
+2. **Load data:** enter a DICOM folder path in the sidebar (or pick one with the
+   📂 Browse… button), or start without data to
    get the built-in demo phantom
 3. **Viewer tab:** scroll through slices, set a window preset, and switch to 3D to see
    the volume inside the gantry with the geometry overlay (show/hide it and its

@@ -41,7 +41,7 @@ Unstrukturierte neue Nummern ab `T-111` werden nicht mehr vergeben.
 | 8 | Forward Projection & Attenuation | T-61 – T-63, T-79, T-80, T-108, T-08-01, T-08-02 |
 | 9 | Sinogram & Messdaten | T-64 – T-66, T-90, T-92, T-93, T-98, T-102 |
 | 10 | Vergleich simuliert vs. gemessen | T-67 – T-69 |
-| 11 | App & Viewer (Integration, Layout, 3D) | T-70, T-82 – T-89, T-94 – T-97, T-99 – T-101, T-103, T-109, T-110, T-11-01 – T-11-11 |
+| 11 | App & Viewer (Integration, Layout, 3D) | T-70, T-82 – T-89, T-94 – T-97, T-99 – T-101, T-103, T-109, T-110, T-11-01 – T-11-12 |
 | 12 | Release Readiness | T-104 – T-107 |
 | – | Research-Backlog | T-75 – T-77 |
 
@@ -910,6 +910,13 @@ vorgefunden, wandert der Eintrag, nie die Nummer.
 - **Abhängig von:** T-11-01
 - **Akzeptanz:** Zoom + Scroll werden pro Slot gespeichert und nach iframe-Neuaufbau wiederhergestellt; Doppelklick resettet; `AppTest` kann iframes nicht treiben — Browser-Verifikation nötig; Suite grün, 0 Skips; Lint sauber.
 - **Status:** ✅ Done (Nov 26, 2026) — Browser-Verifikation (Port 8514, Demo-Phantom, Sinogram Inspection): Ctrl+Rad zoomt (100 → 115 → 132,25 %), Zoom hält über die Poller-Reruns eines laufenden FP (26 s) und den Drain-Rerun; iframe-Neuaufbau simuliert (Element ersetzt, frisches Dokument via `performance.timeOrigin` bestätigt) → Zoom aus `localStorage` wiederhergestellt (132,25 %). Ein Unit-Test pinnt die Schlüssel pro Slot. Test-Bar 422 → 423; Lint sauber.
+### `[x]` T-11-12 — Native Ordner-/Datei-Dialoge (Explorer-Popup) für DICOM- und Messungs-Pfade
+- **Ziel:** Browse-Buttons neben den Pfad-Textfeldern, die native Windows-Dialoge (tkinter `filedialog`) öffnen: Ordner-Dialog im Image-Expander (DICOM), 📁 Folder / 📄 File im Measurements-Expander (.npy/.nii-Filter). Die Textfelder bleiben Source of Truth — die Auswahl landet per `on_click`-Callback in deren Session-State, Auto-Scan/Load laufen unverändert weiter.
+- **Hintergrund:** Handgetippte Pfade sind fehleranfällig; Audit-Findling #14 bemerkte, dass README „folder picker" versprach, die UI aber ein Textfeld ist. Der Tk-Root wird pro Aufruf frisch erzeugt (`withdraw`, `-topmost`, `destroy` im `finally`) — das stabile Muster für Streamlit-Non-Main-Threads; ohne Display (headless/CI) liefert der Picker `None` statt zu crashen.
+- **Dateien:** `src/visualization/path_picker.py` (neu), `src/visualization/sidebar.py`, `src/visualization/projection_panel.py`, `tests/unit/test_path_picker.py` (neu), `README.md`, `docs/plan.md`
+- **Abhängig von:** —
+- **Akzeptanz:** 📂 Browse… schreibt den gewählten Ordner in `data_path` (Auto-Scan greift wie bei manueller Eingabe); 📁/📄 schreiben in `sinogram_path`; Abbrechen ändert getippte Pfade nicht; headless → `None`; Tk-Root immer zerstört; 8 neue Tests mit gefakten Dialogen, Suite 0 Skips; Lint sauber.
+- **Status:** ✅ Done (Nov 26, 2026) — 4 Unit-Tests für den Picker (Dialog-Verdrahtung, Filetypes, headless `None`, Cancel + Root-Lifecycle) + 4 Callback-Tests (speichern/abbrechen, beide Expander). Suite 431 / 0 skipped; Lint sauber. Die 4 `test_release_push`-Tests scheitern in dieser Shell an fehlendem `bash` auf dem PATH (dokumentierter Umweltfall, nicht taskbezogen). Der Klick auf den nativen Dialog selbst ist automatisiert nicht prüfbar (natives OS-Fenster, kein AppTest) — Buttons-Rendering im Browser verifiziert, Dialog-Klickthrough manuell zu bestätigen.
 
 ## Phase 12 — Release Readiness (Nov 13, 2026)
 

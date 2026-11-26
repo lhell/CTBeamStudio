@@ -13,6 +13,7 @@ import numpy as np
 
 from backend.geometry import ProjectionGeometry
 from backend.loaders.sinogram import SelectionConfig, resolve_indices
+from visualization import path_picker
 from visualization.geometry_cache import save_cached_geometry
 
 
@@ -510,6 +511,34 @@ def apply_axis_order_change(sinogram, axis_order: tuple[str, str, str]):
     return True
 
 
+def _browse_measurement_folder() -> None:
+    """on_click handler: store a natively picked folder in `sinogram_path`.
+
+    Click callbacks run before the widgets instantiate, so writing the
+    text field's session-state key here is safe; a cancelled dialog
+    (None) must keep the hand-typed path untouched. Streamlit is imported
+    lazily to keep the helpers importable without it.
+    """
+    import streamlit as st
+
+    picked = path_picker.pick_folder(
+        initial=st.session_state.get("sinogram_path") or ""
+    )
+    if picked:
+        st.session_state["sinogram_path"] = picked
+
+
+def _browse_measurement_file() -> None:
+    """on_click handler: store a natively picked measurement file."""
+    import streamlit as st
+
+    picked = path_picker.pick_measurement_file(
+        initial=st.session_state.get("sinogram_path") or ""
+    )
+    if picked:
+        st.session_state["sinogram_path"] = picked
+
+
 def render_measurement_sidebar() -> None:
     """Sidebar section for loading measured projection / sinogram data."""
     import streamlit as st
@@ -524,6 +553,31 @@ def render_measurement_sidebar() -> None:
             key="sinogram_path",
             placeholder=r"e.g. C:\data\projections",
         )
+        # Native pickers (T-11-12): the field accepts a folder (DICOM
+        # projections) or a file (.npy/NIfTI), so it gets one picker each.
+        folder_col, file_col = st.columns(2)
+        with folder_col:
+            st.button(
+                "📁 Folder",
+                key="browse_sinogram_folder",
+                on_click=_browse_measurement_folder,
+                use_container_width=True,
+                help=(
+                    "Opens a native folder picker on the machine running "
+                    "this app (local single-user use)."
+                ),
+            )
+        with file_col:
+            st.button(
+                "📄 File",
+                key="browse_sinogram_file",
+                on_click=_browse_measurement_file,
+                use_container_width=True,
+                help=(
+                    "Opens a native file picker on the machine running "
+                    "this app (local single-user use)."
+                ),
+            )
         axis_order = st.selectbox(
             "File axis order",
             AXIS_ORDERS,

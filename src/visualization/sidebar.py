@@ -6,7 +6,7 @@ from pathlib import Path
 import streamlit as st
 
 from backend.loaders.dicom import scan_series
-from visualization import action_queue
+from visualization import action_queue, path_picker
 from visualization.actions import (
     enqueue_series,
     render_developer_options,
@@ -89,6 +89,18 @@ def render_sidebar():
     return volume, projection_geometry
 
 
+def _browse_dicom_folder() -> None:
+    """on_click handler: store the natively picked folder in `data_path`.
+
+    Click callbacks run before the widgets instantiate, so writing the
+    text field's session-state key here is safe; a cancelled dialog
+    (None) must keep the hand-typed path untouched.
+    """
+    picked = path_picker.pick_folder(initial=st.session_state.get("data_path") or "")
+    if picked:
+        st.session_state["data_path"] = picked
+
+
 def _render_image_section():
     """Render the image/DICOM loading section as a collapsible block.
 
@@ -104,6 +116,19 @@ def _render_image_section():
             "DICOM Folder",
             placeholder=r"Your DICOM folder...",
             key="data_path",
+        )
+        # Native folder picker (T-11-12): the picked folder lands in the
+        # text field's session state, so the auto-scan below treats it
+        # exactly like a hand-typed path.
+        st.button(
+            "📂 Browse…",
+            key="browse_data_path",
+            on_click=_browse_dicom_folder,
+            use_container_width=True,
+            help=(
+                "Opens a native folder picker on the machine running this "
+                "app (local single-user use)."
+            ),
         )
 
         # Initialize session state for series list

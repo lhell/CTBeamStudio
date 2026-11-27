@@ -116,12 +116,18 @@ def render_empty_state() -> None:
             st.rerun()
 
     if st.button("Load Demo Phantom", key="empty_load_demo"):
+        from visualization.phantom import DEMO_PHANTOM_LABELS
         from visualization.sidebar import load_demo_volume
 
+        # The sidebar's phantom selectbox (key "demo_phantom") may not have
+        # rendered yet on the very first run; .get falls back to the default.
+        phantom = st.session_state.get("demo_phantom", "shepp-logan")
+        if phantom not in DEMO_PHANTOM_LABELS:
+            phantom = "shepp-logan"
         with st.spinner(
             "Loading demo phantom (forward projection + scatter + noise)..."
         ):
-            load_demo_volume()
+            load_demo_volume(phantom)
         st.rerun()
 
 

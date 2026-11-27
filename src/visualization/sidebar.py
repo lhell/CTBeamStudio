@@ -301,31 +301,35 @@ def should_startup_load() -> bool:
     return False
 
 
-def load_demo_volume():
-    """Load the synthetic demo phantom with its coherent dummy measurement.
+def load_demo_volume(phantom: str = "shepp-logan"):
+    """Load the selected demo phantom with its coherent dummy measurement.
 
-    The demo is a self-contained trio (T-93): the Shepp-Logan phantom, a
-    dummy CBCT geometry that sees the whole head, and a synthetic measured
-    sinogram (forward projection + Poisson noise; scatter is switched off
-    for now — T-11-05 — because its 25 mm blur halo read as a geometric
-    misalignment against the simulated side). Seeding them together makes
-    the Sinogram Inspection comparison live immediately, without real
-    scanner data. The ideal forward projection is disk-cached, so this
-    costs ~3.5 s after the first generation (~13-23 s fresh).
+    The demo is a self-contained trio (T-93): the phantom volume, a dummy
+    CBCT geometry that sees it, and a synthetic measured sinogram. The
+    Shepp-Logan head gets the light scatter (T-11-06) + Poisson noise; the
+    geometry-check phantoms (Kugelwald, single voxel — T-11-13) get pure
+    line integrals, so their measured-vs-simulated comparison is exact.
+    Seeding them together makes the Sinogram Inspection comparison live
+    immediately, without real scanner data. The ideal forward projection is
+    disk-cached per phantom, so this costs ~3.5 s after the first
+    generation (~13-23 s fresh for the head).
     """
     from visualization.phantom import (
+        DEMO_PHANTOM_LABELS,
         DEMO_SCATTER_SIGMA_MM,
         DEMO_SPR,
         create_dummy_measured_sinogram,
     )
 
     dummy = create_dummy_measured_sinogram(
-        spr=DEMO_SPR, scatter_sigma_mm=DEMO_SCATTER_SIGMA_MM
+        phantom=phantom, spr=DEMO_SPR, scatter_sigma_mm=DEMO_SCATTER_SIGMA_MM
     )
     st.session_state["volume"] = dummy.volume
     st.session_state["demo_mode"] = True
     st.session_state["series"] = _series_stub(
-        "Demo Phantom (Shepp-Logan)", "Demo", dummy.volume.n_slices
+        f"Demo Phantom ({DEMO_PHANTOM_LABELS[phantom].split(' (')[0]})",
+        "Demo",
+        dummy.volume.n_slices,
     )
     st.session_state["projection_geometry"] = dummy.geometry
     st.session_state["geometry_is_default"] = False

@@ -259,6 +259,102 @@ def create_demo_volume(
 
 
 # ---------------------------------------------------------------------------
+# Geometry-check phantoms: single voxel + "Kugelwald" sphere forest (T-11-13)
+# ---------------------------------------------------------------------------
+
+# 64^3 volumes, 1 mm spacing, centered on the rotation axis (origin chosen so
+# the center voxel sits at the world origin — same convention the DICOM
+# roundtrip in tests/unit/test_single_voxel_projection.py verifies).
+CHECK_SIZE = 64
+CHECK_ORIGIN = (-31.0, -32.0, -32.0)
+CHECK_SPACING = (1.0, 1.0, 1.0)
+
+# (radius_mm, angle_deg, z_mm) — 8 ring spheres + the center sphere. The
+# ring angles carry a +12 deg global rotation (verified numerically) so that
+# no two spheres share a line of sight in any of the 8 demo views (min
+# projected separation 11 px), while all 3D distances to the center stay
+# unique (min gap 1.4 mm) — every sphere is identifiable by its distance.
+KUGELWALD_SPHERES_MM = (
+    (10.0, 34.5, -8.0),
+    (12.0, 79.5, 8.0),
+    (16.0, 124.5, -8.0),
+    (18.0, 169.5, 8.0),
+    (22.0, 214.5, -8.0),
+    (24.0, 259.5, 8.0),
+    (26.0, 304.5, -8.0),
+    (28.0, 349.5, 8.0),
+    (0.0, 0.0, 0.0),
+)
+KUGELWALD_SPHERE_HU = 1000.0
+KUGELWALD_RADIUS_VOX = 1.5
+SINGLE_VOXEL_HU = 500.0
+
+
+def _check_volume(array: np.ndarray, phantom: str) -> Volume:
+    return Volume(
+        array=array,
+        spacing=CHECK_SPACING,
+        origin=CHECK_ORIGIN,
+        meta={"unit": "HU", "phantom": phantom},
+    )
+
+
+def create_single_voxel_hu() -> Volume:
+    """64^3 HU volume with exactly one dense voxel at the world origin.
+
+    The sharpest geometry probe: its projection must land on the detector
+    center at every gantry angle. The voxel sits at loaded index (32, 32, 31)
+    — the position the DICOM roundtrip in
+    ``tests/unit/test_single_voxel_projection.py`` verifies.
+    """
+    hu = np.full((CHECK_SIZE,) * 3, -1000.0, dtype=np.int16)
+    hu[CHECK_SIZE // 2, CHECK_SIZE // 2, CHECK_SIZE // 2 - 1] = np.int16(
+        SINGLE_VOXEL_HU
+    )
+    return _check_volume(hu, "single-voxel")
+
+
+def create_kugelwald_hu() -> Volume:
+    """ "Kugelwald" sphere forest: 9 spheres, unique distance to the center.
+
+    One sphere on the rotation axis and 8 on a ring (radii 10..28 mm, z
+    alternating +/-8 mm); see ``KUGELWALD_SPHERES_MM`` for the layout and its
+    separation guarantees.
+    """
+    hu = np.full((CHECK_SIZE,) * 3, -1000.0, dtype=np.int16)
+    zz, yy, xx = np.mgrid[0:CHECK_SIZE, 0:CHECK_SIZE, 0:CHECK_SIZE]
+    for radius, a_deg, z_mm in KUGELWALD_SPHERES_MM:
+        a = np.deg2rad(a_deg)
+        wx, wy = radius * np.cos(a), radius * np.sin(a)
+        cz = int(round(z_mm - CHECK_ORIGIN[2]))
+        cy = int(round(wy - CHECK_ORIGIN[1]))
+        cx = int(round(wx - CHECK_ORIGIN[0]))
+        mask = (zz - cz) ** 2 + (yy - cy) ** 2 + (xx - cx) ** 2 <= (
+            KUGELWALD_RADIUS_VOX**2
+        )
+        hu[mask] = np.int16(KUGELWALD_SPHERE_HU)
+    return _check_volume(hu, "kugelwald")
+
+
+# Demo phantom registry (T-11-13): the choice behind the demo phantom
+# selectbox. Geometry-check phantoms ("kugelwald", "single-voxel") get a
+# clean measured sinogram (pure line integrals — no scatter, no noise) so
+# the measured-vs-simulated comparison is exact by construction.
+DEMO_PHANTOM_LABELS = {
+    "shepp-logan": "Shepp-Logan head (standard demo)",
+    "kugelwald": "Kugelwald spheres (geometry check)",
+    "single-voxel": "Single voxel (geometry check)",
+}
+GEOMETRY_CHECK_PHANTOMS = ("kugelwald", "single-voxel")
+# Per-phantom cache files for the ideal forward projection.
+DEMO_FP_CACHE = {
+    "shepp-logan": Path("data/cache/dummy_fp_standard.npz"),
+    "kugelwald": Path("data/cache/dummy_fp_kugelwald.npz"),
+    "single-voxel": Path("data/cache/dummy_fp_single_voxel.npz"),
+}
+
+
+# ---------------------------------------------------------------------------
 # Dummy measured sinogram: Shepp-Logan forward projection + scatter + noise
 # ---------------------------------------------------------------------------
 
@@ -300,40 +396,61 @@ class DummyMeasurement:
     params: dict
 
 
-def create_dummy_geometry() -> ProjectionGeometry:
-    """Dummy CBCT geometry sized to the standard Shepp-Logan head.
+def create_dummy_geometry(phantom: str = "shepp-logan") -> ProjectionGeometry:
+    """Dummy CBCT geometry sized to the selected demo phantom.
 
-    The default 64-row detector covers only ~32 mm of z at the isocenter
-    (64 rows x 1 mm x SID/SDD), which would crop the ~180 mm tall head to
-    a slab. This geometry uses 192 rows x 2 mm (collimation 384 mm at the
-    detector), covering 192 mm of z at the isocenter — the whole head plus
-    margin — while the 512 columns x 1 mm cover the 192 mm wide FOV
-    in-plane.
+    Shepp-Logan head: the default 64-row detector covers only ~32 mm of z at
+    the isocenter (64 rows x 1 mm x SID/SDD), which would crop the ~180 mm
+    tall head to a slab — this geometry uses 192 rows x 2 mm (collimation
+    384 mm at the detector), covering 192 mm of z at the isocenter, while the
+    512 columns x 1 mm cover the 192 mm wide FOV in-plane.
+
+    Geometry-check phantoms (Kugelwald / single voxel, 64^3 mm volumes): the
+    default detector (512 x 64 x 1 mm) with **8 projections per rotation**
+    (45 deg steps) — the same 8 views the geometry tests pin, so the demo's
+    measured sinogram and a full-geometry forward projection reproduce each
+    other exactly.
+
+    Parameters
+    ----------
+    phantom : str
+        One of ``DEMO_PHANTOM_LABELS``.
 
     Returns
     -------
     ProjectionGeometry
-        60 views per rotation, circular scan (pitch 0).
+        Circular scan (pitch 0) sized to the phantom.
     """
     from backend.geometry import ProjectionGeometry
 
-    return ProjectionGeometry(
-        sdd=1000.0,
-        sid=500.0,
-        n_det_cols=512,
-        n_det_rows=192,
-        det_col_spacing_mm=1.0,
-        det_row_spacing_mm=2.0,
-        projections_per_rotation=60,
-        source="dummy (Shepp-Logan head)",
+    if phantom == "shepp-logan":
+        return ProjectionGeometry(
+            sdd=1000.0,
+            sid=500.0,
+            n_det_cols=512,
+            n_det_rows=192,
+            det_col_spacing_mm=1.0,
+            det_row_spacing_mm=2.0,
+            projections_per_rotation=60,
+            source="dummy (Shepp-Logan head)",
+        )
+    if phantom in GEOMETRY_CHECK_PHANTOMS:
+        return ProjectionGeometry(
+            projections_per_rotation=8,
+            source=f"dummy ({phantom})",
+        )
+    raise ValueError(
+        f"unknown phantom {phantom!r}; expected one of {sorted(DEMO_PHANTOM_LABELS)}"
     )
 
 
-def _fp_fingerprint(geometry: ProjectionGeometry, energy_kev: float) -> str:
+def _fp_fingerprint(
+    geometry: ProjectionGeometry, energy_kev: float, phantom: str = "shepp-logan"
+) -> str:
     """Stable hash over everything that changes the ideal projection."""
     payload = {
         "version": DUMMY_CACHE_VERSION,
-        "phantom": "shepp-logan-3d-standard",
+        "phantom": phantom,
         "energy_kev": float(energy_kev),
         "geometry": asdict(geometry),
     }
@@ -373,6 +490,7 @@ def create_dummy_measured_sinogram(
     geometry: Optional[ProjectionGeometry] = None,
     *,
     volume: Optional[Volume] = None,
+    phantom: str = "shepp-logan",
     energy_kev: float = 70.0,
     spr: float = 0.3,
     scatter_sigma_mm: float = 25.0,
@@ -383,17 +501,15 @@ def create_dummy_measured_sinogram(
     cache_path: Optional[Path] = None,
 ) -> DummyMeasurement:
     """
-    Synthesize a dummy 'measured' sinogram for the Shepp-Logan phantom.
+    Synthesize a dummy 'measured' sinogram for the selected demo phantom.
 
     The measurement is simulated in three steps:
 
-    1. Forward projection of the 3D Shepp-Logan phantom (standard physical
-       size, ~138 x 184 x 180 mm, centered on the rotation axis so the whole
-       head is inside the cone) at ``energy_kev`` -> ideal line integrals.
-       This is the only expensive step (~10 s on CPU), so it is cached on
-       disk under ``data/cache/`` and reused while phantom, geometry and
-       energy are unchanged. Only the standard phantom (``volume=None``) is
-       cached; a custom ``volume`` always re-projects.
+    1. Forward projection of the phantom at ``energy_kev`` -> ideal line
+       integrals. This is the only expensive step, so it is cached on disk
+       under ``data/cache/`` per phantom and reused while phantom, geometry
+       and energy are unchanged. Only the standard phantoms (``volume=None``)
+       are cached; a custom ``volume`` always re-projects.
     2. Scatter: a Gaussian-blurred copy of the primary transmittance, added
        in the intensity domain with scatter-to-primary ratio ``spr``. The
        blur width ``scatter_sigma_mm`` is given at the detector and converted
@@ -404,22 +520,33 @@ def create_dummy_measured_sinogram(
        per ray. Rays that would see fewer than one photon floor at one count
        (photon starvation).
 
+    Geometry-check phantoms (``kugelwald``, ``single-voxel``) skip steps 2
+    and 3 entirely: their measured sinogram is the pure, noise-free line
+    integral, so the measured-vs-simulated comparison is exact by
+    construction. Their ``spr``/``scatter_sigma_mm``/``i0`` arguments are
+    ignored.
+
     Parameters
     ----------
     geometry : ProjectionGeometry, optional
-        None uses :func:`create_dummy_geometry`, sized so the whole standard
-        head is inside the cone.
+        None uses :func:`create_dummy_geometry` for the selected phantom.
     volume : Volume, optional
-        Phantom to project; None uses the standard-size
-        :func:`create_shepp_logan_hu` volume.
+        Phantom to project; None uses the selected demo phantom's standard
+        volume.
+    phantom : str
+        One of ``DEMO_PHANTOM_LABELS``; selects volume, geometry and the
+        per-phantom disk cache.
     energy_kev : float
         Monoenergetic energy for the HU -> 1/mm conversion.
     spr : float
-        Scatter-to-primary ratio (0 disables scatter).
+        Scatter-to-primary ratio (0 disables scatter). Ignored for the
+        geometry-check phantoms (always clean).
     scatter_sigma_mm : float
-        Scatter blur width in mm at the detector.
+        Scatter blur width in mm at the detector. Ignored for the
+        geometry-check phantoms.
     i0 : float
-        Incident photons per ray (dose; sets the noise level).
+        Incident photons per ray (dose; sets the noise level). Ignored for
+        the geometry-check phantoms.
     seed : int, optional
         RNG seed for reproducibility; None gives fresh noise per call.
     use_cuda : bool
@@ -428,7 +555,8 @@ def create_dummy_measured_sinogram(
         Whether the ideal projection may be read from / written to the disk
         cache.
     cache_path : Path, optional
-        Cache file override (tests); None uses ``DUMMY_FP_CACHE``.
+        Cache file override (tests); None uses the per-phantom cache under
+        ``data/cache/``.
 
     Returns
     -------
@@ -449,19 +577,35 @@ def create_dummy_measured_sinogram(
         raise ValueError("scatter_sigma_mm must not be negative")
     if i0 <= 0:
         raise ValueError("i0 must be positive")
+    if phantom not in DEMO_PHANTOM_LABELS:
+        raise ValueError(
+            f"unknown phantom {phantom!r}; expected one of "
+            f"{sorted(DEMO_PHANTOM_LABELS)}"
+        )
+    # Geometry-check phantoms get a clean measured sinogram (pure line
+    # integrals): no scatter, no noise — the comparison against a fresh
+    # forward projection is then exact by construction.
+    clean = phantom in GEOMETRY_CHECK_PHANTOMS
 
     if geometry is None:
-        geometry = create_dummy_geometry()
+        geometry = create_dummy_geometry(phantom)
 
-    cache_file = cache_path if cache_path is not None else DUMMY_FP_CACHE
+    cache_file = cache_path if cache_path is not None else DEMO_FP_CACHE[phantom]
     cacheable = volume is None and use_cache
     if volume is None:
-        # Standard physical size: ~138 x 184 x 180 mm head in a 192 mm FOV,
-        # centered on the rotation axis so the whole head is inside the cone
-        # (create_shepp_logan_hu centers its origin since T-95).
-        volume = create_shepp_logan_hu()
+        if phantom == "shepp-logan":
+            # Standard physical size: ~138 x 184 x 180 mm head in a 192 mm
+            # FOV, centered on the rotation axis so the whole head is inside
+            # the cone (create_shepp_logan_hu centers its origin since T-95).
+            volume = create_shepp_logan_hu()
+        elif phantom == "kugelwald":
+            volume = create_kugelwald_hu()
+        else:
+            volume = create_single_voxel_hu()
 
-    fingerprint = _fp_fingerprint(geometry, energy_kev) if cacheable else None
+    fingerprint = (
+        _fp_fingerprint(geometry, energy_kev, phantom=phantom) if cacheable else None
+    )
     ideal = _load_cached_fp(cache_file, fingerprint)
     fp_from_cache = ideal is not None
     if ideal is None:
@@ -474,22 +618,25 @@ def create_dummy_measured_sinogram(
         if cacheable and PARALLELPROJ_AVAILABLE:
             _save_cached_fp(cache_file, ideal, fingerprint)
 
-    # Primary transmittance with I0 = 1, then scatter + quantum noise.
-    primary = np.exp(-ideal)
-    if spr > 0.0 and scatter_sigma_mm > 0.0:
-        sigma_px = (
-            0.0,  # no blur along the projection axis: scatter is per-frame
-            scatter_sigma_mm / float(geometry.det_row_spacing_mm),
-            scatter_sigma_mm / float(geometry.det_col_spacing_mm),
-        )
-        scatter = spr * gaussian_filter(primary, sigma=sigma_px, mode="nearest")
+    if clean:
+        measured = ideal
     else:
-        scatter = np.zeros_like(primary)
+        # Primary transmittance with I0 = 1, then scatter + quantum noise.
+        primary = np.exp(-ideal)
+        if spr > 0.0 and scatter_sigma_mm > 0.0:
+            sigma_px = (
+                0.0,  # no blur along the projection axis: scatter is per-frame
+                scatter_sigma_mm / float(geometry.det_row_spacing_mm),
+                scatter_sigma_mm / float(geometry.det_col_spacing_mm),
+            )
+            scatter = spr * gaussian_filter(primary, sigma=sigma_px, mode="nearest")
+        else:
+            scatter = np.zeros_like(primary)
 
-    lam = (primary + scatter).astype(np.float64) * float(i0)
-    rng = np.random.default_rng(seed)
-    counts = rng.poisson(lam)
-    measured = (-np.log(np.maximum(counts, 1) / float(i0))).astype(np.float32)
+        lam = (primary + scatter).astype(np.float64) * float(i0)
+        rng = np.random.default_rng(seed)
+        counts = rng.poisson(lam)
+        measured = (-np.log(np.maximum(counts, 1) / float(i0))).astype(np.float32)
 
     sinogram = SinogramData(
         data=measured,
@@ -501,11 +648,12 @@ def create_dummy_measured_sinogram(
         format="synthetic",
     )
     params = {
+        "phantom": phantom,
         "energy_kev": energy_kev,
-        "spr": spr,
+        "spr": 0.0 if clean else spr,
         "scatter_sigma_mm": scatter_sigma_mm,
-        "i0": i0,
-        "seed": seed,
+        "i0": None if clean else i0,
+        "seed": None if clean else seed,
         "fp_from_cache": fp_from_cache,
     }
     return DummyMeasurement(

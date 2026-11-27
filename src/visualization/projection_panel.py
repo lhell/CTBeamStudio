@@ -15,6 +15,7 @@ from backend.geometry import ProjectionGeometry
 from backend.loaders.sinogram import SelectionConfig, resolve_indices
 from visualization import path_picker
 from visualization.geometry_cache import save_cached_geometry
+from visualization.phantom import DEMO_PHANTOM_LABELS
 
 
 def prepare_projection_volume(volume, energy_kev: float):
@@ -667,14 +668,21 @@ def render_measurement_sidebar() -> None:
         st.divider()
         st.caption(
             "No measurement file at hand? Generate a coherent dummy pair: "
-            "3D Shepp-Logan phantom (standard head size), a dummy geometry "
-            "that sees the whole head, and a forward projection with "
-            "scatter and Poisson noise."
+            "phantom volume, a dummy geometry that sees it, and a synthetic "
+            "measured sinogram. The geometry-check phantoms (Kugelwald, "
+            "single voxel) are pure line integrals — no scatter, no noise — "
+            "so measured and simulated match exactly."
+        )
+        phantom = st.selectbox(
+            "Demo phantom",
+            options=tuple(DEMO_PHANTOM_LABELS),
+            format_func=DEMO_PHANTOM_LABELS.get,
+            key="demo_phantom",
         )
         if st.button("🎲 Generate dummy measurement", key="dummy_measurement"):
             from visualization.actions import enqueue_dummy_measurement
 
-            enqueue_dummy_measurement(session_token())
+            enqueue_dummy_measurement(session_token(), phantom=phantom)
 
 
 def render_geometry_tab(geometry: Optional[ProjectionGeometry]) -> None:

@@ -211,7 +211,7 @@ def apply_measurements(sinogram, state: MutableMapping) -> str:
 # --- Dummy measurement -------------------------------------------------------
 
 
-def enqueue_dummy_measurement(session: str) -> str:
+def enqueue_dummy_measurement(session: str, phantom: str = "shepp-logan") -> str:
     def make_run(item):
         def run():
             from visualization.phantom import (
@@ -220,10 +220,13 @@ def enqueue_dummy_measurement(session: str) -> str:
                 create_dummy_measured_sinogram,
             )
 
-            # Light scatter, like load_demo_volume (T-11-06): the shared
-            # demo constants keep both entry points identical.
+            # Light scatter for the Shepp-Logan head, shared demo constants
+            # for both entry points (T-11-06); the geometry-check phantoms
+            # force a clean measured sinogram inside the generator (T-11-13).
             return create_dummy_measured_sinogram(
-                spr=DEMO_SPR, scatter_sigma_mm=DEMO_SCATTER_SIGMA_MM
+                phantom=phantom,
+                spr=DEMO_SPR,
+                scatter_sigma_mm=DEMO_SCATTER_SIGMA_MM,
             )
 
         return run

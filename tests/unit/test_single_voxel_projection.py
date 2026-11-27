@@ -23,9 +23,10 @@ from backend.attenuation import volume_for_projection
 from backend.forward_project import forward_project
 from backend.geometry import ProjectionGeometry
 from backend.loaders.dicom import load_dicom_series
+from visualization.phantom import CHECK_SIZE, SINGLE_VOXEL_HU, create_single_voxel_hu
 
-N = 64
-VOXEL_HU = 500.0
+N = CHECK_SIZE
+VOXEL_HU = SINGLE_VOXEL_HU
 AIR_HU = -1000.0
 # ImagePositionPatient chosen so the loaded volume's center voxel sits at the
 # world origin (see the origin derivation in the loader's standard-axial
@@ -75,14 +76,17 @@ def _write_slice(path: Path, instance: int, hu: np.ndarray) -> None:
 
 
 def _write_series(directory: Path) -> list[Path]:
-    """64 axial slices; exactly one dense voxel in the image center."""
-    hu = np.full((N, N), AIR_HU, dtype=np.int16)
+    """64 axial slices; exactly one dense voxel in the image center.
+
+    The volume comes from the shared phantom builder (the same array the
+    app's demo choice loads), converted to the DICOM frame: loaded
+    (z, y, x) -> DICOM row = N - 1 - x, col = y.
+    """
+    hu = create_single_voxel_hu().array
     directory.mkdir(parents=True, exist_ok=True)
     files = []
     for i in range(1, N + 1):
-        slice_hu = hu.copy()
-        if i == N // 2 + 1:  # slice 32 (1-based): the center slice
-            slice_hu[N // 2, N // 2] = VOXEL_HU
+        slice_hu = hu[i - 1].T[::-1]  # (y, x) loaded -> (row, col) DICOM
         path = directory / f"slice_{i:03d}.dcm"
         _write_slice(path, i, slice_hu)
         files.append(path)

@@ -41,7 +41,7 @@ Unstrukturierte neue Nummern ab `T-111` werden nicht mehr vergeben.
 | 8 | Forward Projection & Attenuation | T-61 – T-63, T-79, T-80, T-108, T-08-01, T-08-02 |
 | 9 | Sinogram & Messdaten | T-64 – T-66, T-90, T-92, T-93, T-98, T-102 |
 | 10 | Vergleich simuliert vs. gemessen | T-67 – T-69 |
-| 11 | App & Viewer (Integration, Layout, 3D) | T-70, T-82 – T-89, T-94 – T-97, T-99 – T-101, T-103, T-109, T-110, T-11-01 – T-11-12 |
+| 11 | App & Viewer (Integration, Layout, 3D) | T-70, T-82 – T-89, T-94 – T-97, T-99 – T-101, T-103, T-109, T-110, T-11-01 – T-11-13 |
 | 12 | Release Readiness | T-104 – T-107 |
 | – | Research-Backlog | T-75 – T-77 |
 
@@ -917,6 +917,14 @@ vorgefunden, wandert der Eintrag, nie die Nummer.
 - **Abhängig von:** —
 - **Akzeptanz:** 📂 Browse… schreibt den gewählten Ordner in `data_path` (Auto-Scan greift wie bei manueller Eingabe); 📁/📄 schreiben in `sinogram_path`; Abbrechen ändert getippte Pfade nicht; headless → `None`; Tk-Root immer zerstört; 8 neue Tests mit gefakten Dialogen, Suite 0 Skips; Lint sauber.
 - **Status:** ✅ Done (Nov 26, 2026) — 4 Unit-Tests für den Picker (Dialog-Verdrahtung, Filetypes, headless `None`, Cancel + Root-Lifecycle) + 4 Callback-Tests (speichern/abbrechen, beide Expander). Suite 431 / 0 skipped; Lint sauber. Die 4 `test_release_push`-Tests scheitern in dieser Shell an fehlendem `bash` auf dem PATH (dokumentierter Umweltfall, nicht taskbezogen). Der Klick auf den nativen Dialog selbst ist automatisiert nicht prüfbar (natives OS-Fenster, kein AppTest) — Buttons-Rendering im Browser verifiziert, Dialog-Klickthrough manuell zu bestätigen.
+
+### `[x]` T-11-13 — Demo-Phantom-Auswahl: Kugelwald + Single Voxel als gecachte Choice
+- **Ziel:** Die Geometrie-Check-Phantome aus T-11-09/T-11-10 werden zur Demo-Auswahl: eine „Demo phantom"-Selectbox (Shepp-Logan head / Kugelwald spheres / Single voxel) steuert beide Demo-Einstiegspfade (Sidebar-Button und Empty-State-Button); jedes Phantom bekommt seine eigene Geometrie und seinen eigenen FP-Cache unter `data/cache/`.
+- **Hintergrund:** Nutzerwunsch „store kugelwald and singlevoxel data as cache, choose demo phantom choice". Die Geometrie-Check-Phantome nutzen die Default-Geometrie mit **8 Projektionen pro Rotation** (45°-Schritte — genau die 8 Views, die die Tests T-11-09/T-11-10 pinnen), damit die gemessene Seite (reine Linienintegrale — keine Streuung, kein Rauschen) und eine Full-Geometry-FP **bit-identisch** sind. Die Phantom-Builder liegen jetzt in `visualization/phantom.py` (Single Source of Truth); die Geometrie-Tests importieren sie, statt ihre eigenen Volumen zu bauen.
+- **Dateien:** `src/visualization/phantom.py` (`create_single_voxel_hu`, `create_kugelwald_hu`, `DEMO_PHANTOM_LABELS`, `DEMO_FP_CACHE`, `create_dummy_geometry(phantom)`, `create_dummy_measured_sinogram(phantom=…)` mit Clean-Modus), `src/visualization/sidebar.py` (`load_demo_volume(phantom)`), `src/visualization/actions.py` (`enqueue_dummy_measurement(…, phantom)`), `src/visualization/projection_panel.py` (Selectbox), `src/visualization/app.py` (Empty-State nutzt die Auswahl), `tests/unit/test_phantom_choice.py` (neu, 5 Tests), `tests/unit/test_single_voxel_projection.py` + `tests/unit/test_kugelwald_projection.py` (Builder importiert), `AGENTS.md`, `docs/plan.md`
+- **Abhängig von:** T-11-10, T-11-12
+- **Akzeptanz:** Auswahl im Sidebar-Selectbox; Kugelwald/Single-Voxel-Messung = reine Linienintegrale (bit-identisch zur FP, „spr" 0 / „i0" None in den Params); pro Phantom eigener Cache (`dummy_fp_kugelwald.npz`, `dummy_fp_single_voxel.npz`, Shepp-Logan unverändert `dummy_fp_standard.npz`); unbekanntes Phantom → ValueError; Shepp-Logan-Verhalten unverändert (spr/i0/Seed wie zuvor); Suite grün, 0 Skips; Lint sauber.
+- **Status:** ✅ Done (Nov 27, 2026) — 5 neue Tests (Registry-Sync, 8-View-Geometrien, Clean-Linienintegral bit-identisch für beide Check-Phantome, Cache-Roundtrip, unbekanntes Phantom); Geometrie-Tests nutzen die geteilten Builder; Suite 436 / 0 skipped; Lint sauber. **Browser-Verifikation (Port 8501):** „Demo phantom" = Kugelwald → 🎲 Generate → Run Forward Projection → Sinogram Inspection: **MAE 0 · RMSE 0 · SSIM 1.0000**, Measured/Simulated (8, 64, 512) — deckungsgleich. Hinweis: der Fingerprint trägt jetzt den Phantom-Namen — der bestehende Shepp-Logan-Cache wird einmalig neu gerechnet (~13-23 s).
 
 ## Phase 12 — Release Readiness (Nov 13, 2026)
 

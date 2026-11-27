@@ -26,27 +26,21 @@ from backend.attenuation import volume_for_projection
 from backend.forward_project import forward_project
 from backend.geometry import ProjectionGeometry
 from backend.loaders.dicom import load_dicom_series
+from visualization.phantom import (
+    CHECK_SIZE,
+    KUGELWALD_SPHERE_HU,
+    KUGELWALD_SPHERES_MM,
+    create_kugelwald_hu,
+)
 
-N = 64
-SPHERE_HU = 1000.0
+N = CHECK_SIZE
+SPHERE_HU = KUGELWALD_SPHERE_HU
 AIR_HU = -1000.0
 SPHERE_RADIUS_VOX = 1.5
-# (radius_mm, angle_deg, z_mm) — 8 ring spheres + the center sphere. The
-# ring angles carry a +12 deg global rotation (verified numerically) so that
-# no two spheres share a line of sight in any of the 8 views (min projected
-# separation 11 px), while all 3D distances to the center stay unique
-# (min gap 1.4 mm) — every sphere is identifiable by its distance to center.
-SPHERE_SPEC = (
-    (10.0, 34.5, -8.0),
-    (12.0, 79.5, 8.0),
-    (16.0, 124.5, -8.0),
-    (18.0, 169.5, 8.0),
-    (22.0, 214.5, -8.0),
-    (24.0, 259.5, 8.0),
-    (26.0, 304.5, -8.0),
-    (28.0, 349.5, 8.0),
-    (0.0, 0.0, 0.0),
-)
+# The sphere layout lives in visualization.phantom (KUGELWALD_SPHERES_MM):
+# 8 ring spheres + the center sphere, ring rotated +12 deg so no two
+# spheres share a line of sight in any of the 8 views, all 3D distances to
+# the center unique (min gap 1.4 mm).
 IPP0 = (-32.0, -32.0, -32.0)
 # Loader's standard-axial origin (derived from IPP0 in load_dicom_series).
 ORIGIN = (-31.0, -32.0, -32.0)
@@ -58,10 +52,11 @@ def sphere_centers_world():
 
     All 3D distances to the center are unique (asserted in the roundtrip
     test), so every projected blob is identifiable by its sphere's radial
-    distance.
+    distance. Uses the shared phantom layout (KUGELWALD_SPHERES_MM) with
+    the test volume's origin, so expectations match the loaded voxels.
     """
     centers = []
-    for radius, a_deg, z in SPHERE_SPEC:
+    for radius, a_deg, z in KUGELWALD_SPHERES_MM:
         a = np.deg2rad(a_deg)
         centers.append((radius * np.cos(a), radius * np.sin(a), z))
     return centers
@@ -82,18 +77,8 @@ def sphere_centers_vox():
 
 
 def _hu_volume() -> np.ndarray:
-    """(z, y, x) HU volume: air everywhere, 9 spheres of SPHERE_HU.
-
-    Indexing here is the *loaded* convention (y = DICOM column, x = flipped
-    DICOM row) so sphere_centers_vox() maps 1:1 onto the array the app
-    produces.
-    """
-    hu = np.full((N, N, N), AIR_HU, dtype=np.int16)
-    zz, yy, xx = np.mgrid[0:N, 0:N, 0:N]
-    for cz, cy, cx in sphere_centers_vox():
-        mask = (zz - cz) ** 2 + (yy - cy) ** 2 + (xx - cx) ** 2 <= SPHERE_RADIUS_VOX**2
-        hu[mask] = np.int16(SPHERE_HU)
-    return hu
+    """(z, y, x) HU volume from the shared phantom builder."""
+    return create_kugelwald_hu().array
 
 
 def _write_slice(path: Path, instance: int, hu_slice: np.ndarray) -> None:

@@ -54,6 +54,10 @@ def load_source(src: Path) -> tuple[list[Path], list[float]]:
             for d in re.findall(r"duration\s+([\d.,]+)", text)
         ]
         paths = [src / Path(f).name for f in files]
+        # a trailing repeated file (ffconcat convention so the last duration
+        # counts) is a duplicate of the frame before it - drop it
+        if len(paths) == len(durs) + 1 and paths[-1] == paths[-2]:
+            paths.pop()
         if len(durs) != len(paths):
             raise SystemExit(f"list.txt: {len(paths)} files vs {len(durs)} durations")
         return paths, durs
@@ -318,6 +322,10 @@ def render_audio(scenes: list[dict], out: Path) -> None:
         track *= 0.99 / peak
     import wave
 
+    # write exactly the timeline length: the +1 s buffer above only guards
+    # clip placement. A longer track would let -shortest in the mux cut the
+    # output at the audio end and clip the last cue's tail.
+    track = track[: int(total * AUDIO_RATE)]
     with wave.open(str(out), "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
@@ -430,7 +438,6 @@ def _mux_copy(silent: Path, norm_wav: Path, srt: Path, out: Path) -> None:
             "mov_text",
             "-metadata:s:s:0",
             "language=eng",
-            "-shortest",
             "-movflags",
             "+faststart",
             str(out),

@@ -1,7 +1,13 @@
 # Demo GIF generation plan (high quality, ≤ 32 MB)
 
 Date: 2026-11-17
-Status: ready to execute
+Status: **superseded as a how-to** — the operational guide is
+`docs/demo-recording.md`, and the recorder lives in the repo
+(`media/demo/record_screen.py` + `storyboard.py`). The PowerShell CDP
+recorders referenced below (`%TEMP%\opencode\ctvideo\cdp_recorder*.ps1`)
+were session throwaways and no longer exist. This document remains the
+record of the quality decisions (resolution, palette, ladder) and the
+phase-3 storyboard that the first re-record used.
 Owner: build agent (any machine with Edge + Docker + `ct-viewer` env)
 
 ## Why: root cause of the current blurry GIF

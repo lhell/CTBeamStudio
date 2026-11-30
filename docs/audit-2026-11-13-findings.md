@@ -194,6 +194,33 @@ Status values: `open` / `in progress` / `fixed` / `wontfix`.
 - **Fix:** Capture `arr.dtype` at the first `np.load` and reuse it.
 - **If skipped:** Pure waste, but free to fix.
 
+### 15. Fast queue items are never applied until the next unrelated widget event — `open`
+
+- **Where:** `src/visualization/app.py:L746` (`drain_action_results`),
+  `src/visualization/actions.py:L502-510` (`mount_queue_poller`); found
+  2026-11-27 while recording the demo.
+- **What:** A queued item that finishes **during the same script run that
+  enqueued it** falls through both application paths: `drain_action_results`
+  already ran at the top of that run, and `mount_queue_poller` mounts the
+  rerun-forcing poller only `if action_queue.is_busy(session)` — which is
+  False once the item is done. The finished item sits unapplied; the UI keeps
+  showing the stale "running" row until the user's next real widget event
+  (tab switches and expander toggles are client-side and do not count).
+- **Reproduced:** demo "🎲 Generate dummy measurement" for a cached
+  geometry-check phantom (~1-2 s worker, ~3 s enqueue run) in a normal
+  browser: no completion toast, row frozen at "running · 0s", py-spy shows
+  the worker thread exited, app.log shows no further script runs. Any real
+  widget event then applies the result instantly.
+- **Fix:** Mount the poller when the queue is busy **or** any unapplied
+  finished item exists, e.g. `mount_queue_poller` checks
+  `snapshot(session)` for `pending/running` **or** `terminal and not
+  applied`; the poller's existing signature change then forces the
+  applying rerun. (The demo storyboard works around it by poking a
+  checkbox — see `media/demo/storyboard.py::poke_rerun`.)
+- **If skipped:** Quick queue actions (cached dummy measurements, small
+  forward projections) look like they did nothing; the result appears only
+  after the user clicks something else.
+
 ## Nice to have
 
 ### 11. `phantom.py` __main__ block needs matplotlib, which is not a dependency — `open`
@@ -244,7 +271,9 @@ Status values: `open` / `in progress` / `fixed` / `wontfix`.
 - **Must fix:** 1–3 (CUDA crash, wrong HU for non-default rescale, 3D crash
   for non-HU volumes). Fix 1 and 2 before trusting the simulated-vs-measured
   comparison on real data.
-- **Should fix:** 4–10 (speed, memory, origin frame [6 fixed], dead code, dependencies).
+- **Should fix:** 4–10 (speed, memory, origin frame [6 fixed], dead code,
+  dependencies) and 15 (fast queue items never applied without the next
+  widget event, found 2026-11-27).
 - **Nice to have:** 11–14.
 - **Lean total:** ~450 lines and 3 dependencies removable (7, 8, 9, 10, 12, 13).
 - **Not audited / not re-verified:** browser UI (no live run — `run_every`

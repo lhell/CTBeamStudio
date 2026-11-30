@@ -5,72 +5,91 @@
   "lead_in_s": 0.35,
   "tail_s": 0.45,
   "max_stretch": 1.8,
+  "_note": "rec_* = raw capture timeline (render from the frames dir: python media/demo/build_video.py render --source media/demo/work/rec-final/frames). gif_* kept equal to rec_*; a GIF-source render would need re-pinning against the cut GIF (frames/list_cut.txt). Boundaries verified against media/demo/work/sheets contact sheets; storyboard marks S1-S9 map to scenes S1-S8 (storyboard S5+S6 merged into scene S5).",
   "scenes": [
     {
       "id": "S1",
-      "title": "Demo Mode already loaded",
+      "title": "Demo Mode loaded from the empty state",
+      "rec_t0": 0.0,
+      "rec_t1": 15.0,
       "gif_t0": 0.0,
-      "gif_t1": 1.5,
+      "gif_t1": 15.0,
+      "trim": [[0.0, 1.0], [2.55, 7.9]],
       "extra_hold": 0.0,
-      "text": "This is CT Beam Studio. Here is the workflow for the demo phantom."
+      "text": "This is CT Beam Studio. Load the demo phantom, a synthetic Shepp-Logan head. No patient data needed."
     },
     {
       "id": "S2",
-      "title": "2D slices and 3D gantry side by side",
-      "gif_t0": 1.5,
-      "gif_t1": 7.0,
+      "title": "Axial scrub in the viewer",
+      "rec_t0": 15.0,
+      "rec_t1": 20.8,
+      "gif_t0": 15.0,
+      "gif_t1": 20.8,
       "extra_hold": 0.0,
-      "text": "No patient data needed, it runs a Shepp-Logan phantom. Axial, coronal, and sagittal slices on the left, and the gantry in 3D on the right."
+      "text": "Scroll through axial, coronal, and sagittal slices of the volume."
     },
     {
       "id": "S3",
-      "title": "3D geometry and legend overlays",
-      "gif_t0": 7.0,
-      "gif_t1": 13.3,
+      "title": "3D overlay toggle",
+      "rec_t0": 20.8,
+      "rec_t1": 29.3,
+      "gif_t0": 20.8,
+      "gif_t1": 29.3,
       "extra_hold": 0.0,
-      "text": "The 3D view draws the projection geometry: source trajectory, detector, isocenter, and central beam. Legend entries toggle each overlay, one at a time."
+      "text": "The 3D view places the volume inside the gantry. Show projections toggles the geometry overlay."
     },
     {
       "id": "S4",
-      "title": "Sinogram Inspection tab",
-      "gif_t0": 13.3,
-      "gif_t1": 16.0,
+      "title": "Sinogram tab, level/window expander",
+      "rec_t0": 29.3,
+      "rec_t1": 38.5,
+      "gif_t0": 29.3,
+      "gif_t1": 38.5,
       "extra_hold": 0.0,
-      "text": "Sinogram Inspection puts measured data side by side, with what this volume would produce."
+      "text": "Sinogram Inspection compares measured data with what this volume would produce. Level and window, collapsed by default, tune the display."
     },
     {
       "id": "S5",
-      "title": "Sample options and beam energy",
-      "gif_t0": 16.0,
-      "gif_t1": 24.5,
+      "title": "Forward Projection options, run, queue window",
+      "rec_t0": 38.5,
+      "rec_t1": 74.0,
+      "gif_t0": 38.5,
+      "gif_t1": 74.0,
+      "trim": [[38.5, 46.5], [70.9, 74.0]],
       "extra_hold": 0.0,
-      "text": "Sample options restrict the run to a few projections, rows, or columns, of the selected geometry and detector size. Beam energy sets the Hounsfield-to-attenuation conversion."
+      "spoken": "Sample options restrict the run to a few projections, rows, or columns; beam energy sets the Hounsfield to attenuation conversion. Run Forward Projection traces rays through the volume with parallel projj, and the queue tracks progress.",
+      "text": "Sample options restrict the run to a few projections, rows, or columns; beam energy sets the Hounsfield-to-attenuation conversion. Run Forward Projection traces rays through the volume with parallelproj, and the queue tracks progress."
     },
     {
       "id": "S6",
-      "title": "Run Forward Projection and the wait",
-      "gif_t0": 24.5,
-      "gif_t1": 52.0,
-      "trim": [[24.5, 31.5], [48.5, 51.5]],
-      "extra_hold": 0.0,
-      "spoken": "Run Forward Projection traces rays through the volume with parallel projj. With a GPU when CUDA is available, otherwise on the CPU. One simulated projection per gantry angle, sixty in this case.",
-      "text": "Run Forward Projection traces rays through the volume with parallelproj. With a GPU when CUDA is available, otherwise on the CPU. One simulated projection per gantry angle, sixty in this case."
-    },
-    {
-      "id": "S7",
       "title": "Measured vs simulated, metrics per slice",
-      "gif_t0": 52.0,
-      "gif_t1": 56.0,
-      "extra_hold": 0.6,
+      "rec_t0": 74.0,
+      "rec_t1": 80.3,
+      "gif_t0": 74.0,
+      "gif_t1": 80.3,
+      "extra_hold": 0.0,
       "text": "Results: measured, simulated, and the difference, scored per slice with mean absolute error, RMSE, and SSIM."
     },
     {
-      "id": "S8",
-      "title": "Curves, distributions, projection scrub",
-      "gif_t0": 56.0,
-      "gif_t1": 64.4,
+      "id": "S7",
+      "title": "Projection scrub and row sinogram",
+      "rec_t0": 80.3,
+      "rec_t1": 88.5,
+      "gif_t0": 80.3,
+      "gif_t1": 88.5,
       "extra_hold": 0.0,
-      "text": "Curves and distributions show where the two disagree. Scrub the index, to inspect a single view, then read its scores. That comparison, checking scanner geometry against real acquisitions, is the point of the tool."
+      "text": "Scrub the projection index to inspect a single view, or the row index for the sinogram row below."
+    },
+    {
+      "id": "S8",
+      "title": "Kugelwald geometry check, fast second run",
+      "rec_t0": 88.5,
+      "rec_t1": 118.49,
+      "gif_t0": 88.5,
+      "gif_t1": 118.49,
+      "trim": [[88.8, 93.5], [103.9, 107.0], [114.3, 118.49]],
+      "extra_hold": 1.2,
+      "text": "Need a geometry check? The Kugelwald phantom runs eight projections in seconds, and measured and simulated match exactly. That comparison, scanner geometry against real acquisitions, is the point of the tool."
     }
   ]
 }

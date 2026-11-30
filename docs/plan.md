@@ -941,7 +941,7 @@ vorgefunden, wandert der Eintrag, nie die Nummer.
 - **Dateien:** `media/demo/record_screen.py` (neu, CDP-Rekorder + GIF-Ladder), `media/demo/storyboard.py` (neu, Choreografie S1-S9), `media/demo/scenes.json` (neue Szene map + Skript), `ctbeam_demo.gif` (neu aufgenommen), `docs/demo-recording.md` (neu), `docs/audit-2026-11-13-findings.md` (#15), `docs/superpowers/plans/2026-11-17-demo-*.md` (Verweise auf den verlorenen Rekorder korrigiert), `README.md` (GIF-Alt-Text), `docs/plan.md`
 - **Abhängig von:** T-11-13
 - **Akzeptanz:** GIF 1280×720, ≤ 32 MB, zeigt die neuen Features legibel; MP4 mit VO + gebrannten Subtitles, jede Szene mit Mark verifiziert; Wartezeiten getrimmt (FP-Spinner via `trim`, Kugelwald-Run dauert im Video Sekunden); Suite unverändert grün (kein Produktionscode berührt), Lint sauber; Commit nur der geänderten Dateien (D-27).
-- **Status:** ✅ Done (Nov 27, 2026) — Aufnahme headless Edge 1440×810 (CDP-Screenshot-Polling, ~6,5 fps effektiv), GIF-Ladder-Stufe 1 (7 fps / 1280 / 256 Farben) blieb unter dem Budget; VO en-US-MichelleNeural, 10 Szenen, Timing aus `meta.json`-Marks gepinnt. Wartezeiten: FP-Spinner per `trim` auf ~6 s sichtbare Queue-Zeit komprimiert; Kugelwald-Geometrie-Check (8 Projektionen, gecacht) zeigt einen Lauf, der in Sekunden fertig ist. Kein Produktionscode geändert; Test-Bar unverändert 439 / 0 skipped.
+- **Status:** ✅ Done (Nov 30, 2026) — Aufnahme headless Edge 1440×810 (CDP-Screenshot-Polling, ~6,5 fps effektiv), GIF-Ladder-Stufe 1 (7 fps / 1280 / 256 Farben) blieb unter dem Budget; VO en-US-MichelleNeural, 8 Szenen, Timing aus `meta.json`-Marks + Kontaktbögen gepinnt. Wartezeiten: FP-Spinner per `trim` auf ~6 s sichtbare Queue-Zeit komprimiert; Kugelwald-Geometrie-Check (8 Projektionen, gecacht) zeigt einen Lauf, der in Sekunden fertig ist. Kein Produktionscode berührt — die Test-Bar zählt weiter im AGENTS.md, Lint für die geänderten Dateien sauber.
 
 ## Phase 12 — Release Readiness (Nov 13, 2026)
 
@@ -1061,14 +1061,14 @@ bleibt unverändert — der Ledger ist die einzige Statusstelle.
 - **Akzeptanz:** Keine verwaisten Docs; mkdocs-Erwähnung konsistent mit der Realität; jede Lücke aus F11 hat einen Platz.
 - **Status:** ✅ Done (Nov 30, 2026) — `INSTALLATION.md`: `pip install mkdocs`-Block entfernt (kein Site-Generator im Repo; mkdocs kommt nur noch in Audit-Zitaten und Ledger-Historie vor). Neue Seite `docs/codebase-overview.md` deckt die 12 Backend-Module, 16 Visualisierungs-Module/einschließlich `views/`, die 37-Datei-Testsuite (32 unit / 2 integration / 2 Root + `conftest.py`) und die drei Launcher ab; Hinweis, dass `scripts/run-local.*` nacktes `python` nutzen und `run_app.cmd` die conda-Env aktiviert. `LINTING.md` § CI/CD Checks dokumentiert jetzt CI `--select=E9,F63,F7,F82` + `black --check` / `isort --check-only` gegen lokales `--ignore=…`, inkl. Auto-Format vs. Check. `docs/README.md` verlinkt die neue Seite; Orphans sind durch den Index aus T-13-04 bereits alle abgedeckt. Verifikation: alle relativen `.md`-Links im Repo aufgelöst (0 fehlende Ziele), 0 verwaiste Docs unter `docs/`. Keine Code-/Teständerung — Suite nicht erneut gelaufen."
 
-### `[ ]` T-13-07 — CI-Konsistenzcheck für Docs
+### `[x]` T-13-07 — CI-Konsistenzcheck für Docs
 - **Ziel:** Die nächste Drift wird von CI gefunden, nicht vom nächsten Audit.
 - **Hintergrund:** Audit R11 (P3): F5/F6/F12 zeigen ein Muster — `plan.md` aktuell, alles Nutzerfacing stale.
 - **Dateien:** `.github/workflows/ci.yml`, neues Skript unter `scripts/`
 - **Abhängig von:** T-13-02, T-13-04
 - **Umsetzung:** (1) Alle relativen `.md`-Links auflösen; (2) widersprüchliche aktuelle Testzahlen erkennen; (3) im bestehenden Lint/Test-Job laufen lassen, 0 Skips.
 - **Akzeptanz:** CI scheitert an einem kaputten Docs-Link und an einer doppelten, veralteten Testzahl.
-- **Status:** ⚠️ Open (Nov 27, 2026)
+- **Status:** ✅ Done (Nov 30, 2026) — `scripts/check_docs.py` (stdlib-only, `--root` für Tests) prüft alle relativen Markdown-Links (inkl. URL-Escapes, Anker und externe URLs ausgenommen) und erzwingt die Single-Source-Regel: aktuelle Testzahlen nur in `AGENTS.md`, historische Zahlen in Ledger/Audits/Protokollen/Specs/Issues und Fehlerszenarien (`N passed / M failed`) bleiben erlaubt. Neue Step im `lint`-Job von `.github/workflows/ci.yml`; `LINTING.md` und `docs/codebase-overview.md` dokumentieren den Check. 8 neue Tests in `tests/unit/test_docs_check.py` (kaputter Link, stale/duplicate Zahl, Historik-Ausnahmen, externe/escaped Links, fehlende Baseline, Failure-Pattern). Verifikation: `python -m pytest -q -rs` → **447 passed, 0 skipped** (Git Bash auf `PATH`, 4 `test_release_push`-Tests laufen damit); `check_docs.py` → 69 Dateien / 94 Links sauber; CI-Flake8-Scope → 0 Findings; Black/Isort auf den geänderten Python-Dateien sauber. Ganze Repo-Checks monieren nur parallele Nutzerdateien: Black `media/demo/record_screen.py`, Isort `media/demo/work/inspect_s1.py` (beide nicht angefasst). AGENTS.md-Test-Bar auf 447 angehoben. Keine Produktionscode-Änderung."
 
 ### `[ ]` T-13-08 — Deutsche Docs nach Englisch (vertagt)
 - **Ziel:** Einheitliche Sprache im öffentlichen Repo.

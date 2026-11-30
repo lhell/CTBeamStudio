@@ -2,7 +2,11 @@
 
 Date: 2026-11-17 (final cut 2026-11-18)
 Status: **built** — `media/demo/ctbeam_demo_voiceover.mp4` (1:29.3, 5.4 MB,
-local only; build outputs are gitignored, see Git)
+local only; build outputs are gitignored, see Git). **Superseded as a
+how-to** by `docs/demo-recording.md`; the 2026-11-27 re-record (T-11-15)
+rebuilt both the GIF and this video from the tracked recorder
+(`media/demo/record_screen.py`). This document remains the record of the
+voice audition, the timing engine and the first script.
 Source visual: `ctbeam_demo.gif` (1280×720, 515 frames, 64.4 s, ~8 fps, the
 re-recorded high-quality GIF)
 Storyboard source: `docs/superpowers/plans/2026-11-17-demo-gif-generation.md` § Phase 3

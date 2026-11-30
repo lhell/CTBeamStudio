@@ -62,6 +62,9 @@ media/demo/*.srt
 # Exported agent session transcripts / JSON dumps (large, local-only)
 docs/*.json
 
+# Local audit reports; the task ledger is the single status location
+docs/audit-*.md
+
 # Superpowers (auto-generated)
 .superpowers/
 

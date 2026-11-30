@@ -25,6 +25,7 @@ Pipeline order:
 ```
 storyboard change?  ->  record_screen.py record   ->  frames + list.txt + meta.json (marks)
                     ->  record_screen.py cut      ->  frames/list_cut.txt (waits dropped)
+                    ->  record_screen.py gif-subs ->  frames/list_cut.srt (cues on the cut timeline)
                     ->  record_screen.py encode   ->  ctbeam_demo.gif  (repo root)
                     ->  pin rec_t0/t1 in scenes.json (from meta.json marks + sheets)
                     ->  record_voice.py           ->  work/voice/*.mp3 + words.json
@@ -108,12 +109,16 @@ queue poll). The GIF should loop the workflow, not the waiting:
 
 ```powershell
 python media\demo\record_screen.py cut --frames media\demo\work\rec-final\frames --keep "0-46.5,70.9-94.5,103.5-110.5,116.6-118.49"
-python media\demo\record_screen.py encode --frames media\demo\work\rec-final\frames --list list_cut.txt --out ctbeam_demo.gif
+python media\demo\record_screen.py gif-subs --frames media\demo\work\rec-final\frames --keep "0-46.5,70.9-94.5,103.5-110.5,116.6-118.49"
+python media\demo\record_screen.py encode --frames media\demo\work\rec-final\frames --list list_cut.txt --subs list_cut.srt --out ctbeam_demo.gif
 ```
 
 `cut` writes `list_cut.txt` (seconds ranges of the recording timeline to
-KEEP); `encode` walks the quality ladder (fps 7/1280/256 colors first, size
-budget 32 MB, never below 960 px width or 192 colors) with
+KEEP); `gif-subs` writes `list_cut.srt` with the same cues the narration
+uses, timed onto the cut timeline (the GIF is silent — the cues pace the
+reader); `encode --subs` burns them in with libass, the same style as the
+video's `burn`. `encode` walks the quality ladder (fps 7/1280/256 colors
+first, size budget 32 MB, never below 960 px width or 192 colors) with
 `palettegen/paletteuse + sierra2_4a + diff_mode=rectangle` — delta
 compression on the mostly static dark UI is cheap, so the first step
 normally wins (~4-8 MB). The narrated video applies its own, finer trims

@@ -825,6 +825,79 @@ def cut(args: argparse.Namespace) -> None:
     print(f"cut: kept {kept} frames, {total:.1f}s -> {out}")
 
 
+def gif_subs(args: argparse.Namespace) -> None:
+    """Write an .srt timed to the GIF's cut timeline.
+
+    The GIF is silent, so the cues pace the reader through the same script
+    the narration uses: each scene's text is wrapped into <=44-char cues
+    (same splitting as the video subtitles) and distributed proportionally
+    across the scene's span in the cut GIF.
+    """
+    sys.path.insert(0, str(ROOT))
+    from build_video import _sentences, _wrap
+
+    cfg = json.loads((ROOT / "scenes.json").read_text(encoding="utf-8"))
+    durs = json.loads((ROOT / "work" / "durations.json").read_text(encoding="utf-8"))
+    keep: list[tuple[float, float]] = []
+    for part in args.keep.split(","):
+        a, _, b = part.partition("-")
+        keep.append((float(a), float(b)))
+
+    def to_gif(t: float) -> float:
+        """Raw recording time -> cut GIF time (clamped into the kept ranges)."""
+        g = 0.0
+        for a, b in keep:
+            if t < a:
+                return g
+            if t <= b:
+                return g + (t - a)
+            g += b - a
+        return g
+
+    def scene_gif_span(scene: dict) -> tuple[float, float] | None:
+        t0, t1 = scene["rec_t0"], scene["rec_t1"]
+        ranges = scene.get("trim") or [[t0, t1]]
+        edges: list[float] = []
+        for a, b in ranges:
+            lo, hi = max(a, 0.0), b
+            for ka, kb in keep:
+                ia, ib = max(lo, ka), min(hi, kb)
+                if ia < ib:
+                    edges += [to_gif(ia), to_gif(ib)]
+        if not edges:
+            return None
+        return min(edges), max(edges)
+
+    def ts(t: float) -> str:
+        m, sec = divmod(max(t, 0.0), 60)
+        return f"00:{int(m):02d}:{sec:06.3f}".replace(".", ",")
+
+    cues: list[tuple[float, float, str]] = []
+    for scene in cfg["scenes"]:
+        span = scene_gif_span(scene)
+        if span is None:
+            continue
+        g0, g1 = span
+        audio = durs[scene["id"]]
+        # the voice starts after the lead-in; cues may not outlive the span
+        c0 = min(g0 + 0.35, g1 - 1.0)
+        c1 = min(g0 + 0.35 + audio, g1 - 0.2)
+        sents = _sentences(scene["text"])
+        weights = [len(x) for x in sents]
+        total = sum(weights) or 1
+        t_cursor = c0
+        for sent, weight in zip(sents, weights):
+            d = (c1 - c0) * weight / total
+            for piece, pa, pb in _wrap(sent, t_cursor, t_cursor + d):
+                cues.append((pa, max(pb, pa + 0.9), piece))
+            t_cursor += d
+    out = Path(args.frames) / args.out
+    with out.open("w", encoding="utf-8") as f:
+        for i, (a, b, text) in enumerate(cues, 1):
+            f.write(f"{i}\n{ts(a)} --> {ts(b)}\n{text}\n\n")
+    print(f"gif subs: {len(cues)} cues -> {out}")
+
+
 def encode(args: argparse.Namespace) -> None:
     """Turn a frames dir into the GIF, walking the quality ladder on size."""
     import imageio_ffmpeg
@@ -834,15 +907,28 @@ def encode(args: argparse.Namespace) -> None:
     if not list_path.exists():
         raise SystemExit(f"{list_path} missing - run record (and optionally cut) first")
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-    out = Path(args.out)
+    # the encoder runs with cwd=frames (for the relative srt in the filter
+    # string), so every other path must be resolved beforehand
+    list_path = (frames / args.list).resolve()
+    out = Path(args.out).resolve()
     for step in GIF_LADDER:
         height = round(step["width"] * VIEW_H / VIEW_W / 2) * 2
-        vf = (
-            f"fps={step['fps']},scale={step['width']}:{height}:flags=lanczos,"
+        filters = [f"fps={step['fps']},scale={step['width']}:{height}:flags=lanczos"]
+        if args.subs:
+            # burn the cues into the picture (libass); run from the frames dir
+            # so the relative srt path stays inside the filter string
+            style = (
+                "Fontname=Arial,Fontsize=11,PrimaryColour=&H00FFFFFF,"
+                "OutlineColour=&H00000000,BorderStyle=1,Outline=3,Shadow=1,"
+                "Alignment=2,MarginV=14"
+            )
+            filters.append(f"subtitles={Path(args.subs).name}:force_style='{style}'")
+        filters.append(
             "split[a][b];"
             f"[a]palettegen=max_colors={step['colors']}:stats_mode=diff[p];"
             f"[b][p]paletteuse=dither={step['dither']}:diff_mode=rectangle"
         )
+        vf = ",".join(filters)
         subprocess.run(
             [
                 ffmpeg,
@@ -862,6 +948,7 @@ def encode(args: argparse.Namespace) -> None:
                 str(out),
             ],
             check=True,
+            cwd=str(frames),
         )
         size_mb = out.stat().st_size / 1e6
         print(
@@ -900,10 +987,24 @@ def main() -> int:
     )
     cut_p.add_argument("--out", default="list_cut.txt", help="list file to write")
 
+    subs_p = sub.add_parser(
+        "gif-subs", help="write an .srt timed to the cut GIF (for encode --subs)"
+    )
+    subs_p.add_argument("--frames", required=True, help="recording frames dir")
+    subs_p.add_argument("--keep", required=True, help="the same ranges given to cut")
+    subs_p.add_argument(
+        "--out", default="list_cut.srt", help="subtitle file to write (frames dir)"
+    )
+
     enc_p = sub.add_parser("encode", help="frames dir -> GIF via the quality ladder")
     enc_p.add_argument("--frames", required=True, help="recording dir with list.txt")
     enc_p.add_argument(
         "--list", default="list.txt", help="ffconcat list to encode (e.g. list_cut.txt)"
+    )
+    enc_p.add_argument(
+        "--subs",
+        default=None,
+        help="srt to burn into the GIF (e.g. list_cut.srt, next to the list)",
     )
     enc_p.add_argument("--out", default=str(ROOT.parent.parent / "ctbeam_demo.gif"))
 
@@ -912,6 +1013,8 @@ def main() -> int:
         record(args)
     elif args.cmd == "cut":
         cut(args)
+    elif args.cmd == "gif-subs":
+        gif_subs(args)
     else:
         encode(args)
     return 0

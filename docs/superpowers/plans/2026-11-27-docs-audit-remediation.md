@@ -1,7 +1,7 @@
 # Docs Audit Remediation Plan — 2026-11-27
 
 **Status:** in progress — T-13-01 … T-13-07 done (Nov 30, 2026); T-13-08 deliberately deferred; live status in `docs/plan.md`
-**Source:** `docs/audit-2026-11-27-docs-findings.md` (docs-only audit, overall C+)
+**Source:** docs-only audit of 2026-11-27 (F1–F12 / R1–R11, overall C+); local only, not part of the repo
 **Ledger:** `docs/plan.md`, Phase 13 (`T-13-01` … `T-13-08`)
 **Audience:** the external researcher landing on `github.com/lhell/CTBeamStudio`
 
@@ -10,9 +10,8 @@
 The 2026-11-27 audit produced 12 findings (F1–F12) and 11 recommendations
 (R1–R11), but deliberately did not change anything. Its own instruction is to
 lift the recommendations into `docs/plan.md` as ledger tasks. This document is
-the implementation plan for that work; the ledger carries the task status, the
-audit file stays untouched (single bookkeeping location, per the 2026-11-13
-audit convention).
+the implementation plan for that work; the ledger carries the task status and
+is the single bookkeeping location (per the 2026-11-13 audit convention).
 
 The audit supersedes `docs/audit-2026-11-13-findings.md` **for docs topics
 only**. The code/CUDA findings in the older audit remain outside this plan.

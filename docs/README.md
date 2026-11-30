@@ -29,7 +29,6 @@ only, so completion markers cannot drift here.
 | [`testing-setup-hint.md`](testing-setup-hint.md) | Early testing setup notes (historical; `AGENTS.md` is authoritative) |
 | [`versioning.md`](versioning.md) | Git/Docker tags, release procedure, registry immutability |
 | [`audit-2026-11-13-findings.md`](audit-2026-11-13-findings.md) | Whole-repo audit: code, CUDA, data handling |
-| [`audit-2026-11-27-docs-findings.md`](audit-2026-11-27-docs-findings.md) | Docs-only audit; supersedes the older one for docs topics |
 | [`customer-docker-guide.md`](customer-docker-guide.md) | Operator guide for the published Docker image |
 | [`public-release-cleanup.md`](public-release-cleanup.md) | Public-release cleanup checklist (historical) |
 | [`demo-recording.md`](demo-recording.md) | Re-recording the demo GIF and narrated video |

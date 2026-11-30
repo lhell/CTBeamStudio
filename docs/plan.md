@@ -986,10 +986,10 @@ Nächster Meilenstein (Grilling-Round vom 13.11.2026): Deploy/Env-lose Enden sch
 
 ## Phase 13 — Dokumentation (Nov 27, 2026)
 
-Aus dem Docs-Audit vom 27.11.2026 (`docs/audit-2026-11-27-docs-findings.md`,
-F1–F12 / R1–R11). Detailplan mit Aufwandsreihenfolge und Prüfkommandos:
-`docs/superpowers/plans/2026-11-27-docs-audit-remediation.md`. Das Audit selbst
-bleibt unverändert — der Ledger ist die einzige Statusstelle.
+Aus dem Docs-Audit vom 27.11.2026 (F1–F12 / R1–R11; nur lokal, nicht im Repo).
+Detailplan mit Aufwandsreihenfolge und Prüfkommandos:
+`docs/superpowers/plans/2026-11-27-docs-audit-remediation.md`. Der Ledger ist
+die einzige Statusstelle.
 
 ### `[ ]` T-13-01 — Installationspfad: Clone-URL, Pinning, T-08-01-Status
 - **Ziel:** Ein externer Nutzer kann der Installation folgen, ohne an einer falschen Clone-URL oder widersprüchlichen Hinweisen zu scheitern.

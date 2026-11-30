@@ -698,6 +698,12 @@ def record(args: argparse.Namespace) -> Path:
                 "mobile": False,
             },
         )
+        # the app has no theme config, so Streamlit follows the browser's
+        # prefers-color-scheme - headless defaults to light, the demo is dark
+        session.call(
+            "Emulation.setEmulatedMedia",
+            {"features": [{"name": "prefers-color-scheme", "value": "dark"}]},
+        )
     # the reload-after-launch is deliberate: a page that was already loading
     # when we attached can hold a half-open Streamlit websocket (old pitfall)
     cmd.call("Page.navigate", {"url": args.url})

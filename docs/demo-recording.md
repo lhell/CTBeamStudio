@@ -190,6 +190,12 @@ python media\demo\build_video.py burn        # hardsub copy (browsers ignore sof
 - `--user-data-dir` must be **absolute** or Edge exits immediately.
 - Set the viewport via `Emulation.setDeviceMetricsOverride`; `--window-size`
   alone loses ~26×93 px to window chrome.
+- Set `prefers-color-scheme: dark` via `Emulation.setEmulatedMedia`: the app
+  has no theme config, so Streamlit follows the browser default, and headless
+  defaults to **light** — without the override the demo records the light UI.
+- Warm the server before a take (one throwaway smoke run): a freshly started
+  app renders its first dark-theme reruns so slowly that slider keys are
+  lost and whole scenes collapse into deduplicated stills.
 - Collapsed slider labels are invisible to `innerText` — match
   `textContent` (the finders in `record_screen.py` already do).
 - Plotly legend items need trusted CDP mouse clicks (plain JS `.click()` is

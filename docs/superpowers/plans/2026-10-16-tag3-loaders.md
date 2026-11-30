@@ -1,4 +1,4 @@
-# Tag 3 Implementation Plan — DICOM & NPY Loader
+# Day 3 Implementation Plan — DICOM & NPY Loader
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (- [ ]) syntax for tracking.
 
@@ -27,7 +27,7 @@
 | Axis | Direction | Description |
 |------|-----------|-------------|
 | X | Right → Left | Lateral (patient's right to left) |
-| Y | Anterior → Posterior | Vorne → Hinten (Bauch → Rücken) |
+| Y | Anterior → Posterior | Front → Back (abdomen → back) |
 | Z | Foot → Head | Longitudinal (feet to head) |
 
 Note: parallelproj uses Z-axis rotation (unlike RTK which uses Y-axis)

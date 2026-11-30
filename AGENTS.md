@@ -12,7 +12,7 @@ Streamlit CT viewer with forward-projection comparison (repo dir: CTOrientationV
   consumes attenuation in 1/mm (`src/backend/attenuation.py`).
 
 ## Before you start
-- Read your task's entry in `docs/plan.md` (German; single source of truth;
+- Read your task's entry in `docs/plan.md` (English; single source of truth;
   T-numbers, acceptance criteria, decision log).
 - Check `docs/superpowers/specs/` and `docs/superpowers/plans/` for existing design
   docs on the area you touch.
@@ -87,8 +87,8 @@ missing. Details: `docs/local-environment.md`, `INSTALLATION.md`.
   suite 30 s → ~16-20 s by removing them). One module-scoped instance per test module.
 - Backend code is Streamlit-free; keep it importable and testable without Streamlit.
 - Current test counts live only in this file's Test bar section. Other docs say
-  "full suite, zero skipped" and point here; historical counts in the German
-  ledger (`docs/plan.md`) stay as they are — they document past baselines.
+  "full suite, zero skipped" and point here; historical counts in the ledger
+  (`docs/plan.md`) stay as they are — they document past baselines.
 
 ## Test bar
 - Baseline in `ct-viewer`: **447 passed, 0 skipped**, ~25–90 s depending on disk
@@ -134,8 +134,8 @@ missing. Details: `docs/local-environment.md`, `INSTALLATION.md`.
   verify those in the browser and say so in the ledger status (precedent: T-83).
 
 ## Conventions
-- `docs/plan.md` is German and stays German; new ledger tasks use its format
-  (Ziel / Dateien / Abhängig von / Akzeptanz / Status).
+- `docs/plan.md` is English and stays English; new ledger tasks use its format
+  (Goal / Files / Depends on / Implementation / Acceptance / Status).
 - Task numbers are permanent: never renumber or reorder them, because they appear
   in code, tests, CI and specs. New tasks are numbered `T-<phase>-<nn>` (two-digit
   `nn`, starting at `01` per phase — e.g. the next Phase 11 task is `T-11-01`);
@@ -154,4 +154,4 @@ missing. Details: `docs/local-environment.md`, `INSTALLATION.md`.
 - `docs/local-environment.md` — this workstation's exact paths (Miniforge, env)
 - `docs/data.md` — data access and citation rules
 - `docs/geometry.md` — projection geometry definition
-- `docs/plan.md` — task ledger, Zeitplan, decision log
+- `docs/plan.md` — task ledger, schedule, decision log

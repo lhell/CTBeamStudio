@@ -1,154 +1,154 @@
 
-# CTBeamStudio — Implementierungsplan
+# CTBeamStudio — Implementation Plan
 
-**Projekt:** `Res_Indep_CTO` / `src/visualization/`
-**Stand:** 2026-11-30
-**Start:** Mi, 2026-10-14
+**Project:** `Res_Indep_CTO` / `src/visualization/`
+**As of:** 2026-11-30
+**Start:** Wed, 2026-10-14
 
-## Leitprinzipien
+## Guiding Principles
 
-| Prinzip | Konsequenz |
+| Principle | Consequence |
 |---|---|
-| Keine Daten im Repo oder Image | nur Phantom + synthetische Fixtures |
-| `pydicom` ausschließlich | kein SimpleITK, kein ITK |
-| Viewer ohne Torch | separate Dependency-Gruppen |
-| Datenintern HU | Normalisierung nur in der Darstellung |
+| No data in the repo or image | phantom + synthetic fixtures only |
+| `pydicom` only | no SimpleITK, no ITK |
+| Viewer without Torch | separate dependency groups |
+| HU internally | normalization only in the display |
 
-## Phasen, Themen und Nummernkreise
+## Phases, Topics, and Number Ranges
 
-Die Nummern vergibt das Projekt **unveränderlich** — sie stehen in
-Code-Kommentaren, Tests, CI-Workflows, Specs und Commit-Messages (knapp 800
-Fundstellen). Alte Nummern sagen deshalb nichts über ihr Thema; das Thema liefert die
-**Phase**, und dorthin gehört der Eintrag.
+Numbers are assigned by the project **permanently** — they appear in code comments,
+tests, CI workflows, specs, and commit messages (nearly 800 occurrences). Old numbers
+therefore say nothing about their topic; the topic provides the **phase**, and that
+is where the entry belongs.
 
-**Neue Nummerierung ab dem nächsten Eintrag:** `T-<Phase>-<NN>`, wobei `<Phase>` die
-Nummer aus der Tabelle unten ist und `<NN>` eine zweistellige Fortlaufnummer **pro
-Phase**, beginnend bei `01`. Die nächste neue Aufgabe in Phase 11 heißt damit
-`T-11-01`, die nächste in Phase 12 `T-12-01`. Alle bestehenden Nummern `T-01` bis
-`T-110` bleiben unverändert — die gemischte Schreibweise in der Tabelle ist gewollt.
-Unstrukturierte neue Nummern ab `T-111` werden nicht mehr vergeben.
+**New numbering from the next entry:** `T-<Phase>-<NN>`, where `<Phase>` is the
+number from the table below and `<NN>` is a two-digit sequence number **per phase**,
+starting at `01`. The next new task in Phase 11 is therefore `T-11-01`, the next in
+Phase 12 `T-12-01`. All existing numbers `T-01` through `T-110` remain unchanged —
+the mixed notation in the table is intentional. Unstructured new numbers from
+`T-111` onward are no longer issued.
 
-| Phase | Thema | Nummern |
+| Phase | Topic | Numbers |
 |---|---|---|
-| 0 | Lizenz & Hygiene | T-01 – T-04 |
-| 1 | Kern & Backend (`Volume`, Loader, MPR, Restrukturierung) | T-10 – T-14, T-78, T-01-01 |
-| 2 | App (Viewer, Sidebar, Panels) | T-20 – T-23 |
-| 3 | Tests & Tooling | T-30 – T-33, T-81, T-91 |
+| 0 | License & hygiene | T-01 – T-04 |
+| 1 | Core & backend (`Volume`, loaders, MPR, restructuring) | T-10 – T-14, T-78, T-01-01 |
+| 2 | App (viewer, sidebar, panels) | T-20 – T-23 |
+| 3 | Tests & tooling | T-30 – T-33, T-81, T-91 |
 | 4 | Deploy (Dockerfile, CI) | T-40 – T-44 |
 | 5 | Projection Geometry | T-50 – T-53 |
-| 6 | Projection-Geometrie in 3D | T-54 – T-56a |
+| 6 | Projection geometry in 3D | T-54 – T-56a |
 | 7 | Docker Self-Deployment | T-71 – T-74 |
 | 8 | Forward Projection & Attenuation | T-61 – T-63, T-79, T-80, T-108, T-08-01, T-08-02 |
-| 9 | Sinogram & Messdaten | T-64 – T-66, T-90, T-92, T-93, T-98, T-102 |
-| 10 | Vergleich simuliert vs. gemessen | T-67 – T-69 |
-| 11 | App & Viewer (Integration, Layout, 3D) | T-70, T-82 – T-89, T-94 – T-97, T-99 – T-101, T-103, T-109, T-110, T-11-01 – T-11-15 |
+| 9 | Sinogram & measurement data | T-64 – T-66, T-90, T-92, T-93, T-98, T-102 |
+| 10 | Comparison simulated vs. measured | T-67 – T-69 |
+| 11 | App & Viewer (integration, layout, 3D) | T-70, T-82 – T-89, T-94 – T-97, T-99 – T-101, T-103, T-109, T-110, T-11-01 – T-11-15 |
 | 12 | Release Readiness | T-104 – T-107 |
-| 13 | Dokumentation (Public Docs & CI-Konsistenz) | T-13-01 – T-13-08 |
-| – | Research-Backlog | T-75 – T-77 |
+| 13 | Documentation (public docs & CI consistency) | T-13-01 – T-13-08 |
+| – | Research backlog | T-75 – T-77 |
 
-**Neue Aufgabe:** `T-<Phase>-<NN>` nach der Regel oben, Eintrag unter der Phase
-ihres Themas — nicht ans Dateiende. Wird eine Aufgabe thematisch falsch einsortiert
-vorgefunden, wandert der Eintrag, nie die Nummer.
+**New task:** `T-<Phase>-<NN>` per the rule above, with the entry under the phase of
+its topic — not at the end of the file. If a task is found filed under the wrong
+topic, the entry moves, never the number.
 
-## Phase 0 — Lizenz & Hygiene (Tag 1–2)
+## Phase 0 — License & hygiene (days 1–2)
 
-### `[x]` T-01 — Lizenzdateien
-- **Ziel:** Projekt ist rechtlich veröffentlichbar.
-- **Dateien:** `LICENSE` (MIT), `NOTICE`, `../SECURITY.md`
-- **Abhängig von:** –
-- **Akzeptanz:** Alle drei Dateien im Root; `NOTICE` nennt Fremdlizenzen von `pydicom`, `numpy`, `streamlit`, `pylibjpeg`.
+### `[x]` T-01 — License files
+- **Goal:** Project can be published legally.
+- **Files:** `LICENSE` (MIT), `NOTICE`, `../SECURITY.md`
+- **Depends on:** –
+- **Acceptance:** All three files at the root; `NOTICE` names the third-party licenses of `pydicom`, `numpy`, `streamlit`, `pylibjpeg`.
 
-### `[x]` T-02 — Git-Historie prüfen
-- **Ziel:** Keine Patientendaten oder Secrets in der Historie.
-- **Dateien:** –
-- **Abhängig von:** –
-- **Akzeptanz:** `git log --all --diff-filter=A --name-only` enthält keine `.dcm`, `.ima`, `.npy`, `.ckpt`, `.env`. Bei Fund: History-Rewrite **vor** dem ersten Push.
+### `[x]` T-02 — Check Git history
+- **Goal:** No patient data or secrets in the history.
+- **Files:** –
+- **Depends on:** –
+- **Acceptance:** `git log --all --diff-filter=A --name-only` contains no `.dcm`, `.ima`, `.npy`, `.ckpt`, `.env`. If found: history rewrite **before** the first push.
 
-### `[x]` T-03 — Daten-Guards
-- **Ziel:** Daten können nicht versehentlich veröffentlicht werden.
-- **Dateien:** `../.gitignore`, `.dockerignore`, `Dockerfile`, `.github/workflows/ci.yml`
-- **Abhängig von:** T-02
-- **Akzeptanz:** CI-Job schlägt fehl, wenn eine Testdatei `test.dcm` getrackt wird (lokal einmal verifizieren, dann zurücknehmen).
+### `[x]` T-03 — Data guards
+- **Goal:** Data cannot be published accidentally.
+- **Files:** `../.gitignore`, `.dockerignore`, `Dockerfile`, `.github/workflows/ci.yml`
+- **Depends on:** T-02
+- **Acceptance:** CI job fails when a test file `test.dcm` is tracked (verify once locally, then revert).
 
-### `[x]` T-04 — Datendokumentation
-- **Ziel:** Zugang und Zitierpflicht dokumentiert.
-- **Dateien:** `docs/data.md`, `CITATION.cff`, `configs/datasets/aapm_ldct2016.yaml`
-- **Abhängig von:** –
-- **Akzeptanz:** `docs/data.md` beschreibt Registrierungsweg der AAPM-Challenge 2016, enthält die wörtlichen Pflichtzitate und den Satz, dass das Repo keine Daten verteilt.
+### `[x]` T-04 — Data documentation
+- **Goal:** Access and citation requirements documented.
+- **Files:** `docs/data.md`, `CITATION.cff`, `configs/datasets/aapm_ldct2016.yaml`
+- **Depends on:** –
+- **Acceptance:** `docs/data.md` describes the registration process for the AAPM Challenge 2016, contains the verbatim required citations and the sentence that the repo does not distribute data.
 
-## Phase 1 — Kern & Backend (Tag 2–4)
+## Phase 1 — Core & backend (days 2–4)
 
-### `[x]` T-10 — `Volume`-Dataclass
-- **Ziel:** Gemeinsames Austauschformat aller Loader.
-- **Dateien:** `src/visualization/volume.py`
-- **Abhängig von:** –
-- **Akzeptanz:** Felder `array` (`np.int16`/`float32`, HU, Achsen `(z, y, x)`), `spacing` (mm, `(z, y, x)`), `origin`, `meta: dict`. `__post_init__` validiert Shape- und Spacing-Länge und wirft `ValueError` bei Spacing ≤ 0.
+### `[x]` T-10 — `Volume` dataclass
+- **Goal:** Common exchange format for all loaders.
+- **Files:** `src/visualization/volume.py`
+- **Depends on:** –
+- **Acceptance:** Fields `array` (`np.int16`/`float32`, HU, axes `(z, y, x)`), `spacing` (mm, `(z, y, x)`), `origin`, `meta: dict`. `__post_init__` validates shape and spacing length and raises `ValueError` for spacing ≤ 0.
 
-### `[x]` T-11 — DICOM-Loader
-- **Ziel:** DICOM-Serie → `Volume` in HU.
-- **Dateien:** `src/visualization/loaders/dicom.py`
-- **Abhängig von:** T-10
-- **Akzeptanz:**
-  - `scan_series(root)` gruppiert nach `SeriesInstanceUID`, liefert Patient, `SeriesDescription`, Slice-Anzahl, Dosisklasse.
-  - Sortierung über Projektion von `ImagePositionPatient` auf die Schichtnormale aus `ImageOrientationPatient`.
-  - HU über `RescaleSlope`/`RescaleIntercept`.
-  - Inkonsistentes Slice-Spacing (> 1 % Abweichung) → `ValueError` mit Positionsangabe.
-  - Gantry-Tilt (`ImageOrientationPatient` nicht achsparallel) → Warnung, kein Abbruch; in Docstring als v1-Limitation vermerkt.
+### `[x]` T-11 — DICOM loader
+- **Goal:** DICOM series → `Volume` in HU.
+- **Files:** `src/visualization/loaders/dicom.py`
+- **Depends on:** T-10
+- **Acceptance:**
+  - `scan_series(root)` groups by `SeriesInstanceUID`, returns patient, `SeriesDescription`, slice count, dose class.
+  - Sorting via projection of `ImagePositionPatient` onto the slice normal from `ImageOrientationPatient`.
+  - HU via `RescaleSlope`/`RescaleIntercept`.
+  - Inconsistent slice spacing (> 1 % deviation) → `ValueError` with position information.
+  - Gantry tilt (`ImageOrientationPatient` not axis-aligned) → warning, no abort; noted in the docstring as a v1 limitation.
 
-### `[x]` T-12 — NPY-Loader
-- **Ziel:** Vorhandene AAPM-`.npy` laden.
-- **Dateien:** `src/visualization/loaders/npy.py`
-- **Abhängig von:** T-10
-- **Entscheidung:** `preprocess_aapm.py` schreibt **rohe HU** → keine Rückskalierung, nur Plausibilitätsprüfung.
-- **Akzeptanz:** 
-  - `load_npy(path)` lädt einzelne .npy Datei (2D oder 3D)
-  - `scan_npy_folder(root)` findet .npy Dateien, sortiert numerisch
-  - `load_npy_series(files)` stackt mehrere 2D/3D Dateien
-  - Auto-Detection von HU vs 1/mm basierend auf dtype und Wertbereich
-  - Optionale `unit` und `spacing` Parameter
+### `[x]` T-12 — NPY loader
+- **Goal:** Load existing AAPM `.npy` files.
+- **Files:** `src/visualization/loaders/npy.py`
+- **Depends on:** T-10
+- **Decision:** `preprocess_aapm.py` writes **raw HU** → no rescaling, only a plausibility check.
+- **Acceptance:**
+  - `load_npy(path)` loads a single .npy file (2D or 3D)
+  - `scan_npy_folder(root)` finds .npy files, sorts numerically
+  - `load_npy_series(files)` stacks several 2D/3D files
+  - Auto-detection of HU vs 1/mm based on dtype and value range
+  - Optional `unit` and `spacing` parameters
 
 ### `[x]` T-13 — Windowing
-- **Ziel:** HU → 8-bit Grauwerte.
-- **Dateien:** `src/visualization/windowing.py`
-- **Abhängig von:** T-10
-- **Akzeptanz:** `apply_window(array, center, width)` liefert `uint8`; Presets `lung (-600/1500)`, `abdomen (40/400)`, `bone (400/1800)`, `brain (40/80)`; `width <= 0` → `ValueError`; Clipping ohne Überlauf bei `int16`-Eingang.
+- **Goal:** HU → 8-bit grayscale values.
+- **Files:** `src/visualization/windowing.py`
+- **Depends on:** T-10
+- **Acceptance:** `apply_window(array, center, width)` returns `uint8`; presets `lung (-600/1500)`, `abdomen (40/400)`, `bone (400/1800)`, `brain (40/80)`; `width <= 0` → `ValueError`; clipping without overflow for `int16` input.
 
 ### `[x]` T-14 — Reslicing / MPR
-- **Ziel:** Axial, koronal, sagittal bei anisotropem Spacing.
-- **Dateien:** `src/visualization/mpr.py`
-- **Abhängig von:** T-10
-- **Akzeptanz:** `extract_slice(volume, plane, index)` gibt Bild **und** In-plane-Spacing zurück; Seitenverhältnis wird aus dem Spacing berechnet, nicht aus der Pixelanzahl. Testfall: Volume mit Spacing `(3.0, 0.7, 0.7)` ergibt im koronalen Schnitt ein Aspect-Ratio von ≈ 4,29.
+- **Goal:** Axial, coronal, sagittal with anisotropic spacing.
+- **Files:** `src/visualization/mpr.py`
+- **Depends on:** T-10
+- **Acceptance:** `extract_slice(volume, plane, index)` returns image **and** in-plane spacing; aspect ratio is computed from spacing, not pixel count. Test case: volume with spacing `(3.0, 0.7, 0.7)` yields an aspect ratio of ≈ 4.29 in the coronal slice.
 - **Status:** ✅ Done (Oct 19, 2026)
-- **Implementierung:**
+- **Implementation:**
   - 3-column MPR layout (axial, coronal, sagittal)
   - Slice sliders + jump buttons (⏮/⏭)
   - Isotropic resampling for correct aspect ratio
   - Hover coordinates via JavaScript
   - Click-to-focus + keyboard navigation (arrows, Home/End, Tab)
 
-### `[x]` T-78 — Backend-Restrukturierung (Refactor)
-- **Ziel:** Numerisches / Daten-Backend von der UI trennen (one-way dependency: `visualization` → `backend`).
-- **Dateien:** `src/backend/{volume,geometry,forward_project}.py`, `src/backend/loaders/`, Paketierung `pyproject.toml`
-- **Abhängig von:** T-63
-- **Akzeptanz:** `Volume`, `ProjectionGeometry`, `forward_project` und Loader (dicom, npy, projection) liegen unter `src/backend/`; `import backend` funktioniert ohne parallelproj (lazy); alle Imports (UI, Tests, Skripte) aktualisiert; Testsuite grün.
-- **Status:** ✅ Done (Nov 4, 2026) — siehe Spec `docs/superpowers/specs/2026-11-04-backend-restructure-design.md`.
+### `[x]` T-78 — Backend restructuring (refactor)
+- **Goal:** Separate the numeric/data backend from the UI (one-way dependency: `visualization` → `backend`).
+- **Files:** `src/backend/{volume,geometry,forward_project}.py`, `src/backend/loaders/`, packaging `pyproject.toml`
+- **Depends on:** T-63
+- **Acceptance:** `Volume`, `ProjectionGeometry`, `forward_project`, and loaders (dicom, npy, projection) live under `src/backend/`; `import backend` works without parallelproj (lazy); all imports (UI, tests, scripts) updated; test suite green.
+- **Status:** ✅ Done (Nov 4, 2026) — see spec `docs/superpowers/specs/2026-11-04-backend-restructure-design.md`.
 
-### `[x]` T-01-01 — DICOM-Origin in das FP-Weltkoordinatensystem umrechnen
-- **Ziel:** Der DICOM-Loader reorientiert das Gitter in das Projekt-Frame (x = anterior, y = links), lieferte den Origin aber als rohes DICOM-LPS. Bei off-center- oder rechteckigen Volumina landet die FP dadurch gespiegelt/versetzt. Audit-Finding #6.
-- **Dateien:** `src/backend/loaders/dicom.py`, `src/backend/volume.py`, `src/backend/forward_project.py`, `src/visualization/volume3d.py` (Doku/Kommentare), `docs/geometry.md`, `tests/unit/test_dicom_loader.py` (1 neuer Test + Origin-Assertion), `docs/audit-2026-11-13-findings.md`
-- **Abhängig von:** T-11, T-94
-- **Umsetzung:** Für `standard_axial`: `origin = (-(y_LPS + (nrows - 1) * row_spacing), x_LPS, z_first)` — dieselbe Transformation wie beim geflippten/transponierten Gitter. Nicht-axiale Daten behalten den Roh-Origin (Gantry-Tilt bleibt Warnung).
-- **Akzeptanz:** Origin des ersten Voxels liegt im Projekt-Frame, FP und 3D-Ansicht nutzen dieselbe Position; der zentrierte quadratische Fall bleibt unverändert; volle Suite grün, 0 Skips.
-- **Status:** ✅ Done (Nov 19, 2026) — 1 neuer Test für off-center/Rechteck (IPP (20.0, −30.0, 5.0), 4×6, Spacing (0.5, 0.8) → Origin (28.5, 20.0, 5.0)); Reorientierungs-Test pinnt den zentrierten Fall (−1.5, 0.0, 0.0). `Volume.origin` in Dataclass, FP, 3D-View und `docs/geometry.md` als Projekt-Frame dokumentiert; Audit #6 auf `fixed`. Suite grün, 0 Skips (Git Bash auf PATH); flake8/black/isort sauber.
+### `[x]` T-01-01 — Convert DICOM origin to the FP world coordinate system
+- **Goal:** The DICOM loader reorients the grid into the project frame (x = anterior, y = left) but returned the origin as raw DICOM LPS. For off-center or rectangular volumes the FP therefore ends up mirrored/offset. Audit finding #6.
+- **Files:** `src/backend/loaders/dicom.py`, `src/backend/volume.py`, `src/backend/forward_project.py`, `src/visualization/volume3d.py` (docs/comments), `docs/geometry.md`, `tests/unit/test_dicom_loader.py` (1 new test + origin assertion), `docs/audit-2026-11-13-findings.md`
+- **Depends on:** T-11, T-94
+- **Implementation:** For `standard_axial`: `origin = (-(y_LPS + (nrows - 1) * row_spacing), x_LPS, z_first)` — the same transformation as for the flipped/transposed grid. Non-axial data retain the raw origin (gantry tilt remains a warning).
+- **Acceptance:** Origin of the first voxel is in the project frame, FP and 3D view use the same position; the centered square case remains unchanged; full suite green, 0 skips.
+- **Status:** ✅ Done (Nov 19, 2026) — 1 new test for off-center/rectangular (IPP (20.0, −30.0, 5.0), 4×6, spacing (0.5, 0.8) → origin (28.5, 20.0, 5.0)); reorientation test pins the centered case (−1.5, 0.0, 0.0). `Volume.origin` documented as project frame in the dataclass, FP, 3D view, and `docs/geometry.md`; audit #6 set to `fixed`. Suite green, 0 skips (Git Bash on PATH); flake8/black/isort clean.
 
-## Phase 2 — App (Tag 4–5)
+## Phase 2 — App (days 4–5)
 
-### `[x]` T-20 — Streamlit-App
-- **Dateien:** `src/visualization/app.py`, `configs/viewer.yaml`
-- **Abhängig von:** T-11, T-13, T-14
-- **Akzeptanz:** Ebenenauswahl, Slice-Slider, Window-Presets + manuelle Center/Width-Eingabe; HU-Wert unter dem Cursor oder zumindest Min/Max der aktuellen Schicht sichtbar.
+### `[x]` T-20 — Streamlit app
+- **Files:** `src/visualization/app.py`, `configs/viewer.yaml`
+- **Depends on:** T-11, T-13, T-14
+- **Acceptance:** Layer selection, slice slider, window presets + manual center/width input; HU value under the cursor or at least min/max of the current slice visible.
 - **Status:** ✅ Done (Oct 19, 2026)
-- **Implementierung:**
+- **Implementation:**
   - MPR views with sliders
   - Window presets (lung, abdomen, bone, brain) + manual controls
   - Hover coordinates (x,y tooltip on images)
@@ -156,19 +156,19 @@ vorgefunden, wandert der Eintrag, nie die Nummer.
   - Jump buttons (⏮/⏭) for first/last slice
   - Session state persistence
 
-### `[x]` T-21 — Serienauswahl
-- **Dateien:** `src/visualization/app.py`
-- **Abhängig von:** T-11, T-20
-- **Akzeptanz:** Sidebar listet gefundene Serien mit Patient, Beschreibung, Slice-Anzahl (keine Dosisklasse, kein Localizer-Flag).
+### `[x]` T-21 — Series selection
+- **Files:** `src/visualization/app.py`
+- **Depends on:** T-11, T-20
+- **Acceptance:** Sidebar lists found series with patient, description, slice count (no dose class, no localizer flag).
 - **Status:** ✅ Done (Oct 23, 2026)
-- **Implementierung:** Format "{patient_id} - {series_description} - {n_slices} slices"
+- **Implementation:** Format "{patient_id} - {series_description} - {n_slices} slices"
 
-### [x] T-22 — Demo-Phantom
-- **Dateien:** `src/visualization/phantom.py`, `src/visualization/sidebar.py`, `src/visualization/app.py`
-- **Abhängig von:** T-10
-- **Akzeptanz:** Start ohne DICOM-Ordner lädt synthetisches Phantom in plausiblen HU (Luft −1000, Wasser 0, Knocheneinschlüsse ~+800) mit anisotropem Spacing; Banner weist auf Demo-Modus hin.
+### [x] T-22 — Demo phantom
+- **Files:** `src/visualization/phantom.py`, `src/visualization/sidebar.py`, `src/visualization/app.py`
+- **Depends on:** T-10
+- **Acceptance:** Starting without a DICOM folder loads a synthetic phantom with plausible HU (air −1000, water 0, bone inclusions ~+800) with anisotropic spacing; a banner indicates demo mode.
 - **Status:** ✅ Done (Oct 27, 2026)
-- **Implementierung:**
+- **Implementation:**
   - Added `create_shepp_logan_hu()` and `create_demo_volume()` to phantom.py
   - Returns Volume with HU values (-1000 to +800) and anisotropic spacing (3.0, 0.7, 0.7) mm
   - Auto-loads in sidebar.py when no DICOM folder and no cached volume
@@ -183,1020 +183,1020 @@ vorgefunden, wandert der Eintrag, nie die Nummer.
   `Volume`. Tests now assert differing axial slices and a real coronal/sagittal
   head profile instead of identical extruded slices.
 
-### `[x]` T-23 — 3D-Visualisierung mit Quelle/Detektor
-- **Ziel:** Volumen in 3D anzeigen mit Röntgenquelle und Detektor im DICOM-Koordinatensystem.
-- **Dateien:** `src/visualization/volume3d.py`
-- **Abhängig von:** T-10, T-11
-- **Akzeptanz:**
-  - 3D-Volumen-Visualisierung (Plotly)
-  - Röntgenquelle (Isocenter) und Detektorflügel positioniert gemäß DICOM Patient Coordinate System
-  - Rotation/Zoom der 3D-Ansicht
-  - Optional: Strahlengang eingezeichnet
+### `[x]` T-23 — 3D visualization with source/detector
+- **Goal:** Display the volume in 3D with X-ray source and detector in the DICOM coordinate system.
+- **Files:** `src/visualization/volume3d.py`
+- **Depends on:** T-10, T-11
+- **Acceptance:**
+  - 3D volume visualization (Plotly)
+  - X-ray source (isocenter) and detector wings positioned according to the DICOM Patient Coordinate System
+  - Rotation/zoom of the 3D view
+  - Optional: beam path drawn
 - **Status:** ✅ Done (Oct 24, 2026)
 
-#### T-23 Detailplan
+#### T-23 detailed plan
 
-| Subtask | Beschreibung | Abhängigkeit | Status |
+| Subtask | Description | Dependency | Status |
 |---------|--------------|--------------|--------|
-| T-23.1 | Bibliotheks-Auswahl: PyVista vs Plotly | — | ✅ Done (Plotly, VTK compatibility issues on Windows) |
-| T-23.2 | `Volume3D` dataclass erstellen | T-10 | ✅ Done |
-| T-23.3 | 3D-Volumen-Rendering (Iso-Surface oder Volume-Render, wählbar) | T-23.1 | ✅ Done |
-| T-23.4 | DICOM-Koordinatensystem-Transformation | T-11 | ✅ Done |
-| T-23.5 | Röntgenquelle & Detektor visualisieren | T-23.4 | ✅ Done |
-| T-23.6 | Interaktion: Rotation/Zoom | T-23.3 | ✅ Done |
-| T-23.7 | Integration in Streamlit-App | T-20 | ✅ Done |
-| T-23.8 | Tests für volume3d.py | T-30 | ✅ Done (Nov 13, 2026) — durch T-94 abgedeckt (`tests/unit/test_volume3d.py`, 5 Tests: Origin-Platzierung, Downsample-Shift, Detektor-Konvention, Legacy-Pfad) |
+| T-23.1 | Library selection: PyVista vs Plotly | — | ✅ Done (Plotly, VTK compatibility issues on Windows) |
+| T-23.2 | Create `Volume3D` dataclass | T-10 | ✅ Done |
+| T-23.3 | 3D volume rendering (iso-surface or volume render, selectable) | T-23.1 | ✅ Done |
+| T-23.4 | DICOM coordinate system transformation | T-11 | ✅ Done |
+| T-23.5 | Visualize X-ray source & detector | T-23.4 | ✅ Done |
+| T-23.6 | Interaction: rotation/zoom | T-23.3 | ✅ Done |
+| T-23.7 | Integration into Streamlit app | T-20 | ✅ Done |
+| T-23.8 | Tests for volume3d.py | T-30 | ✅ Done (Nov 13, 2026) — covered by T-94 (`tests/unit/test_volume3d.py`, 5 tests: origin placement, downsample shift, detector convention, legacy path) |
 
-#### Technische Entscheidungen
+#### Technical decisions
 
-| Entscheidung | Optionen | Favorit |
-|--------------|----------|---------|
-| 3D-Bibliothek | PyVista, Plotly | **Plotly** (keine VTK-Kompatibilitätsprobleme auf Windows) |
-| Volumen-Darstellung | Dropdown-Menu: "Iso-Surface" (default), "Volume Rendering" | Beide wählbar, **Standard: Iso-Surface** |
-| Koordinatensystem | Patient, Slice, Scanner | Patient (DICOM-Standard) |
-| Detektor-Positionierung | Fixed SID, berechnet aus Gantry | Fixed SID (1000mm default) |
-| Volumen-Positionierung | Isocenter im Ursprung (0,0,0) | Volumen zentriert am Ursprung |
+| Decision | Options | Favorite |
+|----------|---------|----------|
+| 3D library | PyVista, Plotly | **Plotly** (no VTK compatibility issues on Windows) |
+| Volume display | Dropdown menu: "Iso-Surface" (default), "Volume Rendering" | Both selectable, **default: iso-surface** |
+| Coordinate system | Patient, Slice, Scanner | Patient (DICOM standard) |
+| Detector positioning | Fixed SID, computed from gantry | Fixed SID (1000mm default) |
+| Volume positioning | Isocenter at the origin (0,0,0) | Volume centered at the origin |
 
-## Phase 3 — Tests & Tooling (Tag 5–6)
+## Phase 3 — Tests & tooling (days 5–6)
 
-### `[x]` T-30 — Synthetische Fixtures
-- **Dateien:** `tests/conftest.py`
-- **Abhängig von:** T-10
-- **Akzeptanz:** Fixture erzeugt per `pydicom` eine Serie im `tmp_path` mit korrekten `ImagePositionPatient`, `RescaleSlope/Intercept`, `SeriesDescription`; keine Binärdaten im Repo.
+### `[x]` T-30 — Synthetic fixtures
+- **Files:** `tests/conftest.py`
+- **Depends on:** T-10
+- **Acceptance:** Fixture creates a series in `tmp_path` via `pydicom` with correct `ImagePositionPatient`, `RescaleSlope/Intercept`, `SeriesDescription`; no binary data in the repo.
 - **Status:** ✅ Done (Oct 23, 2026)
-- **Implementierung:** `create_ct_dicom()` fixture erstellt synthetische CT-DICOM-Dateien mit allen benötigten Tags
+- **Implementation:** `create_ct_dicom()` fixture creates synthetic CT DICOM files with all required tags
 
-### `[x]` T-31 — Loader-Tests
-- **Dateien:** `tests/unit/test_dicom_loader.py`, `tests/unit/test_npy_loader.py`
-- **Abhängig von:** T-11, T-12, T-30
-- **Akzeptanz:** 
-  - DICOM: Sortierreihenfolge, HU-Umrechnung, Spacing-Mismatch → `ValueError`, `classify_dose`
-  - NPY: 2D/3D Support, Ordner-Scan, Series-Loading, Unit-Detection
+### `[x]` T-31 — Loader tests
+- **Files:** `tests/unit/test_dicom_loader.py`, `tests/unit/test_npy_loader.py`
+- **Depends on:** T-11, T-12, T-30
+- **Acceptance:**
+  - DICOM: sort order, HU conversion, spacing mismatch → `ValueError`, `classify_dose`
+  - NPY: 2D/3D support, folder scan, series loading, unit detection
 
-### `[x]` T-32 — Windowing- & MPR-Tests
-- **Dateien:** `tests/visualization/test_windowing.py`, `tests/visualization/test_mpr.py`
-- **Abhängig von:** T-13, T-14
-- **Akzeptanz:** Window-Grenzen exakt (0 und 255 an den Rändern), Aspect-Ratio-Fall aus T-14, `width=0` → `ValueError`.
+### `[x]` T-32 — Windowing & MPR tests
+- **Files:** `tests/visualization/test_windowing.py`, `tests/visualization/test_mpr.py`
+- **Depends on:** T-13, T-14
+- **Acceptance:** Window boundaries exact (0 and 255 at the edges), aspect ratio case from T-14, `width=0` → `ValueError`.
 - **Status:** ✅ Done (Oct 19, 2026)
 
-### `[x]` T-33 — Datenvalidierungsskript
-- **Dateien:** `scripts/check_aapm.py`
-- **Abhängig von:** T-11
-- **Akzeptanz:** Tabellarische Ausgabe der Serien; Exit 2 bei fehlendem Verzeichnis oder null Serien; Warnung, wenn alle Serien `unknown` sind.
+### `[x]` T-33 — Data validation script
+- **Files:** `scripts/check_aapm.py`
+- **Depends on:** T-11
+- **Acceptance:** Tabular output of series; exit 2 for missing directory or zero series; warning when all series are `unknown`.
 - **Status:** ✅ Done (Oct 23, 2026)
-- **Implementierung:** Scannt Verzeichnis, zeigt Tabelle mit Patient ID, Series Description, Slices, Dose Class
+- **Implementation:** Scans directory, shows table with patient ID, series description, slices, dose class
 
-### `[x]` T-81 — Schneller UI-Smoke-Test (ersetzt T-70d)
-- **Ziel:** Tab-/Sidebar-Layout wieder absichern, ohne die Testsuite zu verlangsamen.
-- **Hintergrund:** Die sechs `AppTest`-Tests aus T-70d dauerten **96,8 s** (~75 % der Suite), weil jeder Test einen kompletten Streamlit-Script-Run startet. Ein `AppTest.run()` kostet 10–30 s: ~8 s Import von `visualization.volume3d` (skimage/pyvista) und ~3,6 s in `load_last_loaded()` (87 KB Cache mit 560 toten Netzwerkpfaden). Entfernt in `8de260b`, Datei bleibt in der Historie (`6307a6a`).
-- **Dateien:** `tests/integration/test_ui_smoke.py` (neu)
-- **Abhängig von:** T-70
-- **Umsetzung:**
-  1. **Eine** `AppTest`-Instanz pro Modul (`scope="module"`), nicht pro Test.
-  2. Session-State vorab setzen (`demo_mode`, `volume`), damit `load_initial_volume()` und der Cache-Pfad übersprungen werden.
-  3. `auto_load_cache=False` erzwingen, um die 560 toten `O:`-Pfade nicht anzufassen.
-  4. `visualization.volume3d`-Import messen; ggf. 3D-Render lazily laden.
-  5. Optional `@pytest.mark.slow`, per Default ausgeschlossen (`-m "not slow"`).
-- **Akzeptanz:** Tab-Reihenfolge, Sidebar-Controls, Geometry-Hinweis und Messdaten-Load abgedeckt; Laufzeit < 15 s; Suite bleibt unter 20 s.
-- **Status:** ✅ Done (Nov 9, 2026) — `tests/integration/test_ui_smoke.py` deckt Tab-Reihenfolge, Sidebar-Controls (Sektionsreihenfolge, Expanded-Defaults, kein „Data"-Header, Cache-Controls oben), Geometry-Hinweis, Missing-Inputs-Hinweis, Messdaten-Load und Empty-State-Start ab (14 Tests, eine modulweite `AppTest`-Instanz). **Laufzeit-Ziel erreicht:** Modul ~5 s, Suite ~16–20 s (vorher 22 s / 30 s). Der frühere Engpass `pyvista` (~5,6 s) ist durch den Lazy-Import (`test_volume3d_import.py`) und das Shelving des PyVista-Render-Modus (T-82/T-84) ganz aus dem Startpfad verschwunden.
+### `[x]` T-81 — Fast UI smoke test (replaces T-70d)
+- **Goal:** Re-cover tab/sidebar layout without slowing down the test suite.
+- **Background:** The six `AppTest` tests from T-70d took **96.8 s** (~75 % of the suite) because each test starts a complete Streamlit script run. One `AppTest.run()` costs 10–30 s: ~8 s importing `visualization.volume3d` (skimage/pyvista) and ~3.6 s in `load_last_loaded()` (87 KB cache with 560 dead network paths). Removed in `8de260b`, the file remains in history (`6307a6a`).
+- **Files:** `tests/integration/test_ui_smoke.py` (new)
+- **Depends on:** T-70
+- **Implementation:**
+  1. **One** `AppTest` instance per module (`scope="module"`), not per test.
+  2. Set session state in advance (`demo_mode`, `volume`) so `load_initial_volume()` and the cache path are skipped.
+  3. Force `auto_load_cache=False` to avoid touching the 560 dead `O:` paths.
+  4. Measure the `visualization.volume3d` import; load the 3D renderer lazily if needed.
+  5. Optional `@pytest.mark.slow`, excluded by default (`-m "not slow"`).
+- **Acceptance:** Tab order, sidebar controls, geometry hint, and measurement load covered; runtime < 15 s; suite stays under 20 s.
+- **Status:** ✅ Done (Nov 9, 2026) — `tests/integration/test_ui_smoke.py` covers tab order, sidebar controls (section order, expanded defaults, no "Data" header, cache controls at the top), geometry hint, missing-inputs hint, measurement load, and empty-state startup (14 tests, one module-wide `AppTest` instance). **Runtime target met:** module ~5 s, suite ~16–20 s (previously 22 s / 30 s). The former bottleneck `pyvista` (~5.6 s) has disappeared from the startup path entirely thanks to the lazy import (`test_volume3d_import.py`) and shelving the PyVista render mode (T-82/T-84).
 
-### `[x]` T-91 — Conda-Env `ct-viewer` verbindlich, keine übersprungenen Tests
+### `[x]` T-91 — Conda env `ct-viewer` mandatory, no skipped tests
 
-- **Ziel:** Projektbefehle laufen ausschließlich im Conda-Env `ct-viewer`; die Suite meldet keine Skips mehr.
-- **Hintergrund:** `pytest` mit dem System-Python (3.13) übersprang die vier parallelproj-Tests, weil `parallelproj_c.dll` nur im aktivierten Env auf `PATH` liegt — die Tests *liefen* also nie, obwohl sie im Repo vorhanden sind. Zusätzlich behauptete `LINTING.md`, `flake8`/`black`/`isort` seien **nicht** im Env installiert und müssten vom System-Python laufen; tatsächlich sind sie über das `dev`-Extra im Env vorhanden.
-- **Umsetzung:**
-  1. Neu: `AGENTS.md` (auto-geladen) mit verbindlicher Env-Regel, exakten Aktivierungsbefehlen, Lint-Reihenfolge, Hard Rules und Test-Bar.
-  2. `LINTING.md`: falsche Tool-Verfügbarkeit korrigiert (alle drei im Env, ein Interpreter für Lint und Tests).
-  3. `pyproject.toml`: `nibabel` zusätzlich in `dev` — die Suite deckt NIfTI-Laden ab, ohne nibabel skippen diese vier Tests still. Damit genügt `.[dev]` für einen vollständigen Lauf; `nifti` bleibt das reine Laufzeit-Extra.
-  4. `environment.yml` und `.github/workflows/ci.yml`: bei `.[dev]` belassen (deckt nibabel jetzt ab).
-  5. `INSTALLATION.md`: die dokumentierten `.[cpu]`/`.[gpu]`-Befehle entfernt — diese Extras existieren in `pyproject.toml` **nie** (per `git log -S` geprüft) und `pip` akzeptiert `.[irgendwas]` ohne jede Warnung, installiert aber nichts; ersetzt durch die tatsächlichen conda-Befehle. Ebenso `parallelproj.__version__` (existiert nicht) und `parallelproj_core` (Modul existiert nicht) korrigiert zu `parallelproj.cuda_present`.
-  6. `docs/local-environment.md`, `docs/README.md`, `AGENTS.md`: Env als Pflicht dokumentiert, Test-/Lint-Befehle mit Aktivierung, Docs-Index ergänzt.
-- **Dateien:** `AGENTS.md` (neu), `LINTING.md`, `pyproject.toml`, `environment.yml`, `.github/workflows/ci.yml`, `INSTALLATION.md`, `docs/local-environment.md`, `docs/README.md`
-- **Abhängig von:** T-69
-- **Akzeptanz:** `python -m pytest -q -rs` im Env `ct-viewer` endet mit „0 skipped"; `flake8` (Projekt-Ignore-Set), `black --check`, `isort --check-only` laufen im selben Env fehlerfrei.
-- **Status:** ✅ Done (Nov 12, 2026) — Env 3.11.18 mit parallelproj, torch, nibabel, flake8/black/isort. Suite: **301 passed, 0 skipped** (~25–40 s), vorher 293 passed / 2 skipped im System-Python bzw. 297/4 im Env ohne nibabel. `flake8 --count` = 0, `black --check` 60 Dateien unverändert, `isort --check-only` exit 0. Zusatzbefund: `.[cpu]`/`.[gpu]` waren nur in der Doku vorhanden, nie in `pyproject.toml`; `pip install -e ".[bogus]"` warnt nicht und installiert nichts — die Doku führt jetzt die conda-Befehle.
+- **Goal:** Project commands run exclusively in conda env `ct-viewer`; the suite no longer reports skips.
+- **Background:** `pytest` with system Python (3.13) skipped the four parallelproj tests because `parallelproj_c.dll` is on `PATH` only in the activated env — so the tests *never ran* even though they exist in the repo. In addition, `LINTING.md` claimed `flake8`/`black`/`isort` were **not** installed in the env and had to run from system Python; in fact they are available in the env via the `dev` extra.
+- **Implementation:**
+  1. New: `AGENTS.md` (auto-loaded) with a mandatory env rule, exact activation commands, lint order, hard rules, and test bar.
+  2. `LINTING.md`: corrected the incorrect tool availability (all three in the env, one interpreter for lint and tests).
+  3. `pyproject.toml`: add `nibabel` to `dev` — the suite covers NIfTI loading; without nibabel these four tests skip silently. `.[dev]` is therefore sufficient for a full run; `nifti` remains the pure runtime extra.
+  4. `environment.yml` and `.github/workflows/ci.yml`: kept at `.[dev]` (now covers nibabel).
+  5. `INSTALLATION.md`: removed the documented `.[cpu]`/`.[gpu]` commands — these extras **never** existed in `pyproject.toml` (checked via `git log -S`), and `pip` accepts `.[anything]` without any warning but installs nothing; replaced with the actual conda commands. Also corrected `parallelproj.__version__` (does not exist) and `parallelproj_core` (module does not exist) to `parallelproj.cuda_present`.
+  6. `docs/local-environment.md`, `docs/README.md`, `AGENTS.md`: documented the env as mandatory, test/lint commands with activation, added the docs index.
+- **Files:** `AGENTS.md` (new), `LINTING.md`, `pyproject.toml`, `environment.yml`, `.github/workflows/ci.yml`, `INSTALLATION.md`, `docs/local-environment.md`, `docs/README.md`
+- **Depends on:** T-69
+- **Acceptance:** `python -m pytest -q -rs` in env `ct-viewer` ends with "0 skipped"; `flake8` (project ignore set), `black --check`, `isort --check-only` run in the same env without errors.
+- **Status:** ✅ Done (Nov 12, 2026) — Env 3.11.18 with parallelproj, torch, nibabel, flake8/black/isort. Suite: **301 passed, 0 skipped** (~25–40 s), previously 293 passed / 2 skipped with system Python or 297/4 in the env without nibabel. `flake8 --count` = 0, `black --check` 60 files unchanged, `isort --check-only` exit 0. Additional finding: `.[cpu]`/`.[gpu]` existed only in the docs, never in `pyproject.toml`; `pip install -e ".[bogus]"` does not warn and installs nothing — the docs now use the conda commands.
 
-## Phase 4 — Deploy (Tag 6)
+## Phase 4 — Deploy (day 6)
 
 ### `[x]` T-40 - Dockerfile
-- **Dateien:** `../Dockerfile`, `.dockerignore`
-- **Abhängig von:** T-03, T-22
-- **Akzeptanz:** Multi-Stage, kein Torch/CUDA, Non-Root-User, Image < 400 MiB, startet ohne Mount im Demo-Modus, Build-Guard aus T-03 aktiv.
+- **Files:** `../Dockerfile`, `.dockerignore`
+- **Depends on:** T-03, T-22
+- **Acceptance:** Multi-stage, no Torch/CUDA, non-root user, image < 400 MiB, starts without a mount in demo mode, data guard from T-03 active.
 
 ### `[x]` T-41 — CI
-- **Dateien:** `.github/workflows/ci.yml`
-- **Abhängig von:** T-31, T-40
-- **Akzeptanz:** Lint + Tests bei jedem PR; Daten-Guard läuft; Push nach GHCR nur auf `main` und Tags; PRs bauen ohne Push.
-- **Status:** ⚠️ Teilweise (Nov 17, 2026) — Lint, Tests und Daten-Guard laufen; ein GHCR-Push-Job existiert in `ci.yml` **nicht**. Veröffentlichung siehe T-105.
+- **Files:** `.github/workflows/ci.yml`
+- **Depends on:** T-31, T-40
+- **Acceptance:** Lint + tests on every PR; data guard runs; push to GHCR only on `main` and tags; PRs build without pushing.
+- **Status:** ⚠️ Partial (Nov 17, 2026) — lint, tests, and the data guard run; a GHCR push job **does not** exist in `ci.yml`. See T-105 for publishing.
 
 ### `[x]` T-42 - README
-- **Dateien:** `README.md`
-- **Abhängig von:** T-04, T-40
-- **Akzeptanz:** Option A (Phantom) und Option B (eigene AAPM-Daten) getrennt; Screenshot zeigt Phantom; Satz zur Nicht-Weitergabe der Challenge-Daten enthalten.
+- **Files:** `README.md`
+- **Depends on:** T-04, T-40
+- **Acceptance:** Option A (phantom) and option B (own AAPM data) separated; screenshot shows the phantom; sentence about not redistributing challenge data included.
 
 ### `[x]` T-43 - Requirements
-- **Ziel:** Projekt-Dependencies definieren.
-- **Dateien:** `requirements.txt`, `requirements-dev.txt`
-- **Abhängig von:** –
-- **Akzeptanz:** 
-  - `requirements.txt`: pydicom, numpy, streamlit, pyvista (oder plotly für 3D)
+- **Goal:** Define project dependencies.
+- **Files:** `requirements.txt`, `requirements-dev.txt`
+- **Depends on:** –
+- **Acceptance:**
+  - `requirements.txt`: pydicom, numpy, streamlit, pyvista (or plotly for 3D)
   - `requirements-dev.txt`: pytest, flake8, black, isort
-  - Dockerfile verwendet `requirements.txt`
+  - Dockerfile uses `requirements.txt`
 
 ### `[x]` T-44 — Deployment
-- **Ziel:** App veröffentlichen.
-- **Optionen:** GHCR, Streamlit Cloud, HuggingFace Spaces
-- **Dateien:** `.github/workflows/deploy.yml` (optional)
-- **Abhängig von:** T-40, T-41, T-42
-- **Akzeptanz:** 
-  - Docker-Image wird nach GHCR gepusht (bei Push auf main)
-  - ODER: Link zu deployed Streamlit Cloud App im README
+- **Goal:** Publish the app.
+- **Options:** GHCR, Streamlit Cloud, HuggingFace Spaces
+- **Files:** `.github/workflows/deploy.yml` (optional)
+- **Depends on:** T-40, T-41, T-42
+- **Acceptance:**
+  - Docker image is pushed to GHCR (on push to main)
+  - OR: link to the deployed Streamlit Cloud app in the README
 - **Status:** ✅ Done (local), ⚠️ Docker deferred (T-71)
 
 ## Phase 5 — Projection Geometry (Oct 26, 2026)
 
-### `[x]` T-50 — ProjectionGeometry Dataclass
-- **Ziel:** Geometry-Klasse für Cone-Beam CT Projektionsdaten.
-- **Dateien:** `src/visualization/geometry.py`
-- **Abhängig von:** –
-- **Akzeptanz:** Dataclass mit allen Feldern (sdd, sid, n_det_cols, n_det_rows, etc.), Validierung, berechnete Properties (collimation_width, fan_angle, cone_angle).
+### `[x]` T-50 — ProjectionGeometry dataclass
+- **Goal:** Geometry class for cone-beam CT projection data.
+- **Files:** `src/visualization/geometry.py`
+- **Depends on:** –
+- **Acceptance:** Dataclass with all fields (sdd, sid, n_det_cols, n_det_rows, etc.), validation, computed properties (collimation_width, fan_angle, cone_angle).
 - **Status:** ✅ Done (Oct 26, 2026)
-- **Implementierung:** ProjectionGeometry mit allen required fields, __post_init__ validation, computed properties
+- **Implementation:** ProjectionGeometry with all required fields, __post_init__ validation, computed properties
 
-### `[x]` T-51 — YAML Loader
-- **Ziel:** Geometry aus YAML-Datei laden.
-- **Dateien:** `src/visualization/geometry.py`
-- **Abhängig von:** T-50
-- **Akzeptanz:** `load_geometry_from_yaml()` lädt alle Parameter aus YAML.
-- **Status:** ✅ Done (Oct 26, 2026)
-
-### `[x]` T-52 — TXT Loader (Mayo Clinic Format)
-- **Ziel:** Geometry aus Mayo Clinic TXT-Format laden.
-- **Dateien:** `src/visualization/geometry.py`
-- **Abhängig von:** T-50
-- **Akzeptanz:** `load_geometry_from_txt()` parsed Mayo Clinic Format.
+### `[x]` T-51 — YAML loader
+- **Goal:** Load geometry from YAML file.
+- **Files:** `src/visualization/geometry.py`
+- **Depends on:** T-50
+- **Acceptance:** `load_geometry_from_yaml()` loads all parameters from YAML.
 - **Status:** ✅ Done (Oct 26, 2026)
 
-### `[x]` T-53 — Geometry Unit Tests
-- **Ziel:** Tests für ProjectionGeometry und Loaders.
-- **Dateien:** `tests/unit/test_geometry.py`, `tests/unit/test_geometry_yaml.py`, `tests/unit/test_geometry_txt.py`, `tests/unit/test_geometry_trajectory.py`
-- **Abhängig von:** T-50
-- **Akzeptanz:** Alle Tests bestehen.
+### `[x]` T-52 — TXT loader (Mayo Clinic format)
+- **Goal:** Load geometry from Mayo Clinic TXT format.
+- **Files:** `src/visualization/geometry.py`
+- **Depends on:** T-50
+- **Acceptance:** `load_geometry_from_txt()` parses Mayo Clinic format.
 - **Status:** ✅ Done (Oct 26, 2026)
 
-## Phase 6 — Projection-Geometrie in 3D (Oct 26, 2026)
-
-### `[x]` T-54 — Geometry Loader für User-Dateien
-- **Ziel:** Projektions-Geometrie aus User-Dateien laden.
-- **Dateien:** `src/visualization/loaders/projection.py`
-- **Abhängig von:** T-52
-- **Akzeptanz:** `load_projection_geometry(txt_path)` Funktion verfügbar.
+### `[x]` T-53 — Geometry unit tests
+- **Goal:** Tests for ProjectionGeometry and loaders.
+- **Files:** `tests/unit/test_geometry.py`, `tests/unit/test_geometry_yaml.py`, `tests/unit/test_geometry_txt.py`, `tests/unit/test_geometry_trajectory.py`
+- **Depends on:** T-50
+- **Acceptance:** All tests pass.
 - **Status:** ✅ Done (Oct 26, 2026)
-- **Implementierung:** Wrapper um load_geometry_from_txt
 
-### `[x]` T-55 — Geometry-Based Source/Detector in 3D Plot
-- **Ziel:** 3D-Plot zeigt Source/Detektor basierend auf ProjectionGeometry.
-- **Dateien:** `src/visualization/volume3d.py`
-- **Abhängig von:** T-54
-- **Akzeptanz:** 
+## Phase 6 — Projection geometry in 3D (Oct 26, 2026)
+
+### `[x]` T-54 — Geometry loader for user files
+- **Goal:** Load projection geometry from user files.
+- **Files:** `src/visualization/loaders/projection.py`
+- **Depends on:** T-52
+- **Acceptance:** `load_projection_geometry(txt_path)` function available.
+- **Status:** ✅ Done (Oct 26, 2026)
+- **Implementation:** Wrapper around load_geometry_from_txt
+
+### `[x]` T-55 — Geometry-based source/detector in 3D plot
+- **Goal:** 3D plot shows source/detector based on ProjectionGeometry.
+- **Files:** `src/visualization/volume3d.py`
+- **Depends on:** T-54
+- **Acceptance:** 
   - `get_source_position(geometry, source_angle)` 
   - `get_detector_position(geometry, source_angle)`
   - `get_trajectory_positions(geometry, n_projections)`
 - **Status:** ✅ Done (Oct 26, 2026)
 
-### `[x]` T-56 — UI für Projection Geometry in App
-- **Ziel:** UI zum Laden der Geometry-Datei und Anpassen des Downsampling.
-- **Dateien:** `src/visualization/app.py`
-- **Abhängig von:** T-54, T-55
-- **Akzeptanz:** 
-  - File-Uploader für Geometry-TXT
-  - Downsample-Dropdown (N = 1000, 100, 10, 1)
-  - Trajektorie in 3D-Plot anzeigen
+### `[x]` T-56 — UI for projection geometry in app
+- **Goal:** UI to load the geometry file and adjust downsampling.
+- **Files:** `src/visualization/app.py`
+- **Depends on:** T-54, T-55
+- **Acceptance:**
+  - File uploader for geometry TXT
+  - Downsample dropdown (N = 1000, 100, 10, 1)
+  - Show trajectory in 3D plot
 - **Status:** ✅ Done (Oct 27, 2026)
 
-### `[ ]` T-56a — Directory Picker UI (Future)
-- **Ziel:** Bessere Ordner-Auswahl mit `streamlit-explorer` DirPicker.
-- **Dateien:** `src/visualization/sidebar.py`
-- **Abhängig von:** T-20
-- **Akzeptanz:** Ersetzt text_input durch grafischen Ordner-Dialog.
-- **Implementierung:**
+### `[ ]` T-56a — Directory picker UI (future)
+- **Goal:** Better folder selection with `streamlit-explorer` DirPicker.
+- **Files:** `src/visualization/sidebar.py`
+- **Depends on:** T-20
+- **Acceptance:** Replaces text_input with a graphical folder dialog.
+- **Implementation:**
   ```python
   from streamlit_explorer import DirPicker
   # Replace st.text_input("DICOM Folder") with DirPicker
   ```
 
-- **Status:** ❌ Dropped (Nov 13, 2026) — `st.text_input` bleibt; Demo-/Restore-Flows verringern den Bedarf, keine neue Dependency (`streamlit-explorer`).
+- **Status:** ❌ Dropped (Nov 13, 2026) — `st.text_input` remains; demo/restore flows reduce the need, no new dependency (`streamlit-explorer`).
 
-## Phase 7 — Docker Self-Deployment (Nov 13: CI-Route statt lokalem Docker)
+## Phase 7 — Docker self-deployment (Nov 13: CI route instead of local Docker)
 
-### `[x]` T-71 — Review/Update Dockerfile
-- **Ziel:** Dockerfile für Self-Deployment vorbereiten.
-- **Dateien:** `Dockerfile`
-- **Abhängig von:** T-40
-- **Akzeptanz:** Non-root user, korrekter Pfad zu app.py, Health-Check.
+### `[x]` T-71 — Review/update Dockerfile
+- **Goal:** Prepare Dockerfile for self-deployment.
+- **Files:** `Dockerfile`
+- **Depends on:** T-40
+- **Acceptance:** Non-root user, correct path to app.py, health check.
 - **Status:** ✅ Done (Oct 29, 2026) — install order fixed (README + src before pip install)
-- **Offen:** Build-Verifikation (siehe T-73)
+- **Open:** Build verification (see T-73)
 
 ### `[x]` T-72 — Create .dockerignore
-- **Ziel:** Ungewollte Dateien vom Docker-Build ausschließen.
-- **Dateien:** `.dockerignore`
-- **Abhängig von:** –
-- **Akzeptanz:** Keine .dcm, .npy, __pycache__, .git im Image.
-- **Status:** ✅ Done (Oct 29, 2026) — zusätzlich docs, tests, scripts, IDE/Cloud-Ordner ausgeschlossen
+- **Goal:** Exclude unwanted files from the Docker build.
+- **Files:** `.dockerignore`
+- **Depends on:** –
+- **Acceptance:** No .dcm, .npy, __pycache__, .git in the image.
+- **Status:** ✅ Done (Oct 29, 2026) — additionally excluded docs, tests, scripts, IDE/cloud folders
 
-### `[ ]` T-73 — Docker-Image in CI bauen und verifizieren
-- **Ziel:** Das Image verifizieren, ohne Docker lokal zu installieren (Route-Entscheidung Nov 13, 2026).
-- **Dateien:** `.github/workflows/ci.yml`, `Dockerfile`
-- **Abhängig von:** T-71, T-72
-- **Akzeptanz:**
-  - `:slim` (`docker build .`, Viewer ohne Projektion) startet, Port 8501 antwortet, Image < 400 MiB.
-  - `:full` (`--target full`, Kunden-Image mit parallelproj + torch CPU) startet, Port 8501 antwortet, und der Build bricht ab, wenn `PARALLELPROJ_AVAILABLE` nicht `True` ist (Smoke-Test im Dockerfile). Größe ~1,6 GB, also gilt die 400-MiB-Grenze nur für `:slim`.
-  - Kein lokaler Build nötig.
-- **Status:** ⚠️ Open (Nov 17, 2026) — Dockerfile hat jetzt die Targets `slim`/`full` inkl. Build-Zeit-Smoke-Test, aber **unverifiziert**: auf diesem Rechner ist kein Docker installiert, und der CI-Job fehlt noch.
+### `[ ]` T-73 — Build and verify Docker image in CI
+- **Goal:** Verify the image without installing Docker locally (route decision Nov 13, 2026).
+- **Files:** `.github/workflows/ci.yml`, `Dockerfile`
+- **Depends on:** T-71, T-72
+- **Acceptance:**
+  - `:slim` (`docker build .`, viewer without projection) starts, port 8501 responds, image < 400 MiB.
+  - `:full` (`--target full`, customer image with parallelproj + torch CPU) starts, port 8501 responds, and the build fails if `PARALLELPROJ_AVAILABLE` is not `True` (smoke test in the Dockerfile). Size ~1.6 GB, so the 400 MiB limit applies only to `:slim`.
+  - No local build needed.
+- **Status:** ⚠️ Open (Nov 17, 2026) — the Dockerfile now has the `slim`/`full` targets including a build-time smoke test, but it is **unverified**: no Docker is installed on this machine, and the CI job is still missing.
 
-### `[ ]` T-74 — Create Run Script
-- **Ziel:** Komfort-Script zum Starten des Containers.
-- **Dateien:** `scripts/run-docker.sh`, `scripts/run-docker.ps1`
-- **Abhängig von:** T-73
-- **Akzeptanz:** Script baut `--target full`, mountet ein Datenverzeichnis read-only und startet den Container auf Port 8501.
-- **Status:** ⚠️ Beide Scripts liegen (Nov 17, 2026); `run-docker.ps1` baut `full`, mountet `-v <daten>:/data:ro` und pollt `/_stcore/health` — Syntax geprüft, Lauf gegen echtes Docker steht aus (kein Docker auf dem Rechner).
+### `[ ]` T-74 — Create run script
+- **Goal:** Convenience script for starting the container.
+- **Files:** `scripts/run-docker.sh`, `scripts/run-docker.ps1`
+- **Depends on:** T-73
+- **Acceptance:** Script builds `--target full`, mounts a data directory read-only, and starts the container on port 8501.
+- **Status:** ⚠️ Both scripts exist (Nov 17, 2026); `run-docker.ps1` builds `full`, mounts `-v <daten>:/data:ro`, and polls `/_stcore/health` — syntax checked, running against real Docker is still pending (no Docker on the machine).
 
 ## Phase 8 — Forward Projection with Parallelproj (Oct 27, 2026)
 
-### `[x]` T-61 — Add parallelproj Dependency
-- **Ziel:** parallelproj als Dependency hinzufügen.
-- **Dateien:** `requirements.txt` oder `pyproject.toml`
-- **Abhängig von:** –
-- **Akzeptanz:** `import parallelproj` funktioniert.
-- **Status:** ✅ Done by design (Nov 13, 2026) — `parallelproj` ist conda-forge-only und kann kein pip-Extra sein (D-22); verbindlich dokumentiert in `AGENTS.md`/`environment.yml`, Installation nur im Env `ct-viewer`.
+### `[x]` T-61 — Add parallelproj dependency
+- **Goal:** Add parallelproj as a dependency.
+- **Files:** `requirements.txt` or `pyproject.toml`
+- **Depends on:** –
+- **Acceptance:** `import parallelproj` works.
+- **Status:** ✅ Done by design (Nov 13, 2026) — `parallelproj` is conda-forge-only and cannot be a pip extra (D-22); documented as mandatory in `AGENTS.md`/`environment.yml`, installation only in env `ct-viewer`.
 
-### `[x]` T-62 — Forward Projection Module
-- **Ziel:** Forward-Projection-Funktion mit parallelproj.
-- **Dateien:** `src/backend/forward_project.py` (ehemals `src/visualization/forward_project.py`)
-- **Abhängig von:** T-61, T-50, T-10
-- **Akzeptanz:** `forward_project(volume, geometry)` gibt Projektionen zurück.
-- **Status:** ✅ Done — Modul mit Fallback (Zeros) + `parallelproj`-Pfad; Tests grün.
+### `[x]` T-62 — Forward projection module
+- **Goal:** Forward projection function with parallelproj.
+- **Files:** `src/backend/forward_project.py` (formerly `src/visualization/forward_project.py`)
+- **Depends on:** T-61, T-50, T-10
+- **Acceptance:** `forward_project(volume, geometry)` returns projections.
+- **Status:** ✅ Done — module with fallback (zeros) + `parallelproj` path; tests green.
 
-### `[x]` T-63 — Implement Parallelproj Forward Projection
-- **Ziel:** Tatsächliche Implementation mit parallelproj (PyTorch).
-- **Dateien:** `src/backend/parallelproj/` (Implementierung), `src/backend/forward_project.py` (Einstieg)
-- **Abhängig von:** T-62
-- **Akzeptanz:** Synthetische Projektionen aus Volumen generieren.
-- **Status:** ✅ Done (Nov 4, 2026) — Cone-Beam via `ListmodePETProjector` (joseph3d), geometrie/orientierung verifiziert (0°-Vier-Regionen-Test).
+### `[x]` T-63 — Implement parallelproj forward projection
+- **Goal:** Actual implementation with parallelproj (PyTorch).
+- **Files:** `src/backend/parallelproj/` (implementation), `src/backend/forward_project.py` (entry point)
+- **Depends on:** T-62
+- **Acceptance:** Generate synthetic projections from volumes.
+- **Status:** ✅ Done (Nov 4, 2026) — cone beam via `ListmodePETProjector` (joseph3d), geometry/orientation verified (0° four-region test).
 
-### `[x]` T-79 — Non-contiguous Projection Selection Fix
-- **Ziel:** `forward_project` muss beliebige `proj_indices` (z. B. Downsample `[0, 10, 20]`) korrekt auf die passenden Gantry-Winkel abbilden.
-- **Dateien:** `src/backend/forward_project.py`, `src/backend/parallelproj/geometry.py`
-- **Abhängig von:** T-63
-- **Akzeptanz:** `calculate_xray_beam_list(projection_indices=...)` berechnet nur die gewählten Winkel; Ergebnis entspricht der entsprechenden Auswahl aus der vollen Projektion.
-- **Status:** ✅ Done (Nov 6, 2026) — Test `test_forward_project_selected_projection_indices_match_full`; Downsample/range-Auswahlen funktionieren jetzt ohne `IndexError`.
+### `[x]` T-79 — Non-contiguous projection selection fix
+- **Goal:** `forward_project` must map arbitrary `proj_indices` (e.g. downsample `[0, 10, 20]`) correctly to the matching gantry angles.
+- **Files:** `src/backend/forward_project.py`, `src/backend/parallelproj/geometry.py`
+- **Depends on:** T-63
+- **Acceptance:** `calculate_xray_beam_list(projection_indices=...)` computes only the selected angles; result matches the corresponding selection from the full projection.
+- **Status:** ✅ Done (Nov 6, 2026) — test `test_forward_project_selected_projection_indices_match_full`; downsample/range selections now work without `IndexError`.
 
-### `[x]` T-80 — HU ↔ Attenuation mit Energieauswahl (FP-Grundlage)
-- **Ziel:** CT-Darstellung flexibel zwischen HU und linearer Schwächung umschaltbar machen, mit monoenergetischer Energieauswahl. Grundlage der Forward Projection ist die Schwächung, nicht HU.
-- **Dateien:** `src/backend/attenuation.py`, `src/visualization/display_units.py`, `src/visualization/app.py`, `src/visualization/projection_panel.py`
-- **Abhängig von:** T-63, T-70
-- **Modell:** wasseräquivalent, monoenergetisch — `μ(E) = μ_Wasser(E) · (1 + HU/1000)`. `μ_Wasser(E)` aus NIST-Tabellen (flüssiges Wasser, 30–150 keV, log-log interpoliert). Keine Beam-Hardening-Korrektur.
-- **Akzeptanz:**
-  - Umschalter **Display Unit: HU / Attenuation (1/cm)** in „Slice Options“, Energie-Slider 30–150 keV (Default 70)
-  - Fenster-Presets und Slider-Grenzen rechnen mit um
+### `[x]` T-80 — HU ↔ attenuation with energy selection (FP basis)
+- **Goal:** Make CT display switchable between HU and linear attenuation, with monoenergetic energy selection. Forward projection is based on attenuation, not HU.
+- **Files:** `src/backend/attenuation.py`, `src/visualization/display_units.py`, `src/visualization/app.py`, `src/visualization/projection_panel.py`
+- **Depends on:** T-63, T-70
+- **Model:** water-equivalent, monoenergetic — `μ(E) = μ_Wasser(E) · (1 + HU/1000)`. `μ_Wasser(E)` from NIST tables (liquid water, 30–150 keV, log-log interpolated). No beam-hardening correction.
+- **Acceptance:**
+  - Toggle **Display Unit: HU / Attenuation (1/cm)** in "Slice Options", energy slider 30–150 keV (default 70)
+  - Window presets and slider limits account for it
   - `hu_to_mu` / `mu_to_hu` / `hu_window_to_mu` / `volume_to_mu` / `volume_for_projection`
-  - Forward Projection akzeptiert **nur** Attentuation (`1/mm`/`1/cm`) und lehnt HU mit `ValueError` ab
-  - Tab „Real vs Simulated“ konvertiert das Volumen vor der Projektion und bietet einen Energie-Slider
-- **Status:** ✅ Done (Nov 6, 2026) — `volume_for_projection()` liefert `1/mm`, weil parallelproj die Strahlen in mm integriert (1/cm wäre Faktor 10 daneben). Tests: `test_attenuation.py`, `test_display_units.py`, `test_forward_project.py`, `test_projection_panel.py`.
+  - Forward projection accepts **only** attenuation (`1/mm`/`1/cm`) and rejects HU with `ValueError`
+  - "Real vs Simulated" tab converts the volume before projection and offers an energy slider
+- **Status:** ✅ Done (Nov 6, 2026) — `volume_for_projection()` returns `1/mm` because parallelproj integrates rays in mm (1/cm would be off by a factor of 10). Tests: `test_attenuation.py`, `test_display_units.py`, `test_forward_project.py`, `test_projection_panel.py`.
 
-### `[x]` T-108 — Fortschritt der Forward Projection (x/y Projektionen)
-- **Ziel:** „Run Forward Projection“ zeigt x/y Projektionen statt nur eines Spinners, damit ein Lauf über die volle Geometrie (bis 2304 Projektionen) sichtbaren Fortschritt hat.
-- **Dateien:** `src/backend/forward_project.py` (Chunking + `progress=`-Callback), `src/visualization/projection_panel.py` (`st.progress` + Text), `tests/unit/test_forward_project.py`
-- **Abhängig von:** T-63, T-79, T-104
-- **Umsetzung:**
-  1. `forward_project(..., progress=callback(done, total))` projiziert in Chunks (`min(32, n_projs // 10)` Projektionen, also ~10 Updates) statt in einem einzigen joseph3d-Aufruf; der Zeros-Fallback meldet einmal `(n, n)`.
-  2. Die Helix-Zentrierung bekommt `n_projections_total or n_projs` übergeben, sonst würde jeder Chunk auf seine eigene Länge neu zentrieren (der Helix-Test deckt das ab).
-  3. Die UI rendert eine Progress-Bar mit „Forward projecting x/y projections“ und räumt sie nach dem Lauf ab.
-- **Akzeptanz:** `done` wächst monoton und endet bei `total`; das Ergebnis ist identisch mit einem ungechunkten Lauf; die UI zeigt den Zähler.
-- **Status:** ✅ Done (Nov 19, 2026) — Neuer Test `test_forward_project_reports_progress_and_chunking_is_transparent` (Callback-Sequenz + Chunk-Ergebnis == Einzelprojektion); Helix-Tests decken die Zentrierung ab. Test-Bar 362 → 363.
+### `[x]` T-108 — Forward projection progress (x/y projections)
+- **Goal:** "Run Forward Projection" shows x/y projections instead of just a spinner so a run over the full geometry (up to 2304 projections) has visible progress.
+- **Files:** `src/backend/forward_project.py` (chunking + `progress=` callback), `src/visualization/projection_panel.py` (`st.progress` + text), `tests/unit/test_forward_project.py`
+- **Depends on:** T-63, T-79, T-104
+- **Implementation:**
+  1. `forward_project(..., progress=callback(done, total))` projects in chunks (`min(32, n_projs // 10)` projections, so ~10 updates) instead of a single joseph3d call; the zeros fallback reports once `(n, n)`.
+  2. The helix centering receives `n_projections_total or n_projs`, otherwise each chunk would re-center to its own length (the helix test covers this).
+  3. The UI renders a progress bar with "Forward projecting x/y projections" and removes it after the run.
+- **Acceptance:** `done` increases monotonically and ends at `total`; the result is identical to an unchunked run; the UI shows the counter.
+- **Status:** ✅ Done (Nov 19, 2026) — new test `test_forward_project_reports_progress_and_chunking_is_transparent` (callback sequence + chunk result == single projection); helix tests cover the centering. Test bar 362 → 363.
 
-### `[x]` T-08-01 — Device-unabhängige Forward Projection (echte CUDA-Unterstützung)
-- **Ziel:** Forward Projection läuft auf CUDA ohne `TypeError: can't convert cuda:0 device type tensor to numpy`; CPU und GPU liefern innerhalb einer gemessenen float32-Toleranz dasselbe Ergebnis.
-- **Hintergrund:** `forward_project` defaultet `use_cuda=True`, die UI-Checkbox ist an, und `ConeBeamGeometry.calculate_xray_beam_list(dev="cuda")` erzeugt CUDA-Tensoren. `ConeBeamProjector` ruft in `__init__`, `apply` und `adjoint` `np.asarray` darauf auf — Audit-Finding #1, am 19.11.2026 auf 8× RTX A6000 reproduziert: erster Lauf py3.12 + `parallelproj 2.0.2`/cuda130, 340 passed / 19 failed; nach der Versions-Korrektur py3.11 + `parallelproj 1.10.2`/cuda129 dieselbe Ursache, 370 passed / 20 failed / 0 skipped. Ein GPU-gebautes `libparallelproj` konnte im 2.0.7-Lauf CPU-Input nicht verarbeiten: mit `CUDA_VISIBLE_DEVICES=""` 336 passed / 23 failed, `cudaSetDevice failed`; für 1.10.2 ergab derselbe Lauf nach dem Fix 398 passed / 0 skipped, der OpenMP-Fallback greift dort also. Details in `docs/superpowers/specs/2026-11-19-gpu-forward-projection-design.md` (Kapitel „Evidence").
-- **Versions-Entscheidung (Nov 19, 2026):** Der scheinbare Deadlock („py3.11+1.3.5 importiert nicht, App braucht 2.x, 2.x hat keine py3.11-Builds") kam von einem falschen Pin in INSTALLATION.md. Verifiziert im lokalen Env: py3.11.18 + `parallelproj` **1.10.2** + `libparallelproj` 1.10.2 (cpu); `parallelproj.projectors.ListmodePETProjector` und `backend.parallelproj` importieren. 1.10.x hat auch CUDA-Builds (`cuda129*`/`cuda130*`), 2.x braucht py3.12 und ist nicht nötig. `environment.yml` pinnt jetzt 1.10.x.
-- **Dateien:** `src/backend/parallelproj/projector.py` (Konversions-Grenze), `src/backend/forward_project.py` (Device-Durchreichung), `tests/unit/test_parallelproj.py`, `tests/unit/test_forward_project.py`, `tests/integration/test_projection_workflow.py`, `scripts/verify_forward_projection.py`, `scripts/forward_projection_plot.py`, `environment.yml`, `INSTALLATION.md`, `docs/audit-2026-11-13-findings.md`, `AGENTS.md`
-- **Abhängig von:** T-63, T-79, T-91, T-108
-- **Umsetzung:**
-  1. Upstream-Vertrag von `parallelproj` 1.10.2 aus dem installierten Quelltext geklärt: `joseph3d_fwd` entscheidet anhand des **Bild-Arrays**. Host-numpy nimmt die Hybrid-Route (CUDA-Lib, wenn Geräte sichtbar sind, sonst OpenMP), CUDA-Torch braucht `cupy`. Damit ist Host-numpy die CUDA-Route ohne neue Abhängigkeit; `CUDA_VISIBLE_DEVICES=""` fällt laut Quelle auf OpenMP und wurde auf der A6000 mit 398 passed / 0 skipped bestätigt.
-  2. `_as_numpy_xyz` durch `_as_host_array` / `_to_operator_input` / `_from_operator_output` ersetzt; `__init__`, `apply` und `adjoint` nutzen nur noch diese. Jedes `np.asarray` auf einem möglicherweise-CUDA-Tensor ist weg; Input bleibt `float32`, `(n, 3)`, contiguous; Shape/Reihenfolge der Projektionen unverändert.
-  3. Kein `device`-Argument an `ConeBeamProjector`: mit Host-numpy-Input wäre es unbenutzt. `dev` wählt weiterhin nur, wo die LOR-Geometrie entsteht; das Volume bleibt Host-numpy, weil parallelproj die Kopie aufs Gerät selbst macht. Chunking (32), Helix-Zentrierung und Progress-Callback unverändert.
-  4. Vier Tests ohne neue Skip-Guards in `tests/unit/test_parallelproj.py`: Fake-Device-Tensor mit werfendem `__array__`, `_from_operator_output`, gestubbter `ListmodePETProjector` und ein Available-Device-LOR-Vergleich (`cuda:0` falls vorhanden, sonst `cpu`). Suite im `ct-viewer`: 398 passed, 0 skipped (mit Git Bash; ohne Bash die 4 dokumentierten `test_release_push`-Fehler).
-  5. Auf echter GPU: Suite (0 Skips), Lauf mit `CUDA_VISIBLE_DEVICES=""`, VRAM-Spitze, Browser-Lauf mit Checkbox an/aus; Results in den Status schreiben. Echte CUDA-Kernel laufen nur hier — manuell, mit Status-Eintrag (Präzedenz T-109/T-83), kein Skip-Guard.
-  6. Hilfsskripte wählen CUDA automatisch (wie die App) und haben `--cpu`; sie drucken LOR-Device und die von parallelproj gesehenen CUDA-Geräte. Die UI-Hilfe sagt jetzt, dass die Checkbox nur die LOR-Geometrie steuert, nicht den Kernel. INSTALLATION.md und Audit #1 stehen auf dem verifizierten Stand; Test-Bar in AGENTS.md 394 → 398.
-- **Akzeptanz:** Suite in CPU- und GPU-Env je 0 Skips; CPU-Ergebnisse bitgleich wie vorher; GPU-Ergebnisse innerhalb der gemessenen Toleranz identisch; Browser-Verifikation auf GPU-Maschine dokumentiert. Kein Eingriff in Docker-Image oder CI (beide bleiben CPU).
-- **Status:** ✅ Done (Nov 19, 2026) — Konversions-Grenze in `projector.py`, 4 neue Tests, Suite **398 passed / 0 skipped** auf CPU (lokal ohne Git Bash die 4 dokumentierten `test_release_push`-Fehler) und **398 passed / 0 skipped** im GPU-Env (py3.11.18 + `parallelproj 1.10.2` + `libparallelproj 1.10.2=cuda129` + `pytorch 2.9.1=cuda129` + `cuda-toolkit 12.9.2`, 8× RTX A6000, Commit `d184122`). GPU-Gate: `CUDA_VISIBLE_DEVICES=""` ebenfalls 398 / 0 (OpenMP-Fallback bestätigt, Fehler #2 gilt für 1.10.2 nicht); Volle Geometrie `(60, 192, 512)` mit 36.8 MB `torch.cuda.max_memory_allocated` / 386 MB `nvidia-smi`-Delta; Checkbox an/aus über die Projektions-API bitgleich und nicht-null (Summe 20.4678, Max 0.09999), Streamlit auf der GPU-Maschine projiziert mit dem Fix. Audit #1 → `fixed`, INSTALLATION.md „verified". Spec `docs/superpowers/specs/2026-11-19-gpu-forward-projection-design.md`, Plan `docs/superpowers/plans/2026-11-19-gpu-forward-projection.md`.
-- **Siehe auch:** Audit-Finding #1 (`docs/audit-2026-11-13-findings.md`), INSTALLATION.md „GPU setup".
+### `[x]` T-08-01 — Device-independent forward projection (real CUDA support)
+- **Goal:** Forward projection runs on CUDA without `TypeError: can't convert cuda:0 device type tensor to numpy`; CPU and GPU return the same result within a measured float32 tolerance.
+- **Background:** `forward_project` defaults to `use_cuda=True`, the UI checkbox is on, and `ConeBeamGeometry.calculate_xray_beam_list(dev="cuda")` creates CUDA tensors. `ConeBeamProjector` calls `np.asarray` on these in `__init__`, `apply`, and `adjoint` — audit finding #1, reproduced on Nov 19, 2026 on 8× RTX A6000: first run py3.12 + `parallelproj 2.0.2`/cuda130, 340 passed / 19 failed; after correcting the version, py3.11 + `parallelproj 1.10.2`/cuda129 with the same cause, 370 passed / 20 failed / 0 skipped. A GPU-built `libparallelproj` could not handle CPU input in the 2.0.7 run: with `CUDA_VISIBLE_DEVICES=""` 336 passed / 23 failed, `cudaSetDevice failed`; for 1.10.2 the same run after the fix yielded 398 passed / 0 skipped, so the OpenMP fallback kicks in there. Details in `docs/superpowers/specs/2026-11-19-gpu-forward-projection-design.md` (chapter "Evidence").
+- **Version decision (Nov 19, 2026):** The apparent deadlock ("py3.11+1.3.5 won't import, the app needs 2.x, 2.x has no py3.11 builds") came from an incorrect pin in INSTALLATION.md. Verified in the local env: py3.11.18 + `parallelproj` **1.10.2** + `libparallelproj` 1.10.2 (cpu); `parallelproj.projectors.ListmodePETProjector` and `backend.parallelproj` import. 1.10.x also has CUDA builds (`cuda129*`/`cuda130*`), 2.x requires py3.12 and is not needed. `environment.yml` now pins 1.10.x.
+- **Files:** `src/backend/parallelproj/projector.py` (conversion boundary), `src/backend/forward_project.py` (device pass-through), `tests/unit/test_parallelproj.py`, `tests/unit/test_forward_project.py`, `tests/integration/test_projection_workflow.py`, `scripts/verify_forward_projection.py`, `scripts/forward_projection_plot.py`, `environment.yml`, `INSTALLATION.md`, `docs/audit-2026-11-13-findings.md`, `AGENTS.md`
+- **Depends on:** T-63, T-79, T-91, T-108
+- **Implementation:**
+  1. Clarified the upstream contract of `parallelproj` 1.10.2 from the installed source: `joseph3d_fwd` decides based on the **image array**. Host numpy takes the hybrid route (CUDA library if devices are visible, otherwise OpenMP), CUDA torch needs `cupy`. Host numpy is therefore the CUDA route without a new dependency; per the source `CUDA_VISIBLE_DEVICES=""` falls back to OpenMP and was confirmed on the A6000 with 398 passed / 0 skipped.
+  2. Replaced `_as_numpy_xyz` with `_as_host_array` / `_to_operator_input` / `_from_operator_output`; `__init__`, `apply`, and `adjoint` now use only these. Every `np.asarray` on a possibly CUDA tensor is gone; input remains `float32`, `(n, 3)`, contiguous; shape/order of the projections unchanged.
+  3. No `device` argument to `ConeBeamProjector`: with host-numpy input it would be unused. `dev` still only selects where the LOR geometry is created; the volume remains host-numpy because parallelproj makes the copy to the device itself. Chunking (32), helix centering, and progress callback unchanged.
+  4. Four tests without new skip guards in `tests/unit/test_parallelproj.py`: fake device tensor with a throwing `__array__`, `_from_operator_output`, stubbed `ListmodePETProjector`, and an available-device LOR comparison (`cuda:0` if present, otherwise `cpu`). Suite in `ct-viewer`: 398 passed, 0 skipped (with Git Bash; without Bash the 4 documented `test_release_push` failures).
+  5. On a real GPU: suite (0 skips), run with `CUDA_VISIBLE_DEVICES=""`, VRAM peak, browser run with the checkbox on/off; write the results into the status. Real CUDA kernels run only here — manually, with a status entry (precedent T-109/T-83), no skip guard.
+  6. Helper scripts select CUDA automatically (like the app) and have `--cpu`; they print the LOR device and the CUDA devices seen by parallelproj. The UI help now says the checkbox only controls the LOR geometry, not the kernel. INSTALLATION.md and audit #1 are at the verified state; test bar in AGENTS.md 394 → 398.
+- **Acceptance:** Suite in CPU and GPU env with 0 skips each; CPU results bit-identical to before; GPU results identical within the measured tolerance; browser verification on the GPU machine documented. No changes to the Docker image or CI (both remain CPU).
+- **Status:** ✅ Done (Nov 19, 2026) — conversion boundary in `projector.py`, 4 new tests, suite **398 passed / 0 skipped** on CPU (locally without Git Bash the 4 documented `test_release_push` failures) and **398 passed / 0 skipped** in the GPU env (py3.11.18 + `parallelproj 1.10.2` + `libparallelproj 1.10.2=cuda129` + `pytorch 2.9.1=cuda129` + `cuda-toolkit 12.9.2`, 8× RTX A6000, commit `d184122`). GPU gate: `CUDA_VISIBLE_DEVICES=""` also 398 / 0 (OpenMP fallback confirmed, error #2 does not apply to 1.10.2); full geometry `(60, 192, 512)` with 36.8 MB `torch.cuda.max_memory_allocated` / 386 MB `nvidia-smi` delta; checkbox on/off via the projection API bit-identical and non-null (sum 20.4678, max 0.09999), Streamlit on the GPU machine projects with the fix. Audit #1 → `fixed`, INSTALLATION.md "verified". Spec `docs/superpowers/specs/2026-11-19-gpu-forward-projection-design.md`, plan `docs/superpowers/plans/2026-11-19-gpu-forward-projection.md`.
+- **See also:** Audit finding #1 (`docs/audit-2026-11-13-findings.md`), INSTALLATION.md "GPU setup".
 
-### `[x]` T-08-02 — Source-Z-Offset in der Forward Projection
-- **Ziel:** `ProjectionGeometry.source_offset_z` verschiebt nicht nur die 3D-Trajektorie, sondern auch die simulierten Strahlen.
-- **Hintergrund:** Das UI kennt `Source Offset Z (mm)` und `volume3d` zieht die Quelle mit, der Projektor ignorierte den Wert aber: `calculate_xray_beam_list` nutzte nur `z_offset_mm` (Volume-Zentrum) und den Helix-Vorschub. Simulierte und gemessene Projektion konnten dadurch in z versetzt liegen.
-- **Dateien:** `src/backend/parallelproj/geometry.py`, `src/backend/forward_project.py`, `src/visualization/volume3d.py`, `tests/unit/test_parallelproj.py`, `tests/unit/test_forward_project.py`, `docs/geometry.md`, `docs/superpowers/specs/2026-11-12-3d-view-real-world-origin-design.md`, `AGENTS.md`
-- **Abhängig von:** T-63, T-104
-- **Umsetzung:**
-  1. `calculate_xray_beam_list(..., source_offset_z_mm=0.0)` addiert den Offset auf die per-Projektion-z; Quelle und Detektor teilen ihn, die Rotation bleibt unverändert.
-  2. `forward_project` reicht `geometry.source_offset_z` durch; `get_detector_position` in `volume3d` zieht ebenfalls nach (vorher nur die Quelle).
-  3. Tests: LOR-Start/End verschieben sich in z ohne x/y-Änderung; `source_offset_z` ändert das FP-Ergebnis; FP ↔ 3D-Trajektorie stimmen auch bei Offset überein.
-- **Akzeptanz:** Offset 0 bleibt unverändert; Suite grün, 0 Skips; Test-Bar angepasst.
-- **Status:** ✅ Done (Nov 19, 2026) — `source_offset_z_mm` in `calculate_xray_beam_list` verschiebt Quelle und Detektor; `forward_project` reicht den Feldwert durch, `get_detector_position` zieht in der 3D-Ansicht nach. Neue Tests: LOR-Offset ohne x/y-Änderung, FP-Ergebnis ändert sich mit dem Offset, FP ↔ 3D-Trajektorie auch bei Offset (bestehender Test erweitert). Offset 0 bleibt unverändert. Suite 390 passed, 0 skipped.
+### `[x]` T-08-02 — Source Z offset in forward projection
+- **Goal:** `ProjectionGeometry.source_offset_z` shifts not only the 3D trajectory but also the simulated rays.
+- **Background:** The UI knows `Source Offset Z (mm)` and `volume3d` moves the source along with it, but the projector ignored the value: `calculate_xray_beam_list` used only `z_offset_mm` (volume center) and the helix feed. Simulated and measured projections could therefore be offset in z.
+- **Files:** `src/backend/parallelproj/geometry.py`, `src/backend/forward_project.py`, `src/visualization/volume3d.py`, `tests/unit/test_parallelproj.py`, `tests/unit/test_forward_project.py`, `docs/geometry.md`, `docs/superpowers/specs/2026-11-12-3d-view-real-world-origin-design.md`, `AGENTS.md`
+- **Depends on:** T-63, T-104
+- **Implementation:**
+  1. `calculate_xray_beam_list(..., source_offset_z_mm=0.0)` adds the offset to the per-projection z; source and detector share it, the rotation remains unchanged.
+  2. `forward_project` passes `geometry.source_offset_z` through; `get_detector_position` in `volume3d` follows as well (previously only the source).
+  3. Tests: LOR start/end shift in z without x/y change; `source_offset_z` changes the FP result; FP ↔ 3D trajectory also agree with an offset.
+- **Acceptance:** Offset 0 remains unchanged; suite green, 0 skips; test bar adjusted.
+- **Status:** ✅ Done (Nov 19, 2026) — `source_offset_z_mm` in `calculate_xray_beam_list` shifts source and detector; `forward_project` passes the field through, `get_detector_position` follows in the 3D view. New tests: LOR offset without x/y change, FP result changes with the offset, FP ↔ 3D trajectory also with offset (existing test extended). Offset 0 remains unchanged. Suite 390 passed, 0 skipped.
 
-## Phase 9 — Sinogram & Messdaten
+## Phase 9 — Sinogram & measurement data
 
-### `[x]` T-64 — Sinogram Loader with Selection
-- **Ziel:** Sinogram-Daten laden mit Row/Col/Projection Selection.
-- **Dateien:** `src/backend/loaders/sinogram.py`
-- **Abhängig von:** –
-- **Akzeptanz:** `load_sinogram()` mit SelectionConfig.
-- **Status:** ✅ Done (Nov 4, 2026) — Node `src/backend/loaders/sinogram.py`; Format-Support numpy (.npy/.npz), NIfTI, DICOM; Selektion all/central/range/downsample/custom; `axis_order` nach dem Laden änderbar (In-Memory Transpose bzw. Disk-Re-Read). Siehe Spec `docs/superpowers/specs/2026-11-04-sinogram-loader-design.md`.
+### `[x]` T-64 — Sinogram loader with selection
+- **Goal:** Load sinogram data with row/col/projection selection.
+- **Files:** `src/backend/loaders/sinogram.py`
+- **Depends on:** –
+- **Acceptance:** `load_sinogram()` with SelectionConfig.
+- **Status:** ✅ Done (Nov 4, 2026) — node `src/backend/loaders/sinogram.py`; format support numpy (.npy/.npz), NIfTI, DICOM; selection all/central/range/downsample/custom; `axis_order` changeable after loading (in-memory transpose or disk re-read). See spec `docs/superpowers/specs/2026-11-04-sinogram-loader-design.md`.
 
-### `[x]` T-65 — DICOM Lazy Loading
-- **Ziel:** Lazy Loading für Helical-DICOM-Daten.
-- **Dateien:** `src/backend/loaders/sinogram.py`
-- **Abhängig von:** T-64
-- **Akzeptanz:** Nur benötigte Rows/Projections laden.
-- **Status:** ✅ Done (Nov 4, 2026) — `scan_dicom_sinogram()` (Header-Only-Scan) + `_load_dicom`; nur die selektierten Projektionen werden gelesen (Pixel-Arrays der nicht-selektierten Frames nie geladen). Siehe Spec `docs/superpowers/specs/2026-11-04-sinogram-loader-design.md`.
+### `[x]` T-65 — DICOM lazy loading
+- **Goal:** Lazy loading for helical DICOM data.
+- **Files:** `src/backend/loaders/sinogram.py`
+- **Depends on:** T-64
+- **Acceptance:** Load only required rows/projections.
+- **Status:** ✅ Done (Nov 4, 2026) — `scan_dicom_sinogram()` (header-only scan) + `_load_dicom`; only the selected projections are read (pixel arrays of non-selected frames are never loaded). See spec `docs/superpowers/specs/2026-11-04-sinogram-loader-design.md`.
 
-### `[x]` T-66 — Update Loaders __init__.py
-- **Ziel:** Sinogram-Loader exportieren.
-- **Dateien:** `src/backend/loaders/__init__.py`
-- **Abhängig von:** T-64
-- **Akzeptanz:** `from backend.loaders import load_sinogram` funktioniert.
-- **Status:** ✅ Done (Nov 4, 2026) — Exportiert `SelectionConfig`, `SinogramData`, `load_sinogram`, `resolve_indices`, `scan_dicom_sinogram`.
+### `[x]` T-66 — Update loaders __init__.py
+- **Goal:** Export the sinogram loader.
+- **Files:** `src/backend/loaders/__init__.py`
+- **Depends on:** T-64
+- **Acceptance:** `from backend.loaders import load_sinogram` works.
+- **Status:** ✅ Done (Nov 4, 2026) — Exports `SelectionConfig`, `SinogramData`, `load_sinogram`, `resolve_indices`, `scan_dicom_sinogram`.
 
-### `[x]` T-90 — Sinogramm-Achsenreihenfolge wirkt auch für DICOM-Ordner und sofort
+### `[x]` T-90 — Sinogram axis order also applies to DICOM folders and immediately
 
-- **Ziel:** Die Auswahl „File axis order" im Measurements-Panel muss das geladene Bild tatsächlich umorientieren — für jeden Formatpfad und ohne zweiten Klick auf „Load Measurements".
-- **Hintergrund (gemeldeter Fehler):** Bei einem DICOM-Projektionsordner änderte die Auswahl nichts. `_load_dicom` nahm `axis_order` entgegen, benutzte es aber nie und schrieb `source_axis_order=("proj","row","col")` fest; der Setter fiel danach in den Re-Read-Zweig, der wieder über `_load_dicom` lief — die Auswahl war an jeder Stelle wirkungslos. Bei `.npy`/NIfTI wurde die Reihenfolge korrekt angewandt, aber nur beim nächsten Klick auf „Load Measurements", weil der Selectbox-Wert ausschließlich im `if clicked:`-Zweig gelesen wurde.
-- **Umsetzung:**
-  1. `_load_dicom` reicht `axis_order` an `_finish_sinogram` weiter; der native DICOM-Stapel `(proj,row,col)` wird gemäß Deklaration transponiert (z. B. `proj → col → row` ⇒ Rahmen `(n_rows,n_cols)` → `(n_cols,n_rows)`). Die Zeilen-/Spaltenselektion bleibt kanonisch.
-  2. Lazy-Read bleibt erhalten, wenn `proj` auf der ersten Dateiachse liegt (dann wird die Projektionsauswahl weiterhin header-only aufgelöst); bei jeder anderen Reihenfolge liegen die „Projektionen" nicht mehr auf den Dateien, also werden alle Rahmen gelesen und die Auswahl kanonisch aufgelöst.
-  3. `apply_axis_order_change()` im UI wendet die Auswahl sofort über den vorhandenen `SinogramData.axis_order`-Setter an (In-Memory bei Volllast, sonst Re-Read) und ist bei unveränderter Reihenfolge ein No-op.
-  4. Setter um den Fall „kein Roharray, kein `path`" ergänzt (in-memory erzeugte Daten): reine Transposition zwischen alter und neuer Deklaration über `_reorder_canonical`.
-- **Dateien:** `src/backend/loaders/sinogram.py`, `src/visualization/projection_panel.py`, `tests/conftest.py` (Fixture-Variante `graded=True`), `tests/unit/test_sinogram_loader.py`, `tests/unit/test_projection_panel.py`, `tests/integration/test_ui_smoke.py`
-- **Abhängig von:** T-64, T-65
-- **Akzeptanz:** Ein DICOM-Ordner mit deklarierter Reihenfolge `("proj","col","row")` liefert `data.shape == (n_proj, n_cols, n_rows)` und `source_axis_order` wie deklariert; ein Wechsel nach dem Laden orientiert um; die UI wendet die Auswahl ohne erneuten Lade-Klick an.
-- **Status:** ✅ Done (Nov 12, 2026) — 5 neue Loader-Tests, 3 Helper-Tests, 1 UI-Test. Nachweis mit künstlichen DICOM-Serien (3 Rahmen, 4×6, je Rahmen ein eigener Gradient, damit eine Transposition sichtbar ist): `proj,row,col` → `(3,4,6)`, `proj,col,row` → `(3,6,4)`, Setter hin und zurück reversibel. `_reorder_canonical` zusätzlich gegen einen vollständigen Re-Derive über alle 36 Reihenfolge-Übergänge geprüft (0 Abweichungen). Volle Suite: 301 passed, 0 skipped.
+- **Goal:** The "File axis order" selection in the Measurements panel must actually reorient the loaded image — for every format path and without a second click on "Load Measurements".
+- **Background (reported bug):** With a DICOM projection folder the selection had no effect. `_load_dicom` accepted `axis_order` but never used it and wrote `source_axis_order=("proj","row","col")` as a constant; the setter then fell into the re-read branch, which went through `_load_dicom` again — the selection was ineffective everywhere. For `.npy`/NIfTI the order was applied correctly, but only on the next click on "Load Measurements" because the selectbox value was read only in the `if clicked:` branch.
+- **Implementation:**
+  1. `_load_dicom` passes `axis_order` to `_finish_sinogram`; the native DICOM stack `(proj,row,col)` is transposed according to the declaration (e.g. `proj → col → row` ⇒ frames `(n_rows,n_cols)` → `(n_cols,n_rows)`). Row/column selection remains canonical.
+  2. Lazy read is preserved when `proj` is the first file axis (then projection selection is still resolved header-only); with any other order the "projections" are no longer on the files, so all frames are read and the selection is resolved canonically.
+  3. `apply_axis_order_change()` in the UI applies the selection immediately via the existing `SinogramData.axis_order` setter (in-memory for a full load, otherwise re-read) and is a no-op if the order is unchanged.
+  4. Setter extended with the case "no raw array, no `path`" (in-memory generated data): pure transposition between the old and new declaration via `_reorder_canonical`.
+- **Files:** `src/backend/loaders/sinogram.py`, `src/visualization/projection_panel.py`, `tests/conftest.py` (fixture variant `graded=True`), `tests/unit/test_sinogram_loader.py`, `tests/unit/test_projection_panel.py`, `tests/integration/test_ui_smoke.py`
+- **Depends on:** T-64, T-65
+- **Acceptance:** A DICOM folder with declared order `("proj","col","row")` yields `data.shape == (n_proj, n_cols, n_rows)` and `source_axis_order` as declared; changing after load reorients; the UI applies the selection without another load click.
+- **Status:** ✅ Done (Nov 12, 2026) — 5 new loader tests, 3 helper tests, 1 UI test. Verified with artificial DICOM series (3 frames, 4×6, each frame with its own gradient so a transpose is visible): `proj,row,col` → `(3,4,6)`, `proj,col,row` → `(3,6,4)`, setter reversible back and forth. `_reorder_canonical` additionally checked against a full re-derive over all 36 order transitions (0 deviations). Full suite: 301 passed, 0 skipped.
 
-### `[x]` T-92 — Sinogram-Loader: Lazy Subset-Reads für große Dateien
-- **Ziel:** Subset-Auswahl (Zeilen/Spalten/Projektionen) aus großen `.npy`-/NIfTI-Dateien lesen, ohne die ganze Datei in den RAM zu laden — gemäß der in `docs/superpowers/plans/2026-11-04-sinogram-loader.md` vorgesehenen, aber nie umgesetzten mmap-/dataobj-Slices. DICOM bleibt unverändert (T-65 liest bereits nur die gewählten Projektionen, frame-weise).
-- **Dateien:** `src/backend/loaders/sinogram.py`, `tests/unit/test_sinogram_loader.py`, `docs/superpowers/specs/2026-11-12-sinogram-lazy-subset-reads-design.md` (neu)
-- **Abhängig von:** T-90
-- **Umsetzung:**
-  1. `.npy`: Subset → `np.load(path, mmap_mode="r")`; die bestehende `_apply_selection` (transpose + `np.ix_`) materialisiert nur die Auswahl, der Rest der Datei wird nie gelesen. Vollauswahl bleibt auf dem eager-Pfad (`_raw_file_order` hält das Roharray für die In-Memory-`axis_order`-Ableitung). `.npz` (Zip-Container) kann nicht gemappt werden — bleibt eager.
-  2. NIfTI: Jede Dateiachse, deren kanonischer Modus als Basic-Slice ausdrückbar ist (`central`/`range`/`downsample`), wird vor dem Materialisieren über `img.dataobj[slice_tuple]` auf der Platte vorgeschnitten (ein Read, nur der gewählte Bereich); vorgeschnittene Achsen werden in `applied_selection` auf `"all"` gesetzt — dasselbe Muster wie im DICOM-Loader. `custom`-Indexlisten brauchen Fancy-Indexing, das der Proxy nicht kann (verifiziert in nibabel 5.5.0: `ArrayProxy`/`slicer` werfen „Cannot handle fancy indexing") → voller Read-Pfad wie bisher.
-  3. Validierung bleibt erhalten: ungültige `range_` (leer/außerhalb) werden nicht vorgeschnitten, sodass `resolve_indices` weiterhin `IndexError`/`ValueError` wirft — ein `slice` würde Out-of-Bounds stillschweigend clampsen. Neue Helfer: `_is_full_selection` (nutzt auch `_finish_sinogram` statt der doppellten Bedingung), `_selection_axis`, `_mark_axis_all`, `_basic_slice_for_axis`.
-- **Akzeptanz:** Subset-Loads liefern exakt die Daten der eager-Variante; Tests belegen mmap (Spy auf `np.load`: `mmap_mode="r"` bei Subset, `None` bei Vollauswahl) bzw. Basic-Slice-Read (Spy auf `ArrayProxy.__getitem__`: ein Slice-Tuple, nie ein Voll-Read); Vollauswahl und Fehlerverträge unverändert; Suite grün ohne neue Skips.
-- **Status:** ✅ Done (Nov 12, 2026) — 10 neue Tests (3 numpy/npz, 7 NIfTI inkl. downsample, Mehrachsen- und transponiertem Subset). `test_sinogram_loader.py`: 48 passed. `SinogramData.lazy` bleibt `False` (Auswahl ist nach dem Load materialisiert; Lazy ist Read-Zeit, nicht Zugriffszeit) — chunk-weises Streamen durch die Vorwärtsprojektion bleibt out of scope. `SinogramData`/UI/`forward_project` unverändert.
+### `[x]` T-92 — Sinogram loader: lazy subset reads for large files
+- **Goal:** Read subset selections (rows/columns/projections) from large `.npy`/NIfTI files without loading the whole file into RAM — per the mmap/dataobj slices planned in `docs/superpowers/plans/2026-11-04-sinogram-loader.md` but never implemented. DICOM remains unchanged (T-65 already reads only the selected projections, frame by frame).
+- **Files:** `src/backend/loaders/sinogram.py`, `tests/unit/test_sinogram_loader.py`, `docs/superpowers/specs/2026-11-12-sinogram-lazy-subset-reads-design.md` (new)
+- **Depends on:** T-90
+- **Implementation:**
+  1. `.npy`: subset → `np.load(path, mmap_mode="r")`; the existing `_apply_selection` (transpose + `np.ix_`) materializes only the selection, the rest of the file is never read. Full selection stays on the eager path (`_raw_file_order` keeps the raw array for the in-memory `axis_order` derivation). `.npz` (zip container) cannot be memory-mapped — remains eager.
+  2. NIfTI: each file axis whose canonical mode can be expressed as a basic slice (`central`/`range`/`downsample`) is pre-sliced on disk via `img.dataobj[slice_tuple]` before materializing (one read, only the selected region); pre-sliced axes are set to `"all"` in `applied_selection` — the same pattern as in the DICOM loader. `custom` index lists need fancy indexing that the proxy cannot do (verified in nibabel 5.5.0: `ArrayProxy`/`slicer` throw "Cannot handle fancy indexing") → full read path as before.
+  3. Validation is preserved: invalid `range_` (empty/out of bounds) are not pre-sliced, so `resolve_indices` still raises `IndexError`/`ValueError` — a `slice` would silently clamp out-of-bounds. New helpers: `_is_full_selection` (also used by `_finish_sinogram` instead of the duplicate condition), `_selection_axis`, `_mark_axis_all`, `_basic_slice_for_axis`.
+- **Acceptance:** Subset loads return exactly the data of the eager variant; tests demonstrate mmap (spy on `np.load`: `mmap_mode="r"` for subsets, `None` for full selection) or a basic-slice read (spy on `ArrayProxy.__getitem__`: one slice tuple, never a full read); full selection and error contracts unchanged; suite green without new skips.
+- **Status:** ✅ Done (Nov 12, 2026) — 10 new tests (3 numpy/npz, 7 NIfTI including downsample, multi-axis and transposed subset). `test_sinogram_loader.py`: 48 passed. `SinogramData.lazy` remains `False` (the selection is materialized after load; lazy is read-time, not access-time) — chunk-wise streaming through forward projection remains out of scope. `SinogramData`/UI/`forward_project` unchanged.
 
-### `[x]` T-93 — Dummy-Messung: 3D-Shepp-Logan-FP + Streuung + Rauschen
-- **Ziel:** Ein künstliches „gemessenes" Sinogramm für das Demo-Phantom — 3D-Shepp-Logan-Forward-Projektion + Streuung + Poisson-Rauschen — per Knopfdruck im Measurements-Panel, als kohärentes Demo-Trio (Volumen + Geometrie + Messung) für den Sinogram-Inspection-Vergleich ohne echte Messdaten.
-- **Hintergrund:**
-  - Das Demo-Phantom ist bereits in Standard-Kopfgröße (~138 × 184 × 180 mm im 192-mm-FOV, durch `test_head_dimensions_match_phantom_geometry` gepinnt); die Dummy-Messung nutzt genau diese Größe, kein geschrumpftes Spielzeug-Volumen.
-  - Die Default-Geometrie (64 Detektorzeilen × 1 mm) überstreicht nur ~32 mm in z auf der Isocenter-Ebene — ein kopfgroßes Phantom würde auf einen Slab zugeschnitten. Die Dummy-Geometrie (192 Zeilen × 2 mm, 512 Spalten × 1 mm, 60 Views/Rotation) überstreicht 192 mm in z und sieht den ganzen Kopf.
-  - Vorab gemessen (CPU-only, keine CUDA in `ct-viewer`): FP des Standard-Phantoms ≈ 10–20 s, Streuung+Rauschen ≈ 3 s. Ohne Puffer wäre jeder Klick eine Re-Projektion.
-- **Umsetzung:**
-  1. `create_dummy_geometry()` in `src/visualization/phantom.py`: Dummy-CBCT-Geometrie in Kopfgröße (s.o.).
-  2. `create_dummy_measured_sinogram()`: FP des HU→1/mm-konvertierten Phantoms → idealer Linienintegral-Stack; Streuung als Gauß-geglättete Kopie der Primär-Transmittanz (SPR-Verhältnis, Sigma in mm am Detektor, pro Achse konvertiert), in der Intensitätsdomäne addiert (Streuung zählt Photonen dazu, gemessenes Linienintegral also niedriger — Kontrastverlust/Cupping-Richtung); Poisson-Zählrauschen mit `i0` einfallenden Photonen pro Ray, Photonenmangel floort bei einem Zählwert. Ergebnis als `SinogramData` (format `"synthetic"`, kanonisch, ohne Datei — der T-90-Setter-Zweig transponiert in-memory).
-  3. **Ideal-FP auf Disk gepuffert** (`data/cache/dummy_fp_standard.npz`, gitignored; Fingerprint aus Geometrie + Energie + Cache-Version): erste Generierung ~13–23 s, jeder weitere Klick/App-Start ~3,5 s. Nur die Standard-Phantom-Strecke wird gepuffert; Streuung/Rauschen bleiben live, sodass `spr`/`i0`/`seed` nie re-projizieren. Keine committeden Binärdateien (CI-Data-Guard, Hard Rule).
-  4. Phantom auf die Rotationsachse zentriert (Origin ≈ (−95.6, −95.6, −94.5) mm): der parallelproj-Kreis rotiert um den Weltsprungpunkt, der Demo-Default-Origin (0,0,0) parkt den Kopf im +x/+y/+z-Oktanten — außerhalb des FOV und halb außerhalb des Kegels (vorab so gemessen, siehe Preview). Der geteilte Demo-Default bleibt unverändert (separater Quirk, eigener Task-Kandidat).
-  5. UI: Button „🎲 Generate dummy measurement" im Measurements-Expander; setzt Volumen + Geometrie (`geometry_is_default=False`, `geometry_loaded_original`) + Messung in den Session-State und presetet die FP-Auswahl auf „all" — ein Klick auf „Run Forward Projection" reproduziert die Messform exakt, Difference und Metriken leben sofort. Empty-State-Hint im Inspection-Tab verweist auf den Button.
-- **Dateien:** `src/visualization/phantom.py`, `src/visualization/projection_panel.py`, `src/backend/loaders/sinogram.py` (Kommentar: `"synthetic"`-Format), `tests/test_dummy_measurement.py` (neu, 16 Tests), `tests/integration/test_ui_smoke.py` (3 Tests, Generator per Stub), `docs/superpowers/specs/2026-11-12-dummy-measured-sinogram-design.md` (neu)
-- **Abhängig von:** T-67, T-69, T-90
-- **Akzeptanz:** Der Generator liefert `(ppr, Zeilen, Spalten)` float32, endliche Werte, mit Seed reproduzierbar; `spr=0` ist reines Poisson-Rauschen um das ideale FP (Mittelwert ≈ 0), `spr>0` senkt die gemessenen Linienintegrale systematisch; Photonenmangel floort bei `ln(i0)`; Achsenwechsel transponiert in-memory reversibel; Cache-Roundtrip bit-identisch, invalidiert bei Geometrie-/Energie-Änderung, Custom-Volumes schreiben nie; UI-Button setzt das kohärente Trio und presetet die FP-Auswahl. Volle Suite grün, 0 Skips.
-- **Status:** ✅ Done (Nov 12, 2026) — 19 neue Tests (16 Unit + 3 UI-Stub). Nachgemessen in `ct-viewer` (CPU-only): erste Generierung 12,6 s (unkorrekter Origin) bzw. 19,5 s (zentriert, ganzer Kopf im Kegel), Cache-Treffer 3,2 s, Cache 4,0 MB komprimiert; Preview bestätigt zentrierten, rotierenden Kopf mit Schädelrand, Streu-Belag und Rauschkorn. Lint: flake8 0, black/isort sauber.
+### `[x]` T-93 — Dummy measurement: 3D Shepp-Logan FP + scatter + noise
+- **Goal:** An artificial "measured" sinogram for the demo phantom — 3D Shepp-Logan forward projection + scatter + Poisson noise — at the push of a button in the Measurements panel, as a coherent demo trio (volume + geometry + measurement) for sinogram-inspection comparison without real measurement data.
+- **Background:**
+  - The demo phantom is already in standard head size (~138 × 184 × 180 mm in the 192-mm FOV, pinned by `test_head_dimensions_match_phantom_geometry`); the dummy measurement uses exactly this size, not a shrunken toy volume.
+  - The default geometry (64 detector rows × 1 mm) covers only ~32 mm in z at the isocenter plane — a head-sized phantom would be cut down to a slab. The dummy geometry (192 rows × 2 mm, 512 columns × 1 mm, 60 views/rotation) covers 192 mm in z and sees the whole head.
+  - Measured beforehand (CPU-only, no CUDA in `ct-viewer`): FP of the standard phantom ≈ 10–20 s, scatter+noise ≈ 3 s. Without caching every click would re-project.
+- **Implementation:**
+  1. `create_dummy_geometry()` in `src/visualization/phantom.py`: head-sized dummy CBCT geometry (see above).
+  2. `create_dummy_measured_sinogram()`: FP of the phantom converted HU→1/mm → ideal line-integral stack; scatter as a Gaussian-smoothed copy of the primary transmission (SPR ratio, sigma in mm at the detector, converted per axis), added in the intensity domain (scatter adds photons, so the measured line integral is lower — contrast loss/cupping direction); Poisson counting noise with `i0` incident photons per ray, photon starvation floors at one count. Result as `SinogramData` (format `"synthetic"`, canonical, no file — the T-90 setter branch transposes in memory).
+  3. **Ideal FP cached on disk** (`data/cache/dummy_fp_standard.npz`, gitignored; fingerprint from geometry + energy + cache version): first generation ~13–23 s, every further click/app start ~3.5 s. Only the standard-phantom path is cached; scatter/noise remain live so `spr`/`i0`/`seed` never re-project. No committed binary files (CI data guard, hard rule).
+  4. Phantom centered on the rotation axis (origin ≈ (−95.6, −95.6, −94.5) mm): the parallelproj circle rotates around the world origin, and the demo default origin (0,0,0) parks the head in the +x/+y/+z octant — outside the FOV and half outside the cone (measured beforehand, see preview). The shared demo default remains unchanged (separate quirk, its own task candidate).
+  5. UI: button "🎲 Generate dummy measurement" in the Measurements expander; sets volume + geometry (`geometry_is_default=False`, `geometry_loaded_original`) + measurement in session state and presets the FP selection to "all" — one click on "Run Forward Projection" reproduces the measurement shape exactly, and the difference and metrics are immediately available. The empty-state hint in the inspection tab points to the button.
+- **Files:** `src/visualization/phantom.py`, `src/visualization/projection_panel.py`, `src/backend/loaders/sinogram.py` (comment: `"synthetic"` format), `tests/test_dummy_measurement.py` (new, 16 tests), `tests/integration/test_ui_smoke.py` (3 tests, generator stubbed), `docs/superpowers/specs/2026-11-12-dummy-measured-sinogram-design.md` (new)
+- **Depends on:** T-67, T-69, T-90
+- **Acceptance:** The generator returns `(ppr, rows, columns)` float32, finite values, reproducible with a seed; `spr=0` is pure Poisson noise around the ideal FP (mean ≈ 0), `spr>0` systematically lowers the measured line integrals; photon starvation floors at `ln(i0)`; an axis change transposes in memory reversibly; cache round-trip bit-identical, invalidated on geometry/energy change, custom volumes never write; the UI button sets the coherent trio and presets the FP selection. Full suite green, 0 skips.
+- **Status:** ✅ Done (Nov 12, 2026) — 19 new tests (16 unit + 3 UI stub). Re-measured in `ct-viewer` (CPU-only): first generation 12.6 s (incorrect origin) or 19.5 s (centered, whole head in cone), cache hit 3.2 s, cache 4.0 MB compressed; the preview confirms a centered, rotating head with skull rim, scatter halo and noise grain. Lint: flake8 0, black/isort clean.
 
-### `[x]` T-98 — Messungs-Laden lädt die ganze Datei („All" statt Downsample-Default)
-- **Ziel:** „Load Measurements" nutzte die geteilte Sample-Options-Auswahl mit FP-freundlichen Downsample-Defaults (proj 100, row 4, col 8) — eine Datei mit 2304 Projektionen wurde still auf (24, 16, 64) subsampelt (Nutzermeldung: „default measurement loading in sidebar: All statt 2304"). Jetzt lädt der Loader immer die ganze Datei; die Sample options im Tab steuern nur noch die Forward-Projektion.
-- **Dateien:** `src/visualization/projection_panel.py` (Loader-Selection = voll; `read_shared_selection`/`default_sample_selection` entfernt; Sample-Options-Caption und Shapes-differ-Hinweis angepasst), `tests/integration/test_ui_smoke.py` (redundante `_select_all_samples`/`_restore_sample_defaults`-Aufrufe entfernt; App-Fixture seedet jetzt auch die Dataclass-Default-Geometrie)
-- **Abhängig von:** T-93, T-96 (Sample-Options-Refactor)
-- **Umsetzung:**
-  1. Der Loader baut `build_selection_config()` (alle Achsen „all") statt `read_shared_selection()` — die Form-Readout zeigt die wahre Shape, und der T-90-Achsenwechsel kann in-memory ableiten. Zum Shape-Vergleich preset man die FP auf „all" (📐 Full projection geometry) — der Shapes-differ-Hinweis sagt es jetzt.
-  2. Die dadurch toten Helper `read_shared_selection`/`default_sample_selection` entfernt; die `_select_all_samples`/`_restore_sample_defaults`-Test-Helfer entfallen (der Loader lädt immer voll) — damit verschwindet auch der module-scoped „all"-Leak, der `fp_run`-Klicks auf die volle Default-Geometrie (2304 × 64 × 512 ≈ 75 M Rays) und einen 90-s-AppTest-Timeout auslöste.
-  3. Test-Determinismus: die App-Fixture seedet jetzt neben dem Volumen auch `projection_geometry` (Dataclass-Defaults) — ohne Seed stellte die App die machine-abhängige `data/.last_geometry.json` wieder her (zuletzt die Dummy-Geometrie mit 360 Views aus einer Form-Bearbeitung), und die erwartete FP-Shape war rechnerabhängig.
-- **Akzeptanz:** „Load Measurements" lädt die ganze Datei (Load-Tests ohne Sample-Vorwahl grün, exakte Daten); `fp_run` mit Downsample-Defaults liefert (24, 16, 64) unabhängig vom Maschinen-Cache; Sample-Options-Caption nennt nur noch die FP. Volle Suite grün, 0 Skips.
-- **Status:** ✅ Done (Nov 12, 2026) — `test_sinogram_inspection_run_button_produces_simulation` läuft jetzt deterministisch in ~3 s (vorher 90-s-Timeout bzw. maschinenabhängige Shape).
+### `[x]` T-98 — Measurement loading loads the whole file ("All" instead of downsample default)
+- **Goal:** "Load Measurements" used the shared sample-options selection with FP-friendly downsample defaults (proj 100, row 4, col 8) — a file with 2304 projections was silently subsampled to (24, 16, 64) (user report: "default measurement loading in sidebar: All instead of 2304"). Now the loader always loads the whole file; the sample options in the tab only control forward projection.
+- **Files:** `src/visualization/projection_panel.py` (loader selection = full; `read_shared_selection`/`default_sample_selection` removed; sample-options caption and shapes-differ hint adjusted), `tests/integration/test_ui_smoke.py` (redundant `_select_all_samples`/`_restore_sample_defaults` calls removed; app fixture now also seeds the dataclass default geometry)
+- **Depends on:** T-93, T-96 (sample-options refactor)
+- **Implementation:**
+  1. The loader builds `build_selection_config()` (all axes "all") instead of `read_shared_selection()` — the shape readout shows the true shape, and the T-90 axis change can derive it in memory. For the shape comparison the FP is preset to "all" (📐 Full projection geometry) — the shapes-differ hint now says so.
+  2. Removed the now-dead helpers `read_shared_selection`/`default_sample_selection`; dropped the `_select_all_samples`/`_restore_sample_defaults` test helpers (the loader always loads fully) — this also removes the module-scoped "all" leak that triggered `fp_run` clicks on the full default geometry (2304 × 64 × 512 ≈ 75 M rays) and a 90-s AppTest timeout.
+  3. Test determinism: the app fixture now seeds `projection_geometry` (dataclass defaults) in addition to the volume — without the seed the app restored the machine-dependent `data/.last_geometry.json` (most recently the dummy geometry with 360 views from a form edit), and the expected FP shape depended on the machine.
+- **Acceptance:** "Load Measurements" loads the whole file (load tests without sample pre-selection green, exact data); `fp_run` with downsample defaults yields (24, 16, 64) regardless of the machine cache; the sample-options caption now names only the FP. Full suite green, 0 skips.
+- **Status:** ✅ Done (Nov 12, 2026) — `test_sinogram_inspection_run_button_produces_simulation` now runs deterministically in ~3 s (previously a 90-s timeout or a machine-dependent shape).
 
-### `[x]` T-102 — Geometry wird bei allen Messungsformaten mitgeführt; Default-Geometrie = Dummy-Phantom-Geometrie
-- **Ziel:** `load_sinogram` reichte `geometry` nur an den DICOM-Pfad durch — ein `.npy`/NIfTI-Messungs-Laden verlor die Geometrie still (`SinogramData.geometry = None`), obwohl die App die aktive Geometrie übergibt. Dadurch bekamen die Sinogram-Ansichten kein Detektor-Spacing und die Geometrie-Readouts waren inkohärent. Jetzt: alle drei Formate führen die Geometrie mit. Und: ohne Geometry-File ist die Default-Geometrie jetzt die **Dummy-Phantom-Geometrie** (`create_dummy_geometry()`, 60 Views, 512 × 1 mm Spalten, 192 × 2 mm Zeilen, SDD 1000 / SID 500, cone beam) statt der nackten Dataclass-Defaults — der Leerzustand und das Demo bleiben kohärent (gleicher Detektor, gleicher Scan).
-- **Dateien:** `src/backend/loaders/sinogram.py` (`_load_numpy`/`_load_nifti` mit `geometry`-Parameter, Forward an `_finish_sinogram`; `load_sinogram` reicht durch), `src/visualization/geometry_cache.py` (`default_geometry` → Cached oder `create_dummy_geometry()`), `tests/unit/test_sinogram_loader.py` (+1 Test: numpy-Laden mit Geometrie führt sie mit), `tests/unit/test_geometry_cache.py` (Fallback-Test auf die Dummy-Geometrie)
-- **Abhängig von:** T-98
-- **Umsetzung:** `_load_numpy`/`_load_nifti` nehmen `geometry` entgegen und geben es an `_finish_sinogram` weiter; `load_sinogram` reicht es an alle drei Pfade durch. `default_geometry()` fällt auf `create_dummy_geometry()` zurück (lazy Import, kein Zirkel). Eine Variante, `projections_per_rotation` aus der Projektionszahl der geladenen Datei abzuleiten, wurde verworfen: für Teil-Dateien (z. B. den 1-Projektions-Fall) wäre sie falsch, und sie leckte über die module-scoped UI-App-Fixture in Folgetests. Nachtrag: das Measurements-Expander bekommt die Sampling-Options als Opt-in zurück (T-98 lud immer die ganze Datei) — eine Checkbox „Sample instead of the whole file" (default aus) blendet die Per-Achsen-Auswahl ein (`render_selection_controls`, Prefix `load`, Proj-Default Downsample 10), ein gesampelter Load liest nur den gewählten Bereich (lazy für .npy/NIfTI), nie stillschweigend.
-- **Akzeptanz:** `.npy`-Laden mit `geometry=ProjectionGeometry()` → `sinogram.geometry is geometry` und `projections_per_rotation == 2304`; `default_geometry()` ohne Cache → `create_dummy_geometry()`; bestehende Loader-Tests (ohne Geometrie → `None`) unverändert grün; UI-Smoke-Suite grün (Checkbox aus per Default, Per-Achsen-Auswahl erscheint beim Anschalten); Lint sauber.
-- **Status:** ✅ Done (Nov 12, 2026) — Suite 341 passed, 0 skipped (die Korrelations-Metrik wurde separat entfernt).
+### `[x]` T-102 — Geometry carried along for all measurement formats; default geometry = dummy phantom geometry
+- **Goal:** `load_sinogram` passed `geometry` through only to the DICOM path — loading a `.npy`/NIfTI measurement silently lost the geometry (`SinogramData.geometry = None`) even though the app passes the active geometry. As a result the sinogram views had no detector spacing and the geometry readouts were inconsistent. Now all three formats carry the geometry. And: without a geometry file the default geometry is now the **dummy phantom geometry** (`create_dummy_geometry()`, 60 views, 512 × 1 mm columns, 192 × 2 mm rows, SDD 1000 / SID 500, cone beam) instead of the bare dataclass defaults — the empty state and the demo remain coherent (same detector, same scan).
+- **Files:** `src/backend/loaders/sinogram.py` (`_load_numpy`/`_load_nifti` with `geometry` parameter, forwarded to `_finish_sinogram`; `load_sinogram` passes it through), `src/visualization/geometry_cache.py` (`default_geometry` → cached or `create_dummy_geometry()`), `tests/unit/test_sinogram_loader.py` (+1 test: numpy loading carries the geometry), `tests/unit/test_geometry_cache.py` (fallback test for the dummy geometry)
+- **Depends on:** T-98
+- **Implementation:** `_load_numpy`/`_load_nifti` accept `geometry` and pass it to `_finish_sinogram`; `load_sinogram` passes it through all three paths. `default_geometry()` falls back to `create_dummy_geometry()` (lazy import, no cycle). A variant that derives `projections_per_rotation` from the projection count of the loaded file was discarded: it would be wrong for partial files (e.g. the 1-projection case) and leaked through the module-scoped UI app fixture into later tests. Follow-up: the Measurements expander gets the sampling options back as opt-in (T-98 always loaded the whole file) — a checkbox "Sample instead of the whole file" (off by default) reveals the per-axis selection (`render_selection_controls`, prefix `load`, proj default downsample 10); a sampled load reads only the selected range (lazy for .npy/NIfTI), never silently.
+- **Acceptance:** `.npy` loading with `geometry=ProjectionGeometry()` → `sinogram.geometry is geometry` and `projections_per_rotation == 2304`; `default_geometry()` without cache → `create_dummy_geometry()`; existing loader tests (without geometry → `None`) remain green; UI smoke suite green (checkbox off by default, per-axis selection appears when enabled); lint clean.
+- **Status:** ✅ Done (Nov 12, 2026) — suite 341 passed, 0 skipped (the correlation metric was removed separately).
 
-## Phase 10 — Vergleich simuliert vs. gemessen
+## Phase 10 — Comparison simulated vs. measured
 
-### `[x]` T-67 — Comparison Module
-- **Vergleich:** Synthetic vs Measured Projektionen.
-- **Dateien:** `src/visualization/comparison.py`
-- **Abhängig von:** T-63, T-64
-- **Akzeptanz:** MAE, RMSE, SSIM, Correlation berechnen.
-- **Status:** ✅ Done (Nov 6, 2026) — `compute_metrics()` + `difference_image()`; konstante Bilder liefern Korrelation 0 statt NaN, kleine Bilder nutzen einen SSIM-Fallback.
+### `[x]` T-67 — Comparison module
+- **Comparison:** Synthetic vs. measured projections.
+- **Files:** `src/visualization/comparison.py`
+- **Depends on:** T-63, T-64
+- **Acceptance:** Compute MAE, RMSE, SSIM, correlation.
+- **Status:** ✅ Done (Nov 6, 2026) — `compute_metrics()` + `difference_image()`; constant images return correlation 0 instead of NaN, small images use an SSIM fallback.
 
-### `[x]` T-68 — Comparison Visualization
-- **Ziel:** Side-by-side Visualisierung der Vergleichsergebnisse.
-- **Dateien:** `src/visualization/projection_panel.py`
-- **Abhängig von:** T-67
-- **Akzeptanz:** Plotly-Visualisierung mit 3 Spalten (Synthetic | Measured | Difference).
-- **Status:** ✅ Done (Nov 6, 2026) — 3-Spalten-Ansicht (Real | Simulated | Difference) plus Metrik-Kacheln im Tab „Real vs Simulated“.
+### `[x]` T-68 — Comparison visualization
+- **Goal:** Side-by-side visualization of the comparison results.
+- **Files:** `src/visualization/projection_panel.py`
+- **Depends on:** T-67
+- **Acceptance:** Plotly visualization with 3 columns (Synthetic | Measured | Difference).
+- **Status:** ✅ Done (Nov 6, 2026) — 3-column view (Real | Simulated | Difference) plus metric tiles in the "Real vs Simulated" tab.
 
-### `[x]` T-69 — Integration Tests
-- **Ziel:** Tests für den vollständigen Workflow.
-- **Dateien:** `tests/integration/test_projection_workflow.py`
-- **Abhängig von:** T-63, T-67
-- **Akzeptanz:** Volumen → Forward Project → Compare funktioniert.
-- **Status:** ✅ Done (Nov 6, 2026) — End-to-End mit echter parallelproj-Projektion, Sinogramm-Load und Metriken; läuft im `ct-viewer`-Env, wird sonst sauber geskippt.
+### `[x]` T-69 — Integration tests
+- **Goal:** Tests for the complete workflow.
+- **Files:** `tests/integration/test_projection_workflow.py`
+- **Depends on:** T-63, T-67
+- **Acceptance:** Volume → forward project → compare works.
+- **Status:** ✅ Done (Nov 6, 2026) — end-to-end with real parallelproj projection, sinogram load, and metrics; runs in the `ct-viewer` env, otherwise cleanly skipped.
 
 ## Phase 11 — App & Viewer (Integration, Layout, 3D)
 
-### `[x]` T-70 — Forward Projection UI
-- **Ziel:** UI für Forward Projection und Vergleich in Streamlit-App.
-- **Dateien:** `src/visualization/app.py`, `src/visualization/sidebar.py`, `src/visualization/projection_panel.py`
-- **Abhängig von:** T-63, T-66, T-68
-- **Akzeptanz:**
-  - File-Upload für gemessene Daten
-  - Row/Col/Projection Selection UI
-  - Run Button
-  - Results Display (Visual + Metrics)
-- **Status:** ✅ Done (Nov 6, 2026) — umgesetzt als drei flache Tabs: `Viewer | Geometry | Real vs Simulated`.
+### `[x]` T-70 — Forward projection UI
+- **Goal:** UI for forward projection and comparison in the Streamlit app.
+- **Files:** `src/visualization/app.py`, `src/visualization/sidebar.py`, `src/visualization/projection_panel.py`
+- **Depends on:** T-63, T-66, T-68
+- **Acceptance:**
+  - File upload for measured data
+  - Row/col/projection selection UI
+  - Run button
+  - Results display (visual + metrics)
+- **Status:** ✅ Done (Nov 6, 2026) — implemented as three flat tabs: `Viewer | Geometry | Real vs Simulated`.
 
-#### T-70 Detailplan (Nov 6, 2026)
+#### T-70 detail plan (Nov 6, 2026)
 
-### `[ ]` T-82 — PyVista-Render-Modus reaktivieren (verschoben)
-- **Ziel:** Den off-screen PyVista-Render-Modus wieder in der UI anbieten — mit Geometrie-Overlay und On/Off-Schalter, nicht als statisches Bild.
-- **Status:** ⚠️ Shelved (Nov 9, 2026) — Der Modus wurde aus der UI entfernt (`render_mode` bietet nur noch Iso-Surface), weil `create_pyvista_volume()` serverseitig ein PNG rendert (`plotter.screenshot()` → `st.image`). Ein statisches Bild kann keinen interaktiven Schalter tragen, und der PyVista-Zweig zeichnete gar kein Geometrie-Overlay. Der Renderer bleibt unverändert in `src/visualization/volume3d.py` (inkl. Lazy-Import-Guard `PYVISTA_AVAILABLE`) — nichts gelöscht, nur nicht mehr verdrahtet. Aus dem Dockerfile wurde `pyvista` entfernt.
-- **Dateien (bei Reaktivierung):** `src/visualization/volume3d.py` (`create_pyvista_volume`), `src/visualization/app.py` (Render-Mode-Liste + Zweig), `Dockerfile`, `tests/unit/test_volume3d_import.py`
-- **Abhängig von:** –
-- **Umsetzung (Skizze):**
-  1. Geometrie-Overlay in den PyVista-Plot aufnehmen (Source/Detector/Trajektorie analog zu `add_trajectory_to_figure`).
-  2. Schalter bereitstellen: interaktiv geht nur ein Streamlit-`st.toggle` über dem Bild (rerun + Re-Render) — oder PyVista durch `panel`/`vtk.js`/`stpyvista` ersetzen, dann ist ein echter In-Canvas-Schalter möglich.
-  3. `pyvista` wieder in `Dockerfile` installieren.
-- **Akzeptanz:** Render-Mode-Auswahl bietet PyVista wieder an, das Overlay ist sichtbar und per Schalter abschaltbar, der Lazy-Import-Guard bleibt grün.
+### `[ ]` T-82 — Reactivate PyVista render mode (shelved)
+- **Goal:** Offer the off-screen PyVista render mode in the UI again — with geometry overlay and an on/off switch, not as a static image.
+- **Status:** ⚠️ Shelved (Nov 9, 2026) — the mode was removed from the UI (`render_mode` now offers only iso-surface) because `create_pyvista_volume()` renders a PNG server-side (`plotter.screenshot()` → `st.image`). A static image cannot carry an interactive switch, and the PyVista branch did not draw a geometry overlay at all. The renderer remains unchanged in `src/visualization/volume3d.py` (including the lazy-import guard `PYVISTA_AVAILABLE`) — nothing deleted, just no longer wired up. `pyvista` was removed from the Dockerfile.
+- **Files (on reactivation):** `src/visualization/volume3d.py` (`create_pyvista_volume`), `src/visualization/app.py` (render-mode list + branch), `Dockerfile`, `tests/unit/test_volume3d_import.py`
+- **Depends on:** –
+- **Implementation (sketch):**
+  1. Add the geometry overlay to the PyVista plot (source/detector/trajectory analogous to `add_trajectory_to_figure`).
+  2. Provide a switch: interactively only a Streamlit `st.toggle` above the image (rerun + re-render) — or replace PyVista with `panel`/`vtk.js`/`stpyvista`, then a real in-canvas switch is possible.
+  3. Install `pyvista` in `Dockerfile` again.
+- **Acceptance:** Render-mode selection offers PyVista again, the overlay is visible and can be switched off, the lazy-import guard stays green.
 
-### `[x]` T-83 — Background-Startup-Load (nicht blockierender Start)
-- **Ziel:** Den Ladevorgang beim Start aus dem Streamlit-Script-Thread herausnehmen, damit Shell, Sidebar und alle drei Tabs schon bedienbar sind, während eine Serie gelesen wird.
-- **Dateien:** `src/visualization/background_load.py` (neu), `src/visualization/sidebar.py`, `src/visualization/app.py`, `tests/unit/test_background_load.py`, `tests/unit/test_startup_selection.py`, `tests/integration/test_ui_smoke.py`
-- **Abhängig von:** T-81
-- **Umsetzung:**
-  1. Streamlit-freie Job-Registry: `start_job` / `job_state` / `reset_job` / `run_and_capture` mit `threading.Lock` und Daemon-Thread; genau ein Ergebnis pro Job, `run_and_capture` setzt den Endstatus im `finally` (kein endloses Polling).
-  2. `effective_status(status, started_at, now, deadline_s=600)` bricht Jobs mit Wanduhr-Deadline ab; Endzustände werden nie überschrieben.
-  3. `@st.fragment(run_every="1s")` `render_startup_status()` pollt; der `startup_polling`-Flag ist der Ausschalter, weil `run_every` nicht von innen abgeschaltet werden kann. Das Fragment zeichnet bewusst **keine** Elemente (sonst blieb eine veraltete „Loading data …"-Box stehen) — die sichtbare Box rendert der normale Script-Pfad.
-  4. Ergebnis wird nur geschrieben, wenn `st.session_state["volume"]` noch `None` ist; ein explizit geladenes „Load Series" gewinnt.
-  5. `reset_job(startup_job_name())` in „Clear Cache" (Registry lebt außerhalb des Session-State) und pro Session eigener Job-Name über `startup_job_token`.
-- **Status:** ✅ Done (Nov 9, 2026) — 11 Unit-Tests (`test_background_load.py`), 4 Tests für die Startup-Policy (`test_startup_selection.py`). **Polling und Interaktivität sind nicht durch die Suite abgedeckt**, weil `run_every` unter `AppTest` (1.39.1) nicht feuert; im Browser verifiziert. Spec: `docs/superpowers/specs/2026-11-09-background-startup-load-design.md`, Plan: `docs/superpowers/plans/2026-11-09-background-startup-load.md`.
-- **Hinweis:** Der ursprüngliche Auto-Load-Pfad ist mit T-85 entfallen; `render_startup_status()` bleibt als Polling-Mechanismus im Code, wird aktuell aber nicht angestoßen.
+### `[x]` T-83 — Background startup load (non-blocking start)
+- **Goal:** Move the startup load out of the Streamlit script thread so the shell, sidebar, and all three tabs are usable while a series is being read.
+- **Files:** `src/visualization/background_load.py` (new), `src/visualization/sidebar.py`, `src/visualization/app.py`, `tests/unit/test_background_load.py`, `tests/unit/test_startup_selection.py`, `tests/integration/test_ui_smoke.py`
+- **Depends on:** T-81
+- **Implementation:**
+  1. Streamlit-free job registry: `start_job` / `job_state` / `reset_job` / `run_and_capture` with `threading.Lock` and a daemon thread; exactly one result per job, `run_and_capture` sets the final status in the `finally` block (no endless polling).
+  2. `effective_status(status, started_at, now, deadline_s=600)` aborts jobs with a wall-clock deadline; final states are never overwritten.
+  3. `@st.fragment(run_every="1s")` `render_startup_status()` polls; the `startup_polling` flag is the kill switch, because `run_every` cannot be turned off from inside. The fragment deliberately draws **no** elements (otherwise a stale "Loading data …" box remained) — the visible box is rendered by the normal script path.
+  4. A result is written only when `st.session_state["volume"]` is still `None`; an explicitly loaded "Load Series" wins.
+  5. `reset_job(startup_job_name())` in "Clear Cache" (the registry lives outside the session state) and a per-session job name via `startup_job_token`.
+- **Status:** ✅ Done (Nov 9, 2026) — 11 unit tests (`test_background_load.py`), 4 tests for the startup policy (`test_startup_selection.py`). **Polling and interactivity are not covered by the suite**, because `run_every` does not fire under `AppTest` (1.39.1); verified in the browser. Spec: `docs/superpowers/specs/2026-11-09-background-startup-load-design.md`, Plan: `docs/superpowers/plans/2026-11-09-background-startup-load.md`.
+- **Note:** The original auto-load path was removed with T-85; `render_startup_status()` remains in the code as the polling mechanism but is currently not triggered.
 
-### `[x]` T-84 — Geometrie-Overlay im 3D-Canvas schaltbar (PyVista aus der UI)
-- **Ziel:** Das Projektionsgeometrie-Overlay im 3D-Plot ein-/ausschalten, ohne einen Script-Rerun auszulösen.
-- **Dateien:** `src/visualization/volume3d.py` (`add_geometry_toggle`), `src/visualization/app.py`, `tests/unit/test_geometry_toggle.py`, `tests/integration/test_ui_smoke.py`
-- **Abhängig von:** T-23, T-55
-- **Akzeptanz:**
-  - `updatemenus`-Buttonpaar „On"/„Off" unten rechts im Canvas (`x=0.99, y=0.02`), clientseitig über `visible`-Listen — kein Rerun.
-  - `n_base_traces = len(fig.data)` wird nach `create_volume_figure()` und vor jedem Overlay-Trace erfasst; „Off" blendet nur Source/Detector, Trajektorie, Detektor-Ebenen und Zentralstrahlen aus, nie das Volumen.
-- **Status:** ✅ Done (Nov 9, 2026, `53d4291`) — 10 Unit-Tests in `test_geometry_toggle.py`, Smoke-Test prüft die Button-Spec in der Figur. Zusätzlich: redundante „Show Trajectory"-Checkbox entfernt (Trajektorie folgt der geladenen Geometrie), Lade-Abschlussmeldung als selbst verschwindender Toast statt permanentem Status-Box, PyVista-Render-Modus aus der UI entfernt (`Dockerfile`/`README` ohne `pyvista`) — Reaktivierung bleibt als T-82 offen.
+### `[x]` T-84 — Toggleable geometry overlay in the 3D canvas (PyVista removed from the UI)
+- **Goal:** Toggle the projection geometry overlay in the 3D plot on/off without triggering a script rerun.
+- **Files:** `src/visualization/volume3d.py` (`add_geometry_toggle`), `src/visualization/app.py`, `tests/unit/test_geometry_toggle.py`, `tests/integration/test_ui_smoke.py`
+- **Depends on:** T-23, T-55
+- **Acceptance:**
+  - `updatemenus` button pair "On"/"Off" at the bottom right of the canvas (`x=0.99, y=0.02`), client-side via `visible` lists — no rerun.
+  - `n_base_traces = len(fig.data)` is captured after `create_volume_figure()` and before any overlay trace; "Off" hides only source/detector, trajectory, detector planes, and central rays, never the volume.
+- **Status:** ✅ Done (Nov 9, 2026, `53d4291`) — 10 unit tests in `test_geometry_toggle.py`, smoke test checks the button spec in the figure. Additionally: redundant "Show Trajectory" checkbox removed (trajectory follows the loaded geometry), load-complete message as a self-dismissing toast instead of a permanent status box, PyVista render mode removed from the UI (`Dockerfile`/`README` without `pyvista`) — reactivation remains open as T-82.
 
-### `[x]` T-85 — Kein Auto-Load, Empty State, Zirkulärscan-Defaults, sichtbare Richtungspfeile
-- **Ziel:** Start und „Clear Cache" landen im selben leeren Zustand, die UI ist wieder durchgehend englisch, die Geometrie-Defaults beschreiben einen zirkulären Cone-Beam-Scan, und die Richtungspfeile der Trajektorie sind sichtbar.
-- **Dateien:** `src/visualization/app.py`, `src/visualization/sidebar.py`, `src/visualization/projection_panel.py`, `src/visualization/volume3d.py`, `src/backend/geometry.py`, `tests/integration/test_ui_smoke.py`, `tests/unit/test_geometry.py`, `tests/unit/test_geometry_trajectory.py`, `tests/unit/test_startup_selection.py`
-- **Abhängig von:** T-83
-- **Umsetzung:**
-  1. `should_startup_load()` liefert immer `False`; die „Auto-load cache"-Checkbox ist entfernt, Caching ist immer aktiv. `render_empty_state()` („Nothing to show — load image data in the sidebar, or use the demo phantom.") bietet „Load Demo Phantom" an; sie ersetzt den alten Welcome-Screen und wird auch nach einem fehlgeschlagenen Startup gezeigt.
-  2. `ProjectionGeometry.pitch = 0.0` (nur negativer Pitch wird abgelehnt) = Zirkulärscan; „Projections" startet mit `projections_per_rotation` (2304, aus der Geometrie geseedet) statt 51326; „Trajectory Downsample" startet bei 1/100, damit der Ring das Volumen nicht zudeckt.
-  3. Richtungspfeile: `sizemode="raw"` + `ARROW_LENGTH_MM = 25.0` statt `sizemode="absolute"` mit `sizeref=1` (das zeichnete Cones von einer Dateneinheit, also unsichtbar); eigener Legendeneintrag „Direction" mit Plotlys nativem Cone-Swatch.
-  4. Sidebar: nur „Image" ist offen, „Projection Geometry" und „Measurements" sind zu; die abgeleiteten Geometriewerte (Fan/Cone angle, Collimation) sind eine kompakte Caption statt drei großer `st.metric`-Kacheln. Alle sichtbaren Strings wieder englisch.
-- **Status:** ✅ Done (Nov 9, 2026, `c4ad84e`) — Tests: Startup-Policy, `pitch=0.0` als gültiger Zirkulärscan, 2304-Default, Arrow-Sizing und „Direction"-Legendeneintrag, Empty-State-Start, zugeklappte Sektionen, entfallende Auto-load-Checkbox. Suite danach: **256 passed, 2 skipped** in ~16–23 s.
+### `[x]` T-85 — No auto-load, empty state, circular scan defaults, visible direction arrows
+- **Goal:** Startup and "Clear Cache" land in the same empty state, the UI is entirely English again, the geometry defaults describe a circular cone-beam scan, and the trajectory direction arrows are visible.
+- **Files:** `src/visualization/app.py`, `src/visualization/sidebar.py`, `src/visualization/projection_panel.py`, `src/visualization/volume3d.py`, `src/backend/geometry.py`, `tests/integration/test_ui_smoke.py`, `tests/unit/test_geometry.py`, `tests/unit/test_geometry_trajectory.py`, `tests/unit/test_startup_selection.py`
+- **Depends on:** T-83
+- **Implementation:**
+  1. `should_startup_load()` always returns `False`; the "Auto-load cache" checkbox is removed, caching is always active. `render_empty_state()` ("Nothing to show — load image data in the sidebar, or use the demo phantom.") offers "Load Demo Phantom"; it replaces the old welcome screen and is also shown after a failed startup.
+  2. `ProjectionGeometry.pitch = 0.0` (only negative pitch is rejected) = circular scan; "Projections" starts with `projections_per_rotation` (2304, seeded from the geometry) instead of 51326; "Trajectory Downsample" starts at 1/100 so the ring does not cover the volume.
+  3. Direction arrows: `sizemode="raw"` + `ARROW_LENGTH_MM = 25.0` instead of `sizemode="absolute"` with `sizeref=1` (that drew cones of one data unit, i.e. invisible); own legend entry "Direction" with Plotly's native cone swatch.
+  4. Sidebar: only "Image" is open, "Projection Geometry" and "Measurements" are closed; the derived geometry values (fan/cone angle, collimation) are a compact caption instead of three large `st.metric` tiles. All visible strings English again.
+- **Status:** ✅ Done (Nov 9, 2026, `c4ad84e`) — Tests: startup policy, `pitch=0.0` as a valid circular scan, 2304 default, arrow sizing and "Direction" legend entry, empty-state startup, collapsed sections, removed auto-load checkbox. Suite afterwards: **256 passed, 2 skipped** in ~16–23 s.
 
-### `[x]` T-86 — Viewer-Layout: All/2D/3D-Umschalter, gestapelte MPR, schwebende Options-Panels
-- **Ziel:** Der 3D-Ansicht die Mehrheit des Viewer-Tabs geben: drei kleine MPR-Ebenen links gestapelt, große 3D-Ansicht rechts, umschaltbar auf Vollbreite je Seite. Options-Panels sollen schweben, damit ihr Öffnen keine Ansicht verschiebt.
-- **Dateien:** `src/visualization/app.py` (`render_viewer_tab`), `pyproject.toml`, `tests/unit/test_viewer_layout.py` (neu), `tests/integration/test_ui_smoke.py`
-- **Abhängig von:** T-23, T-84
-- **Umsetzung:**
-  1. `st.radio(..., horizontal=True)` mit `All` / `2D` / `3D`, **außerhalb** der Spalten gerendert — in einer kollabierten Spalte wäre er unerreichbar.
-  2. Spaltenbreiten aus `viewer_column_spec()`: `All=[1, 2]`, `2D=[1, 0.0001]`, `3D=[0.0001, 1]`. Der Epsilon-Wert rendert exakt 0 px; eine literale `0` lehnt `st.columns` ab (`StreamlitInvalidColumnSpecError`).
-  3. MPR-Ebenen im festen `st.container(height=VIEWER_HEIGHT_PX, border=False)`; in `2D` stattdessen ein 2×2-Raster aus zwei `st.columns(2)`-Zeilen (vierte Zelle leer).
-  4. Beide Options-Panels als `st.popover` (Slice Options, 3D Options) statt `st.expander`.
-  5. Slice-/Spacing-Readout (`Slice N/M | Spacing (…)`) aus dem Bild-Untertitel in das Slice-Options-Panel verschoben.
-  6. 3D-Figur nur bauen, wenn `viewer_has_3d(view)` — in `2D` ist die Spalte 0 px breit, Marching Cubes wäre verschwendet.
-  7. `pyproject.toml`: `streamlit>=1.28.0` → `>=1.37.0,<1.40.0`. Die alte Untergrenze war schon vorher unerfüllbar, weil `app.py` `@st.fragment` nutzt (GA erst ab 1.37).
-- **Status:** ✅ Done (Nov 10, 2026, `b0687d2`) — 7 neue Tests (5 Layout-Geometrie in `test_viewer_layout.py`, 2 Smoke-Tests für Popovers und Umschalter). Im laufenden Server alle drei Ansichten geprüft: `All` 195/399 px mit 3×190 px Ebenen (Stapel 685 px in 700 px), `2D` 594 px Vollbreite mit 3×289 px im Raster, `3D` 594 px mit Plot 594×700; keine Überläufe, kein Seiten-Scrollbalken.
-- **Abweichung vom ersten Entwurf:** `VIEWER_HEIGHT_PX` ist **700** statt 900, und die Bilder nutzen `use_column_width=True` statt eines festen 260-px-Caps. Bei 900 px begann die Plotly-Canvas 362 px unter dem Seitenanfang und die Szene lief aus dem Bild; ein fester Pixel-Cap läuft in einer schmalen Spalte über (gemessen: 260 px Bild in 201 px Spalte). Details in `docs/superpowers/specs/2026-11-09-viewer-layout-design.md` §3.3/§3.4.
+### `[x]` T-86 — Viewer layout: All/2D/3D switcher, stacked MPR, floating options panels
+- **Goal:** Give the 3D view the majority of the viewer tab: three small MPR planes stacked on the left, large 3D view on the right, switchable to full width per side. Options panels should float so opening them does not shift any view.
+- **Files:** `src/visualization/app.py` (`render_viewer_tab`), `pyproject.toml`, `tests/unit/test_viewer_layout.py` (new), `tests/integration/test_ui_smoke.py`
+- **Depends on:** T-23, T-84
+- **Implementation:**
+  1. `st.radio(..., horizontal=True)` with `All` / `2D` / `3D`, rendered **outside** the columns — in a collapsed column it would be unreachable.
+  2. Column widths from `viewer_column_spec()`: `All=[1, 2]`, `2D=[1, 0.0001]`, `3D=[0.0001, 1]`. The epsilon value renders exactly 0 px; a literal `0` is rejected by `st.columns` (`StreamlitInvalidColumnSpecError`).
+  3. MPR planes in a fixed `st.container(height=VIEWER_HEIGHT_PX, border=False)`; in `2D` a 2×2 grid from two `st.columns(2)` rows instead (fourth cell empty).
+  4. Both options panels as `st.popover` (Slice Options, 3D Options) instead of `st.expander`.
+  5. Slice/spacing readout (`Slice N/M | Spacing (…)`) moved from the image caption into the slice options panel.
+  6. Only build the 3D figure when `viewer_has_3d(view)` — in `2D` the column is 0 px wide, marching cubes would be wasted.
+  7. `pyproject.toml`: `streamlit>=1.28.0` → `>=1.37.0,<1.40.0`. The old lower bound was already unachievable because `app.py` uses `@st.fragment` (GA only from 1.37).
+- **Status:** ✅ Done (Nov 10, 2026, `b0687d2`) — 7 new tests (5 layout geometry in `test_viewer_layout.py`, 2 smoke tests for popovers and switcher). All three views checked on the running server: `All` 195/399 px with 3×190 px planes (stack 685 px in 700 px), `2D` 594 px full width with 3×289 px in the grid, `3D` 594 px with plot 594×700; no overflows, no page scrollbar.
+- **Deviation from first draft:** `VIEWER_HEIGHT_PX` is **700** instead of 900, and the images use `use_column_width=True` instead of a fixed 260 px cap. At 900 px the Plotly canvas began 362 px below the top of the page and the scene ran out of the image; a fixed pixel cap overflows in a narrow column (measured: 260 px image in a 201 px column). Details in `docs/superpowers/specs/2026-11-09-viewer-layout-design.md` §3.3/§3.4.
 
-### `[ ]` T-87 — Vollbild je Ansicht (Fullscreen) (verschoben)
-- **Ziel:** Sicherstellen, dass jede der vier Ansichten (3× MPR, 1× 3D) auf Knopfdruck den verfügbaren Platz einnimmt — ohne eigenen Code, wo Streamlit das schon kann.
-- **Status:** ⚠️ Shelved (Nov 10, 2026) — auf Wunsch zurückgestellt. Die Mechanismen existieren und sind vermessen (siehe unten), aber keiner der offenen Punkte wird jetzt umgesetzt. **Kein Code geändert:** die nativen Buttons bleiben so, wie Streamlit sie liefert.
-- **Vermessung (Grundlage für die Wiederaufnahme, `All`-Ansicht, Viewport 1112×670):**
-  - **Quelle ist Streamlit, nicht Plotly.** `plotly.min.js` (3.8.2) hat keinen Modebar-Button mit „fullscreen" im Namen. Streamlit injiziert ihn in `streamlit/static/js/8237.210a5ac4.chunk.js` per `config.modeBarButtonsToAdd = [{name: "Fullscreen", icon: fullscreen-expand, click: …}]`. Die Bilder bekommen denselben Mechanismus über `stFullScreenFrame` in `streamlit/static/js/5711.229cb7d0.chunk.js` (`state.expanded`, `fullWidth = window.innerWidth - 2*padding`).
-  - **3D-Button:** Modebar oben rechts im Chart, `x=800…1024`, `y=364…390`; „Fullscreen" ist der achte und letzte Button (nach `Download plot as a png`, `Zoom`, `Pan`, `Orbital rotation`, `Turntable rotation`, `Reset camera to default`, `Reset camera to last save`). Button 24×25 px bei `x=1000, y=364`. Sichtbar beim Hover über den Chart.
-  - **MPR-Buttons:** einer pro Slice, `position: absolute`, **`top: -6px`, `right: -48px`, 40×40 px**, relativ zum `stElementContainer` des Bildes. Standardmäßig `opacity: 0`, `transform: scale(0)`; `.st-emotion-cache-9aoz2h:hover .e1vs0wn31 { opacity: 1; transform: scale(1) }` blendet ihn ein. Also nur beim Hover sichtbar, nicht „weg".
-- **Offene Punkte bei Wiederaufnahme:**
-  1. **3D-Vollbild funktioniert** — geprüft: `399×700` → **`1088×612`** (Viewport 1112×670), `_fullLayout.height` 700 → 612. `height=VIEWER_HEIGHT_PX` stört nicht, Plotly re-measured sich selbst.
-  2. **Bild-Vollbild skaliert das Bild nicht hoch** — der Frame bekommt korrekt `{width: 1112, height: 670}` (`190×190` → `1112×670`, `position: fixed`), aber `st.image` schreibt seine Breite beim Rendern als festen Inline-Style (`style="width: 189.86px"`) und liest die neue Größe nicht. Das `<img>` bleibt bei **256×256**. Abhilfe: Bild vorher hochskalieren oder `st.dialog(width="large")` mit eigenem Renderpfad.
-  3. **Hover-Button ragt in die 3D-Spalte** — `right: -48px` lässt ihn 48 px über den Bildrand hinausstehen: MPR-Spalte endet `x=606`, Button bis `x=654`, 3D-Spalte ab `x=627` → **27 px Überlappung** je Ebene, mit `z-index: 101` gewinnt der Button Klicks in diesem Streifen. Optionen: `overflow: hidden` am MPR-Container (schneidet den Button an), Überlappung akzeptieren (nur beim Hover sichtbar), oder eigener Button je Spalte.
-  4. **Zwei Bedienmuster bei einer Mechanik** — Bild-Vollbild ist ein Hover-Button am Bildrand, 3D-Vollbild liegt im Chart-Menü. Ein einheitlicher „⛶"-Button je Spalte wäre konsistenter.
-  5. **MPR-Vollbild skaliert nur den Container**, nicht die Slice-Slider. Ein Vollbild-Slice-Viewer mit Slidern wäre `st.dialog(width="large")`.
-  6. **Test-Hinweis:** Bild-Vollbild setzt `position: fixed` + z-index 1000050; nach dem Umschalten muss die Seite neu geladen werden, sonst bleiben die `stFullScreenFrame`-Wrapper bei 0×0 hängen (beim Vermessen beobachtet). Relevant für automatisierte Tests.
-- **Dateien (bei Wiederaufnahme):** `src/visualization/app.py` (`render_viewer_tab`), `tests/integration/test_ui_smoke.py`
-- **Abhängig von:** T-86
+### `[ ]` T-87 — Fullscreen per view (deferred)
+- **Goal:** Ensure that each of the four views (3× MPR, 1× 3D) takes up the available space at the push of a button — without custom code where Streamlit already can do it.
+- **Status:** ⚠️ Shelved (Nov 10, 2026) — deferred at request. The mechanisms exist and have been measured (see below), but none of the open points are being implemented now. **No code changed:** the native buttons remain as Streamlit delivers them.
+- **Measurement (basis for resumption, `All` view, viewport 1112×670):**
+  - **The source is Streamlit, not Plotly.** `plotly.min.js` (3.8.2) has no modebar button with "fullscreen" in its name. Streamlit injects it in `streamlit/static/js/8237.210a5ac4.chunk.js` via `config.modeBarButtonsToAdd = [{name: "Fullscreen", icon: fullscreen-expand, click: …}]`. Images get the same mechanism via `stFullScreenFrame` in `streamlit/static/js/5711.229cb7d0.chunk.js` (`state.expanded`, `fullWidth = window.innerWidth - 2*padding`).
+  - **3D button:** modebar at the top right of the chart, `x=800…1024`, `y=364…390`; "Fullscreen" is the eighth and last button (after `Download plot as a png`, `Zoom`, `Pan`, `Orbital rotation`, `Turntable rotation`, `Reset camera to default`, `Reset camera to last save`). Button 24×25 px at `x=1000, y=364`. Visible on hover over the chart.
+  - **MPR buttons:** one per slice, `position: absolute`, **`top: -6px`, `right: -48px`, 40×40 px**, relative to the image's `stElementContainer`. By default `opacity: 0`, `transform: scale(0)`; `.st-emotion-cache-9aoz2h:hover .e1vs0wn31 { opacity: 1; transform: scale(1) }` fades it in. So only visible on hover, not "gone".
+- **Open points on resumption:**
+  1. **3D fullscreen works** — checked: `399×700` → **`1088×612`** (viewport 1112×670), `_fullLayout.height` 700 → 612. `height=VIEWER_HEIGHT_PX` does not interfere, Plotly re-measures itself.
+  2. **Image fullscreen does not scale up the image** — the frame correctly gets `{width: 1112, height: 670}` (`190×190` → `1112×670`, `position: fixed`), but `st.image` writes its width as a fixed inline style when rendering (`style="width: 189.86px"`) and does not read the new size. The `<img>` stays at **256×256**. Remedy: upscale the image beforehand or use `st.dialog(width="large")` with a custom render path.
+  3. **Hover button protrudes into the 3D column** — `right: -48px` lets it stick out 48 px beyond the image edge: MPR column ends at `x=606`, button up to `x=654`, 3D column starts at `x=627` → **27 px overlap** per plane, and with `z-index: 101` the button wins clicks in this strip. Options: `overflow: hidden` on the MPR container (clips the button), accept the overlap (only visible on hover), or a dedicated button per column.
+  4. **Two interaction patterns for one mechanism** — image fullscreen is a hover button at the image edge, 3D fullscreen lives in the chart menu. A uniform "⛶" button per column would be more consistent.
+  5. **MPR fullscreen only scales the container**, not the slice sliders. A fullscreen slice viewer with sliders would be `st.dialog(width="large")`.
+  6. **Test note:** image fullscreen sets `position: fixed` + z-index 1000050; after switching, the page must be reloaded, otherwise the `stFullScreenFrame` wrappers stay stuck at 0×0 (observed during measurement). Relevant for automated tests.
+- **Files (on resumption):** `src/visualization/app.py` (`render_viewer_tab`), `tests/integration/test_ui_smoke.py`
+- **Depends on:** T-86
 
-### `[x]` T-88 — Slice-Options-Panel: Readout-Zeilen bei Volumenwechsel konsistent halten
-- **Ziel:** Das per-Plane-Readout im Slice-Options-Popover darf nicht auf veraltete Slice-Indizes zeigen, wenn sich die Volumen-Dimensionen ändern.
-- **Hintergrund:** Mit T-86 liest der Readout die Indizes aus `raw_slices`, das **vor** dem Popover aus `st.session_state` gebaut wird; die Slider im Popover schreiben dieselben Keys. Die Reihenfolge (Clamp → `extract_slice` → Slider → Readout) ist damit korrekt, aber nur durch die Aufrufreihenfolge in `render_viewer_tab()`.
-- **Prüfung:** Im Browser/`AppTest` nacheinander Volumen mit `(64,256,256)`, `(20,50,60)`, `(60,20,30)`, `(10,10,10)` geladen — keine Exception, kein Index über dem jeweiligen Maximum (Readout zeigt z. B. `20/20`, `20/60`, `10/10`).
-- **Dateien:** `src/visualization/app.py` (unverändert), `tests/unit/test_app_integration.py`
-- **Abhängig von:** T-86
-- **Akzeptanz:** Ein Test lädt nacheinander Volumen mit unterschiedlichen Shape und prüft, dass der Readout-Index immer `<=` dem jeweiligen Maximum ist und kein `IndexError`/Widget-Key-Fehler auftritt.
-- **Status:** ✅ Done (Nov 10, 2026) — Verhalten war bereits korrekt; `test_switching_to_a_smaller_volume_keeps_indices_valid` pinnt es jetzt gegen Regressionen (19 Tests in `test_app_integration.py`).
+### `[x]` T-88 — Slice options panel: keep readout lines consistent when switching volumes
+- **Goal:** The per-plane readout in the slice options popover must not point to stale slice indices when the volume dimensions change.
+- **Background:** With T-86, the readout reads indices from `raw_slices`, which is built from `st.session_state` **before** the popover; the sliders in the popover write the same keys. The order (clamp → `extract_slice` → slider → readout) is therefore correct, but only because of the call order in `render_viewer_tab()`.
+- **Check:** Loaded volumes with `(64,256,256)`, `(20,50,60)`, `(60,20,30)`, `(10,10,10)` one after another in the browser/`AppTest` — no exception, no index above the respective maximum (readout shows e.g. `20/20`, `20/60`, `10/10`).
+- **Files:** `src/visualization/app.py` (unchanged), `tests/unit/test_app_integration.py`
+- **Depends on:** T-86
+- **Acceptance:** A test loads volumes with different shapes one after another and checks that the readout index is always `<=` the respective maximum and that no `IndexError`/widget-key error occurs.
+- **Status:** ✅ Done (Nov 10, 2026) — behavior was already correct; `test_switching_to_a_smaller_volume_keeps_indices_valid` now pins it against regressions (19 tests in `test_app_integration.py`).
 
-### `[x]` T-89 — Plan-Doku an tatsächliche Implementierung angleichen
-- **Ziel:** `docs/plan.md` soll den Viewer-Stand korrekt beschreiben; mehrere Notizen sind durch T-86 überholt.
-- **Überholte Stellen (in diesem Task korrigiert):**
-  - „Implementation Notes → 3D Visualization Features": „Layout | Container pattern - 3D plot above options in sidebar" — ersetzt durch `All`/`2D`/`3D` plus schwebende Panels.
-  - „Key Functions in app.py": `plot_slot` existiert nicht mehr — ersetzt durch `viewer_column_spec()` / `viewer_has_mpr()` / `viewer_has_3d()`.
-  - „Offene Fragen → Erledigt (Tag 4-7)": nannte „Slice Options Expander für MPR" — jetzt als Popover vermerkt.
-- **Dateien:** `docs/plan.md`
-- **Abhängig von:** T-86
-- **Akzeptanz:** Kein Verweis mehr auf `plot_slot`, „Expander" oder „plot above options"; die Viewer-Notes beschreiben `All`/`2D`/`3D` und die Popovers.
-- **Status:** ✅ Done (Nov 10, 2026) — die drei Stellen korrigiert, zusätzlich zwei Risikozeilen (Stapel-Überlauf, 3D unter dem Fold) und ein „Erledigt (2026-11-10)"-Block ergänzt.
+### `[x]` T-89 — Align plan doc with the actual implementation
+- **Goal:** `docs/plan.md` should correctly describe the state of the viewer; several notes are outdated due to T-86.
+- **Outdated spots (corrected in this task):**
+  - "Implementation Notes → 3D Visualization Features": "Layout | Container pattern - 3D plot above options in sidebar" — replaced by `All`/`2D`/`3D` plus floating panels.
+  - "Key Functions in app.py": `plot_slot` no longer exists — replaced by `viewer_column_spec()` / `viewer_has_mpr()` / `viewer_has_3d()`.
+  - "Open Questions → Solved (days 4-7)": mentioned "Slice Options Expander for MPR" — now noted as a popover.
+- **Files:** `docs/plan.md`
+- **Depends on:** T-86
+- **Acceptance:** No more references to `plot_slot`, "Expander", or "plot above options"; the viewer notes describe `All`/`2D`/`3D` and the popovers.
+- **Status:** ✅ Done (Nov 10, 2026) — corrected the three spots, additionally added two risk rows (stack overflow, 3D below the fold) and a "Solved (2026-11-10)" block.
 
-### `[x]` T-94 — 3D-Ansicht: echtes Weltkoordinatensystem (Origin + Spacing der FP)
-- **Ziel:** Der 3D-Plot muss das Volumen im selben Weltkoordinatensystem zeichnen, in dem die Forward-Projektion rechnet — echter DICOM-Origin, echtes Spacing — sodass Geometrie-Overlay (Source-Pfad, Detektor-Ebene, Zentralstrahlen) und gerendertes Phantom mit den simulierten Projektionen übereinstimmen. Gemeldeter Fehler: der 3D-Plot zeigte den Zentralstrahl durch die Phantommitte, während die simulierte FP das Phantom oben am Detektor zeigte.
-- **Hintergrund:**
-  - `create_volume_figure()` positionierte das Volumen-Mesh schematisch zentriert auf den Weltsprungpunkt und ignorierte `Volume.origin` komplett; die FP platziert Voxel `[0, 0, 0]` (in `(x, y, z)`-Ordnung) am echten Origin. Mit dem Demo-Default-Origin (0,0,0) parkt der Kopf im `+x/+y/+z`-Oktanten: die FP sieht das Phantom oberhalb der Rotationsachse (Phantom oben am Detektor), der 3D-Plot tat so, als sei es zentriert — daher die Inkonsistenz.
-  - Zweitdiscrepanz: `get_detector_position()` zeichnete die Detektor-Ebene bei `-sdd` vom Isocenter, der Projektor platziert sie bei `-(sdd - sid)` (SDD ist ab Source gemessen, nicht ab Rotationsachse — siehe `backend.parallelproj.geometry`). Die gezeichnete Ebene lag `sid` mm zu weit außen, die Zentralstrahlen waren länger als die echten Rays (`sdd`).
-- **Umsetzung:**
-  1. `create_volume_figure(..., origin=None)`: `origin` = Weltposition `(x, y, z)` des ersten Voxels (DICOM-Origin, gleiche Konvention wie `Volume.origin`). Mesh (Iso-Modus) und Voxel-Wolke (Volume-Modus) werden am echten ersten-Voxel-Ort gezeichnet; die Kamera-Bounds umrahmen das zellzentrierte Gitter (Ausdehnung `n * spacing`). `None` behält die alte schematische Zentrierung (Rückwärtskompatibilität).
-  2. Downsample-Korrektheit: Mean-Pooling von `factor` Voxeln verschiebt die erste gezeichnete Voxelmitte um `0.5 * (factor - 1)` Source-Voxel in den Origin hinein; die Zeichenpfade (Iso: Gesamtfaktor `downsample`; Volume: `downsample * ds`) wenden den Shift an, sodass die Fläche exakt auf den Weltpositionen liegt, die der Projektor durchtraced. Der Legacy-Pfad (`origin=None`) bleibt unverändert.
-  3. `get_volume_center(..., origin=None)`: mit Origin die echte Gittermitte (`origin + halbe Ausdehnung`), ohne `(0, 0, 0)`.
-  4. `get_detector_position()`: Detektor-Ebene bei `did = sdd - sid` vom Isocenter — gleiche Konvention wie `backend.parallelproj.geometry`; Zentralstrahlen jetzt mit echter Länge `sdd`.
-  5. `app.py` reicht `volume.origin` an `create_volume_figure()` und `get_volume_center()` durch; Volumen ohne `origin`-Attribut fallen auf die Legacy-Zentrierung zurück.
-- **Dateien:** `src/visualization/volume3d.py`, `src/visualization/app.py`, `tests/unit/test_volume3d.py` (neu, 5 Tests), `tests/unit/test_geometry_trajectory.py`, `docs/geometry.md`, `docs/superpowers/specs/2026-11-12-3d-view-real-world-origin-design.md` (neu)
-- **Abhängig von:** T-55, T-93 (gemeldeter Fehler)
-- **Akzeptanz:** Iso-Mesh und Voxel-Wolke liegen bei `origin + index * spacing` (exakt getestet, auch nach Downsampling auf den gemergten Voxelzentren); Legacy-`origin=None`-Platzierung unverändert; Detektor-Ebene bei `sdd - sid` vom Isocenter. Demo-Volumen (Origin (0,0,0)): 3D-Ansicht zeigt den Kopf im `+`-Oktanten — genau wie die simulierte FP (Phantom oben am Detektor); Dummy-Messung (zentriert): 3D-Ansicht zentriert — passend zu ihrer FP. Volle Suite grün, 0 Skips.
-- **Bekannte Grenze (Update Nov 13, 2026):** Der Helix-Vorschub ist inzwischen implementiert (`b7b7279` — z-feed pro Projektion, `z_step = pitch * n_rows * row_spacing / ppr`); der Projektor wendet `pitch` als Tabellenvorschub an. Verifikations-Tests und Doku-Sync: ✅ T-104 (Nov 17, 2026).
-- **Status:** ✅ Done (Nov 12, 2026) — 5 neue Tests in `test_volume3d.py` (exakte Mesh-/Marker-Positionen, Legacy-Pfad, Downsampling), `test_get_detector_position` auf die `sdd - sid`-Konvention umgestellt. Bekannt: die FP zeigt für das Demo-Volumen den Phantomkopf oben am Detektor — das ist jetzt **gewollt sichtbar** (die Ansicht zeigt, was gerechnet wird); ob das Demo-Phantom auf die Rotationsachse zentriert wird, ist eine eigene Entscheidung → T-95.
+### `[x]` T-94 — 3D view: real world coordinate system (origin + spacing of the FP)
+- **Goal:** The 3D plot must draw the volume in the same world coordinate system in which the forward projection computes — real DICOM origin, real spacing — so that the geometry overlay (source path, detector plane, central rays) and the rendered phantom agree with the simulated projections. Reported error: the 3D plot showed the central ray through the center of the phantom, while the simulated FP showed the phantom at the top of the detector.
+- **Background:**
+  - `create_volume_figure()` positioned the volume mesh schematically centered on the world origin point and completely ignored `Volume.origin`; the FP places voxel `[0, 0, 0]` (in `(x, y, z)` order) at the real origin. With the demo default origin (0,0,0), the head sits in the `+x/+y/+z` octant: the FP sees the phantom above the rotation axis (phantom at the top of the detector), the 3D plot pretended it was centered — hence the inconsistency.
+  - Second discrepancy: `get_detector_position()` drew the detector plane at `-sdd` from the isocenter, the projector places it at `-(sdd - sid)` (SDD is measured from the source, not from the rotation axis — see `backend.parallelproj.geometry`). The drawn plane was `sid` mm too far out, the central rays were longer than the real rays (`sdd`).
+- **Implementation:**
+  1. `create_volume_figure(..., origin=None)`: `origin` = the world position `(x, y, z)` of the first voxel (DICOM origin, same convention as `Volume.origin`). The mesh (iso mode) and the voxel cloud (volume mode) are drawn at the real first-voxel location; the camera bounds frame the cell-centered grid (extent `n * spacing`). `None` retains the old schematic centering (backward compatibility).
+  2. Downsampling correctness: mean-pooling `factor` voxels shifts the first drawn voxel center by `0.5 * (factor - 1)` source voxels into the origin; the drawing paths (iso: total factor `downsample`; volume: `downsample * ds`) apply the shift so the plane lies exactly on the world positions that the projector traces through. The legacy path (`origin=None`) is unchanged.
+  3. `get_volume_center(..., origin=None)`: with origin, the real grid center (`origin + half the extent`), without `(0, 0, 0)`.
+  4. `get_detector_position()`: detector plane at `did = sdd - sid` from the isocenter — same convention as `backend.parallelproj.geometry`; central rays now with real length `sdd`.
+  5. `app.py` passes `volume.origin` to `create_volume_figure()` and `get_volume_center()`; volumes without an `origin` attribute fall back to the legacy centering.
+- **Files:** `src/visualization/volume3d.py`, `src/visualization/app.py`, `tests/unit/test_volume3d.py` (new, 5 tests), `tests/unit/test_geometry_trajectory.py`, `docs/geometry.md`, `docs/superpowers/specs/2026-11-12-3d-view-real-world-origin-design.md` (new)
+- **Depends on:** T-55, T-93 (reported error)
+- **Acceptance:** The iso mesh and voxel cloud lie at `origin + index * spacing` (tested exactly, also after downsampling at the merged voxel centers); legacy `origin=None` placement unchanged; detector plane at `sdd - sid` from the isocenter. Demo volume (origin (0,0,0)): the 3D view shows the head in the `+` octant — exactly like the simulated FP (phantom at the top of the detector); dummy measurement (centered): 3D view centered — matching its FP. Full suite green, 0 skips.
+- **Known limit (update Nov 13, 2026):** The helical feed is now implemented (`b7b7279` — z-feed per projection, `z_step = pitch * n_rows * row_spacing / ppr`); the projector applies `pitch` as table feed. Verification tests and doc sync: ✅ T-104 (Nov 17, 2026).
+- **Status:** ✅ Done (Nov 12, 2026) — 5 new tests in `test_volume3d.py` (exact mesh/marker positions, legacy path, downsampling), `test_get_detector_position` switched to the `sdd - sid` convention. Known: for the demo volume the FP shows the phantom head at the top of the detector — this is now **intentionally visible** (the view shows what is computed); whether to center the demo phantom on the rotation axis is a separate decision → T-95.
 
-### `[x]` T-95 — Demo-Phantom-Origin auf die Rotationsachse zentriert
-- **Ziel:** `create_shepp_logan_hu()` erzeugte das Demo-Phantom mit Origin (0,0,0) — der Kopf parkte im `+x/+y/+z`-Oktanten, außerhalb des in-plane-FOV und halb außerhalb des Kegels (der Quirk, den T-93 nur für die Dummy-Kopie umgangen hatte). Jetzt zentriert: der erste Voxel sitzt bei minus halber Voxelzentren-Ausdehnung pro Achse (DICOM-Ordnung x, y, z), die Gittermitte auf der Rotationsachse.
-- **Dateien:** `src/visualization/phantom.py`, `tests/test_phantom.py`
-- **Abhängig von:** T-94
-- **Umsetzung:** Origin in `create_shepp_logan_hu()` berechnet statt (0,0,0); der dadurch redundante `_centered_shepp_logan_hu`-Wrapper im Dummy-Generator entfernt — der Dummy nutzt jetzt direkt die geteilte Default-Volumen-Funktion. Der Ideal-FP-Disk-Cache bleibt gültig: die Weltposition des zentrierten Volumens ist identisch zur bisherigen Dummy-Kopie (gleicher Array, gleiches Spacing, gleicher Origin).
-- **Akzeptanz:** Regressionstest pinnt die Gittermitte ≈ (0,0,0) in allen Achsen; `test_hu_volume_metadata` pinnt den zentrierten Origin; FP und 3D-Ansicht stimmen überein (Phantom zentriert auf der Rotationsachse, Zentralstrahl durch die Kopfmitte).
-- **Status:** ✅ Done (Nov 12, 2026) — 1 neuer Regressionstest, Metadata-Test aktualisiert; 65 Tests der betroffenen Module grün.
+### `[x]` T-95 — Demo phantom origin centered on the rotation axis
+- **Goal:** `create_shepp_logan_hu()` created the demo phantom with origin (0,0,0) — the head sat in the `+x/+y/+z` octant, outside the in-plane FOV and half outside the cone (the quirk that T-93 had only worked around for the dummy copy). Now centered: the first voxel sits at minus half the voxel-center extent per axis (DICOM order x, y, z), the grid center on the rotation axis.
+- **Files:** `src/visualization/phantom.py`, `tests/test_phantom.py`
+- **Depends on:** T-94
+- **Implementation:** Origin computed in `create_shepp_logan_hu()` instead of (0,0,0); the thereby redundant `_centered_shepp_logan_hu` wrapper in the dummy generator removed — the dummy now uses the shared default volume function directly. The ideal-FP disk cache remains valid: the world position of the centered volume is identical to the previous dummy copy (same array, same spacing, same origin).
+- **Acceptance:** A regression test pins the grid center ≈ (0,0,0) in all axes; `test_hu_volume_metadata` pins the centered origin; FP and 3D view agree (phantom centered on the rotation axis, central ray through the center of the head).
+- **Status:** ✅ Done (Nov 12, 2026) — 1 new regression test, metadata test updated; 65 tests of the affected modules green.
 
-### `[x]` T-96 — Dummy-Messung wird automatisch mit dem Demo-Bild erzeugt
-- **Ziel:** Das Laden des Demo-Bildes („Load Demo Phantom" im Empty State) erzeugt automatisch die kohärente Demo-Trio — Volumen + Dummy-Geometrie + synthetische Messung — ohne eigenen Button-Klick (Nutzerentscheidung: „generate automatically when demo image is loaded").
-- **Dateien:** `src/visualization/sidebar.py` (`load_demo_volume`), `src/visualization/app.py` (Spinner-Text), `tests/unit/test_demo_load.py` (neu, 2 Tests)
-- **Abhängig von:** T-93, T-95
-- **Umsetzung:** `load_demo_volume()` ruft `create_dummy_measured_sinogram()` auf und setzt das Trio in den Session-State (Volumen, Dummy-Geometrie mit `geometry_is_default=False`, Sinogramm, Sample-Auswahl auf „all", `clear_geometry_edit_state`). Der manuelle „🎲 Generate dummy measurement"-Button bleibt als explizite Regeneration erhalten. Der Ideal-FP ist disk-gepuffert → ~3,5 s nach der ersten Generierung (~13–23 s frisch), der Spinner im Empty State nennt die Mess-Schritte.
-- **Akzeptanz:** AppTest (Generator per Stub, Numerics in `test_dummy_measurement.py`): Klick auf „Load Demo Phantom" setzt das kohärente Trio (Sinogramm format `"synthetic"`, Dummy-Geometrie, „all"-Preset) und überschreibt zuvor geladene Daten.
-- **Status:** ✅ Done (Nov 12, 2026) — 2 neue Tests in `tests/unit/test_demo_load.py` (eigenes Modul mit module-scoped `AppTest`, frische Session → Empty State).
+### `[x]` T-96 — Dummy measurement generated automatically with the demo image
+- **Goal:** Loading the demo image ("Load Demo Phantom" in the empty state) automatically creates the coherent demo trio — volume + dummy geometry + synthetic measurement — without a separate button click (user decision: "generate automatically when demo image is loaded").
+- **Files:** `src/visualization/sidebar.py` (`load_demo_volume`), `src/visualization/app.py` (spinner text), `tests/unit/test_demo_load.py` (new, 2 tests)
+- **Depends on:** T-93, T-95
+- **Implementation:** `load_demo_volume()` calls `create_dummy_measured_sinogram()` and sets the trio in the session state (volume, dummy geometry with `geometry_is_default=False`, sinogram, sample selection to "all", `clear_geometry_edit_state`). The manual "🎲 Generate dummy measurement" button remains for explicit regeneration. The ideal FP is disk-cached → ~3.5 s after the first generation (~13–23 s fresh), the spinner in the empty state names the measurement steps.
+- **Acceptance:** AppTest (generator stubbed, numerics in `test_dummy_measurement.py`): clicking "Load Demo Phantom" sets the coherent trio (sinogram format `"synthetic"`, dummy geometry, "all" preset) and overwrites previously loaded data.
+- **Status:** ✅ Done (Nov 12, 2026) — 2 new tests in `tests/unit/test_demo_load.py` (own module with module-scoped `AppTest`, fresh session → empty state).
 
-### `[x]` T-97 — Sinogram-Ansichten im korrekten Detektor-Spacing
-- **Ziel:** Die Projektions-Ansichten im Sinogram-Inspection-Tab (gemessen, simuliert, Differenz) zeigten das Roh-Array, ohne die Pixel-Anisotropie in mm zu berücksichtigen — ein 2 mm × 1 mm-Detektor zeigte das Phantom halb so hoch wie real. Jetzt resampelt die UI die Zeilenachse um row/col-Spacing vor der Anzeige — dieselbe Kanten-Konversion, die die MPR-Ebenen bekommen (`to_isotropic`).
-- **Dateien:** `src/visualization/projection_panel.py` (`projection_display_spacing`, `_render_projection_image`, Differenz-Ansicht), `tests/unit/test_projection_panel.py` (2 Tests)
-- **Abhängig von:** T-93
-- **Umsetzung:** Neuer Helper `projection_display_spacing(geometry)` → `(det_row_spacing_mm, det_col_spacing_mm)` oder `None`; `_render_projection_image(..., spacing=)` und die Differenz-Ansicht wenden `to_isotropic` (lazy aus `visualization.app`) auf das normalisierte Bild an. Ohne Geometrie (unbekanntes Spacing) bleibt das Roh-Shape unverändert.
-- **Akzeptanz:** Helper-Tests pinnen `(2.0, 1.0)` für die Dummy-Geometrie bzw. `None`; die Ansichten zeigen quadratische mm-Pixel; bestehende Inspection-Tests unverändert grün.
-- **Status:** ✅ Done (Nov 12, 2026) — 2 neue Helper-Tests, `test_sinogram_inspection_*`-Suite grün.
+### `[x]` T-97 — Sinogram views in the correct detector spacing
+- **Goal:** The projection views in the sinogram inspection tab (measured, simulated, difference) showed the raw array without accounting for pixel anisotropy in mm — a 2 mm × 1 mm detector showed the phantom half as tall as reality. Now the UI resamples the row axis by row/col spacing before display — the same edge conversion the MPR planes get (`to_isotropic`).
+- **Files:** `src/visualization/projection_panel.py` (`projection_display_spacing`, `_render_projection_image`, difference view), `tests/unit/test_projection_panel.py` (2 tests)
+- **Depends on:** T-93
+- **Implementation:** New helper `projection_display_spacing(geometry)` → `(det_row_spacing_mm, det_col_spacing_mm)` or `None`; `_render_projection_image(..., spacing=)` and the difference view apply `to_isotropic` (lazily from `visualization.app`) to the normalized image. Without geometry (unknown spacing) the raw shape remains unchanged.
+- **Acceptance:** Helper tests pin `(2.0, 1.0)` for the dummy geometry or `None` respectively; the views show square mm pixels; existing inspection tests remain green.
+- **Status:** ✅ Done (Nov 12, 2026) — 2 new helper tests, `test_sinogram_inspection_*` suite green.
 
-### `[x]` T-99 — Geometrie-Laden im Geometry-Tab statt der Sidebar; Trajectory-Settings nur Visualisierung
-- **Ziel:** Der Geometry-File-Upload (inkl. der Notes „Geometry loaded!"/„No geometry file loaded") lebte im Sidebar-Expander — die Notiz über die geladene Geometrie gehört neben die Readouts und das Editier-Formular im Geometry-Tab. Die Sidebar hält nur noch die Trajectory-Overlay-Settings („Projections", „Trajectory Downsample") — Visualisierung only, ohne Einfluss auf die Forward-Projektion (die die Sample options im Sinogram-Inspection-Tab nutzt).
-- **Dateien:** `src/visualization/projection_panel.py` (`render_geometry_tab`: Uploader + Load-Logik + Notes), `src/visualization/sidebar.py` (`_render_geometry_section` ohne Upload; Caption „3D geometry overlay only"; tote Imports entfernt)
-- **Abhängig von:** T-93, T-98
-- **Umsetzung:** Uploader + Upload-Dedup (`last_loaded_geometry_key`) + Temp-File-Pfad ziehen in `render_geometry_tab`; nach erfolgreichem Laden `st.rerun()` (Readouts/Formular oben haben im selben Run die alte Geometrie gerendert). Die Sidebar-Section behält „Projections"/„Trajectory Downsample" mit dem Caption „3D geometry overlay only — does not affect the forward projection. Load a geometry file in the Geometry tab." — beide Widgets speisen ausschließlich `get_trajectory_positions`/`add_trajectory_to_figure` (3D-Overlay), nie die FP.
-- **Akzeptanz:** UI-Smoke-Suite grün (Sidebar-Expander „Projection Geometry" bleibt, jetzt ohne Upload); Notes erscheinen im Geometry-Tab; Trajectory-Settings wirken nur auf das 3D-Overlay.
-- **Status:** ✅ Done (Nov 12, 2026) — `test_ui_smoke.py` + `test_demo_load.py` grün, flake8/black/isort sauber.
+### `[x]` T-99 — Geometry loading in the Geometry tab instead of the sidebar; trajectory settings visualization only
+- **Goal:** The geometry file upload (including the notes "Geometry loaded!"/"No geometry file loaded") lived in the sidebar expander — the note about the loaded geometry belongs next to the readouts and the edit form in the Geometry tab. The sidebar now holds only the trajectory overlay settings ("Projections", "Trajectory Downsample") — visualization only, without influence on the forward projection (which uses the sample options in the sinogram inspection tab).
+- **Files:** `src/visualization/projection_panel.py` (`render_geometry_tab`: uploader + load logic + notes), `src/visualization/sidebar.py` (`_render_geometry_section` without upload; caption "3D geometry overlay only"; dead imports removed)
+- **Depends on:** T-93, T-98
+- **Implementation:** Uploader + upload dedup (`last_loaded_geometry_key`) + temp file path move into `render_geometry_tab`; after a successful load, `st.rerun()` (the readouts/form above rendered the old geometry in the same run). The sidebar section keeps "Projections"/"Trajectory Downsample" with the caption "3D geometry overlay only — does not affect the forward projection. Load a geometry file in the Geometry tab." — both widgets feed only `get_trajectory_positions`/`add_trajectory_to_figure` (3D overlay), never the FP.
+- **Acceptance:** UI smoke suite green (sidebar expander "Projection Geometry" remains, now without upload); notes appear in the Geometry tab; trajectory settings affect only the 3D overlay.
+- **Status:** ✅ Done (Nov 12, 2026) — `test_ui_smoke.py` + `test_demo_load.py` green, flake8/black/isort clean.
 
-### `[x]` T-100 — Difference-Bild auf gleicher Starthöhe wie die Nachbarspalten
-- **Ziel:** Das Difference-Bild im Sinogram-Inspection-Tab startete eine Caption-Zeile höher als die Measured/Simulated-Bilder: die Nachbarspalten haben `st.caption` über dem Bild, die Difference-Spalte übergab ihr Label als `st.image`-Caption (unter dem Bild) — das Bild begann also am Spaltenanfang. Jetzt gleiche Struktur in allen drei Spalten: Caption-Zeile oben, dann das Bild.
-- **Dateien:** `src/visualization/projection_panel.py` (Difference-Zweig)
-- **Abhängig von:** T-97
-- **Umsetzung:** `st.caption("Difference (measured − simulated)")` über dem Bild, `st.image` ohne `caption=`-Parameter — die drei Spalten sind strukturell identisch und die Bildoberkanten liegen auf einer Höhe.
-- **Akzeptanz:** Difference-Bild startet auf derselben vertikalen Höhe wie Measured/Simulated; UI-Smoke-Suite grün.
-- **Status:** ✅ Done (Nov 12, 2026) — `test_ui_smoke.py` + `test_projection_panel.py` grün, Lint sauber.
+### `[x]` T-100 — Difference image starts at the same height as the neighboring columns
+- **Goal:** The difference image in the sinogram inspection tab started one caption line higher than the measured/simulated images: the neighboring columns have `st.caption` above the image, the difference column passed its label as an `st.image` caption (below the image) — so the image began at the top of the column. Now the same structure in all three columns: caption line at the top, then the image.
+- **Files:** `src/visualization/projection_panel.py` (difference branch)
+- **Depends on:** T-97
+- **Implementation:** `st.caption("Difference (measured − simulated)")` above the image, `st.image` without a `caption=` parameter — the three columns are structurally identical and the image top edges are aligned.
+- **Acceptance:** Difference image starts at the same vertical height as measured/simulated; UI smoke suite green.
+- **Status:** ✅ Done (Nov 12, 2026) — `test_ui_smoke.py` + `test_projection_panel.py` green, lint clean.
 
-### `[x]` T-101 — Shepp-Logan-Phantom um 90° gedreht: erste (anterior) Projektion zeigt das klassische aufrechte Oval
-- **Ziel:** Das 3D-Phantom legte die klassische Shepp-Logan-Scheibe in die Axialebene (klassisch-horizontal → x, klassisch-vertikal → y). Die erste Projektion (Quelle bei 0° = anterior, +X; Detektor-Spalten entlang y, Zeilen entlang z) zeigte das Phantom therefore um 90° gedreht (Tumoren links, „Top-Ellipse" rechts). Jetzt: die klassische Scheibe liegt in der Koronalebene — klassisch-horizontal → y (patient left-right), klassisch-vertikal → z, Tiefenachse → x (anterior-posterior). Die erste Projektion zeigt das aufrechte Oval (Schädel 138 mm breit × 184 mm hoch), die Kopfabmessungen sind anatomisch plausibel (A-P 180 mm > L-R 138 mm, S-I 184 mm).
-- **Dateien:** `src/visualization/phantom.py` (`ELLIPSOIDS_3D` zyklisch permutiert: (x0, y0, z0) → (z0, x0, y0), a/b/c folgen; `create_shepp_logan_3d` baut die klassische Ebene aus Zeilen (y) und Slices (z), Tiefenachse = Spalten (x); `DUMMY_CACHE_VERSION` 2 → 3, 2D-Docstring), `src/visualization/volume3d.py` (`get_camera_preset` + PyVista-`camera_views`: front = +X anterior, back = −X, left = +Y, right = −Y), `src/visualization/mpr.py` (Ebenen-Kommentare auf die Patient-Konvention umgestellt), `docs/geometry.md` (Coordinate-System-Section: X = anterior/posterior, Y = lateral — war inkonsistent mit dem Winkel-Diagramm und dem Code), `tests/test_phantom.py` (Head-Dimensions-Test auf die neue Achsenzuordnung)
-- **Abhängig von:** T-93, T-95
-- **Umsetzung:**
-  1. `ELLIPSOIDS_3D`: zyklische Permutation der Positionen (x0, y0, z0) → (z0, x0, y0) mit a entlang y, b entlang z, c entlang x; theta rotiert jetzt in der klassischen (y, z)-Ebene, die ±18°-Kammer-Tilts bleiben erhalten. Kommentare auf y-Vorzeichen-Labels umgestellt (+y = patient left).
-  2. `create_shepp_logan_3d`: das (V, U)-Gitter läuft über Slices (z) × Zeilen (y), die Ellipsen-Formel rotiert in dieser Ebene, die Füllschleife läuft über die Spalten (x). Shape-(num_slices, size, size)- und Spacing-Verträge unverändert.
-  3. `DUMMY_CACHE_VERSION` gebumpt — der Ideal-FP-Cache enthält die Phantom-Orientierung nicht im Fingerprint und würde sonst eine veraltete (ungedrehte) Projektion wiederverwenden.
-  4. Kamera-Presets: „front" blickt jetzt von +X (anterior, wie die FP bei 0°), „left" von +Y — vorher folgten die Namen der veralteten X=lateral-Konvention und waren zur FP-Richtung falsch.
-- **Akzeptanz:** Erste (anterior-)Projektion zeigt das aufrechte Oval (vorher: nahezu runder Blob mit seitlichen Tumoren — vorher/nachher als PNG verifiziert); Head-Dimensionen x≈180/y≈138/z≈184 mm; volle Suite 340 passed, 0 skipped; flake8/black/isort sauber.
-- **Status:** ✅ Done (Nov 12, 2026) — `DUMMY_FP_CACHE` wird durch den Versions-Bump automatisch invalidiert; erster Demo-Lauf rechnet die FP neu.
+### `[x]` T-101 — Shepp-Logan phantom rotated 90°: first (anterior) projection shows the classic upright oval
+- **Goal:** The 3D phantom placed the classic Shepp-Logan disk in the axial plane (classic-horizontal → x, classic-vertical → y). The first projection (source at 0° = anterior, +X; detector columns along y, rows along z) therefore showed the phantom rotated by 90° (tumors on the left, "top ellipse" on the right). Now: the classic disk lies in the coronal plane — classic-horizontal → y (patient left-right), classic-vertical → z, depth axis → x (anterior-posterior). The first projection shows the upright oval (skull 138 mm wide × 184 mm high), the head dimensions are anatomically plausible (A-P 180 mm > L-R 138 mm, S-I 184 mm).
+- **Files:** `src/visualization/phantom.py` (`ELLIPSOIDS_3D` cyclically permuted: (x0, y0, z0) → (z0, x0, y0), a/b/c follow; `create_shepp_logan_3d` builds the classic plane from rows (y) and slices (z), depth axis = columns (x); `DUMMY_CACHE_VERSION` 2 → 3, 2D docstring), `src/visualization/volume3d.py` (`get_camera_preset` + PyVista `camera_views`: front = +X anterior, back = −X, left = +Y, right = −Y), `src/visualization/mpr.py` (plane comments switched to the patient convention), `docs/geometry.md` (coordinate-system section: X = anterior/posterior, Y = lateral — was inconsistent with the angle diagram and the code), `tests/test_phantom.py` (head dimensions test updated to the new axis assignment)
+- **Depends on:** T-93, T-95
+- **Implementation:**
+  1. `ELLIPSOIDS_3D`: cyclic permutation of the positions (x0, y0, z0) → (z0, x0, y0) with a along y, b along z, c along x; theta now rotates in the classic (y, z) plane, the ±18° chamber tilts are preserved. Comments switched to y sign labels (+y = patient left).
+  2. `create_shepp_logan_3d`: the (V, U) grid runs over slices (z) × rows (y), the ellipse formula rotates in this plane, the fill loop runs over the columns (x). Shape (num_slices, size, size) and spacing contracts unchanged.
+  3. `DUMMY_CACHE_VERSION` bumped — the ideal-FP cache does not include the phantom orientation in its fingerprint and would otherwise reuse a stale (unrotated) projection.
+  4. Camera presets: "front" now looks from +X (anterior, like the FP at 0°), "left" from +Y — previously the names followed the obsolete X=lateral convention and were wrong relative to the FP direction.
+- **Acceptance:** The first (anterior) projection shows the upright oval (before: nearly round blob with lateral tumors — before/after verified as PNG); head dimensions x≈180/y≈138/z≈184 mm; full suite 340 passed, 0 skipped; flake8/black/isort clean.
+- **Status:** ✅ Done (Nov 12, 2026) — `DUMMY_FP_CACHE` is automatically invalidated by the version bump; the first demo run recomputes the FP.
 
-### `[x]` T-103 — Restore last session button in empty state (Reload überleben)
-- **Ziel:** Nach einem Browser-Reload (neue Streamlit-Session) sind Volume, Geometrie und Demo-State aus der `session_state` weg, obwohl die Caches (`data/.last_loaded.json`, In-Memory `_volume_cache`, disk-cached Ideal-FP) überleben. Die Empty State bekommt jetzt einen „↺ Restore last session"-Button, der den letzten Stand wiederherstellt: DICOM-Volumen aus dem In-Memory-Cache (Reload = gleicher Server-Prozess → Cache-Hit), Demo-Trio neu aus dem disk-cached Forward-Projection.
-- **Dateien:** `src/visualization/volume_cache.py` (Record `{kind, files}`; `save_last_demo`, `load_last_session`; `load_last_loaded`-Kompatibilität), `src/visualization/sidebar.py` (`load_demo_volume` persistiert die Demo, `restore_last_session`), `src/visualization/app.py` (Restore-Button in `render_empty_state`)
-- **Abhängig von:** T-85, T-96
-- **Status:** ✅ Done (Nov 12, 2026) — Restore-Button erscheint nur, wenn ein gültiger Session-Record existiert; Clear Cache entfernt ihn (Cache-Datei gelöscht).
+### `[x]` T-103 — Restore last session button in empty state (survive reload)
+- **Goal:** After a browser reload (new Streamlit session), volume, geometry, and demo state are gone from `session_state`, although the caches (`data/.last_loaded.json`, in-memory `_volume_cache`, disk-cached ideal FP) survive. The empty state now gets a "↺ Restore last session" button that restores the last state: DICOM volume from the in-memory cache (reload = same server process → cache hit), demo trio rebuilt from the disk-cached forward projection.
+- **Files:** `src/visualization/volume_cache.py` (record `{kind, files}`; `save_last_demo`, `load_last_session`; `load_last_loaded` compatibility), `src/visualization/sidebar.py` (`load_demo_volume` persists the demo, `restore_last_session`), `src/visualization/app.py` (restore button in `render_empty_state`)
+- **Depends on:** T-85, T-96
+- **Status:** ✅ Done (Nov 12, 2026) — restore button appears only when a valid session record exists; Clear Cache removes it (cache file deleted).
 
-### `[x]` T-109 — Aktions-Queue: neue Klicks stoppen keine laufenden Aktionen
-- **Ziel:** Die vier langlaufenden UI-Aktionen (Load Series, Load Measurements, Dummy measurement, Run Forward Projection) werden pro Session in einer FIFO-Queue ausgeführt. Ein weiterer Klick stellt keine laufende Aktion ein und verwirft kein fertiges Ergebnis. Die Queue ist über das Sidebar-Kontrollkästchen „Show queue" erreichbar (standardmäßig aus, ohne zusätzlichen Expander), zeigt wartende Einträge und erlaubt das Abbrechen einzelner wartender Einträge.
-- **Dateien:** `src/visualization/action_queue.py` (Streamlit-freier Registry mit einem Daemon-Worker pro Session), `src/visualization/actions.py` (Eingaben einfrieren, Ergebnis auf dem Hauptthread anwenden, Queue-Panel und Poller), `src/visualization/sidebar.py`, `src/visualization/projection_panel.py`, `src/visualization/app.py`, `tests/unit/test_action_queue.py`, `tests/unit/test_actions.py`, `tests/integration/test_ui_smoke.py`, `docs/actions.md`
-- **Abhängig von:** T-85, T-108
-- **Umsetzung:** Jeder Button-Klick friert seine Eingaben in einem `run()`-Closure ein und hängt den Eintrag an die Session-Queue. Ein Worker pro Session arbeitet strikt FIFO, ein Eintrag nach dem anderen; `drain_action_results` wendet fertige Einträge am Anfang von `main()` an, bevor Widgets erzeugt werden. Ein unsichtbarer 1-s-Poller erzwingt bei Statuswechsel einen App-Rerun — auch wenn „Show queue" aus ist. Abbrechen ist nur für wartende Einträge möglich (ein laufender C-Aufruf kann nicht gestoppt werden). Ein 10-min-Timeout markiert hängende Einträge als fehlgeschlagen. `actions_inline` ist ein reiner Test-Seam für AppTest.
-- **Akzeptanz:** Keine Aktion blockiert den Script-Thread; Einträge laufen in Klickreihenfolge; fertige Ergebnisse gehen nicht durch einen Rerun verloren; das Panel listet Status, Laufzeit, Fortschritt und Fehler und bietet „✕ Cancel" nur für wartende Einträge; Suite grün ohne Skips, Lint sauber.
-- **Status:** ✅ Done (Nov 19, 2026) — 14 Queue-, 12 Action-Unit-Tests; Queue-Panel, `Show queue` und Cancel eines wartenden Eintrags im UI-Smoke abgedeckt. Test-Bar 359 → 387 passed, 0 skipped; flake8/black/isort sauber. Im Browser (Port 8502) verifiziert: Panel in der Sidebar, Live-Fortschritt (`60/60`), Ergebnis auch bei ausgeblendetem Panel, Klick-Reaktivität während des Laufs, Cancel eines wartenden Eintrags, Tab-Wechsel ohne Fehler, neuer Tab ohne Queue. `AppTest` feuert `run_every` nicht. Offen durch die Umgebung: echte DICOM-/Projektionsdateien und ein CUDA-Gerät (hier `CUDA present: False`; `use_cuda=True/False` liefern identische Summen, der Worker-Lauf mit CUDA-Option endet normal). Details in `docs/actions.md` und im Plan.
+### `[x]` T-109 — Action queue: new clicks do not stop running actions
+- **Goal:** The four long-running UI actions (Load Series, Load Measurements, Dummy measurement, Run Forward Projection) are executed per session in a FIFO queue. Another click does not stop a running action and does not discard a finished result. The queue is accessible via the sidebar checkbox "Show queue" (off by default, without an additional expander), shows waiting entries, and allows canceling individual waiting entries.
+- **Files:** `src/visualization/action_queue.py` (Streamlit-free registry with one daemon worker per session), `src/visualization/actions.py` (freeze inputs, apply results on the main thread, queue panel and poller), `src/visualization/sidebar.py`, `src/visualization/projection_panel.py`, `src/visualization/app.py`, `tests/unit/test_action_queue.py`, `tests/unit/test_actions.py`, `tests/integration/test_ui_smoke.py`, `docs/actions.md`
+- **Depends on:** T-85, T-108
+- **Implementation:** Every button click freezes its inputs in a `run()` closure and appends the entry to the session queue. One worker per session works strictly FIFO, one entry at a time; `drain_action_results` applies finished entries at the start of `main()`, before widgets are created. An invisible 1-second poller forces an app rerun on status changes — even when "Show queue" is off. Canceling is only possible for waiting entries (a running C call cannot be stopped). A 10-minute timeout marks hanging entries as failed. `actions_inline` is a pure test seam for AppTest.
+- **Acceptance:** No action blocks the script thread; entries run in click order; finished results are not lost through a rerun; the panel lists status, runtime, progress, and errors and offers "✕ Cancel" only for waiting entries; suite green with no skips, lint clean.
+- **Status:** ✅ Done (Nov 19, 2026) — 14 queue and 12 action unit tests; queue panel, `Show queue`, and cancel of a waiting entry covered in the UI smoke. Test bar 359 → 387 passed, 0 skipped; flake8/black/isort clean. Verified in the browser (port 8502): panel in the sidebar, live progress (`60/60`), result even with the panel hidden, click responsiveness during the run, cancel of a waiting entry, tab switching without errors, new tab without a queue. `AppTest` does not fire `run_every`. Open due to the environment: real DICOM/projection files and a CUDA device (here `CUDA present: False`; `use_cuda=True/False` yield identical sums, the worker run with the CUDA option ends normally). Details in `docs/actions.md` and in the plan.
 
-### `[x]` T-110 — Scan-Projektionszahl in den Geometry-Tab, Overlay-Anzeige in die 3D Options
-- **Ziel:** Die beiden Trajectory-Overlay-Widgets aus dem Sidebar-Expander „Projection Geometry" stehen an ihrem thematischen Ort: die Projektionszahl des Scans im Geometry-Tab bei den Readouts, die Sichtbarkeit („Show projections") und „Trajectory Downsample" (reine 3D-Darstellung) im 3D-Options-Popover des Viewer-Tabs. Die In-Canvas-„Projection Geometry"-On/Off-Buttons entfallen: ein einziger Schalter statt zweier Bedienorte. Die Zahl ist die **Scan-Länge** (nicht eine Umdrehung): sie steuert sowohl die 3D-Trajektorie als auch die Projektionsachse der Forward Projection; `projections_per_rotation` sagt nur, wie viele Views eine Umdrehung hat.
-- **Dateien:** `src/visualization/projection_panel.py` (`render_geometry_tab`: Projektionszahl; `scan_n_projections`-Helper; FP-Achse und `n_projections_total`; `clear_geometry_edit_state` verwirft sie mit), `src/visualization/sidebar.py` (`_render_geometry_section` entfernt, Default-Geometrie bleibt via `_ensure_geometry`), `src/visualization/app.py` (Viewer-Popover, `show_projections`-Gate, Zahl via Helper), `src/visualization/volume3d.py` (`add_geometry_toggle` entfernt), `tests/unit/test_geometry_toggle.py` (gelöscht), `tests/integration/test_ui_smoke.py`
-- **Abhängig von:** T-99
-- **Umsetzung:** `scan_n_projections(geometry)` liest `st.session_state["scan_n_projections"]` (Fallback `projections_per_rotation`, bis der Geometry-Tab einmal gerendert hat — Streamlit wendet Widget-Werte vor dem Script-Lauf an). Der Viewer zieht die Trajektorie daraus, die FP löst ihre Projektionsauswahl gegen `(n_scan, rows, cols)` auf und übergibt `n_projections_total=n_scan`, damit eine Helix über den ganzen Scan zentriert bleibt. Laden oder Generieren einer Geometrie verwirft den Key, damit die neue Geometrie ihren Wert vorgibt. Die Sidebar hält nur noch den Default-Geometrie-Fallback.
-- **Akzeptanz:** Sidebar zeigt nur noch Image/Measurements; der Geometry-Tab hat genau ein „Projections"-Feld (Startwert = `projections_per_rotation`); „all" in den Sample options projiziert `n_scan` Projektionen (nicht `projections_per_rotation`); die 3D Options bieten „Show projections" (an) und „Trajectory Downsample" (1/100); der Plotly-Spec trägt keine `updatemenus` mehr; Suite grün ohne Skips, Lint sauber.
-- **Status:** ✅ Done (Nov 19, 2026) — Toggle-Modul gelöscht, UI-Smoke angepasst; Test-Bar 359 passed / 0 skipped. Im Browser (Port 8502) verifiziert: „Projections" = 12 ⇒ 3D-Trajektorie mit 12 Punkten **und** FP-Lauf meldet `Forward projecting 0/12` / `Simulated: (12, 192, 512) · 12 projections` (mit `projections_per_rotation` = 60 wären es 60 gewesen).
+### `[x]` T-110 — Scan projection count in the Geometry tab, overlay display in the 3D options
+- **Goal:** The two trajectory overlay widgets from the sidebar expander "Projection Geometry" are in their thematic place: the scan's projection count in the Geometry tab next to the readouts, visibility ("Show projections") and "Trajectory Downsample" (pure 3D display) in the 3D options popover of the viewer tab. The in-canvas "Projection Geometry" on/off buttons are gone: a single switch instead of two control locations. The number is the **scan length** (not one rotation): it controls both the 3D trajectory and the projection axis of the forward projection; `projections_per_rotation` only says how many views one rotation has.
+- **Files:** `src/visualization/projection_panel.py` (`render_geometry_tab`: projection count; `scan_n_projections` helper; FP axis and `n_projections_total`; `clear_geometry_edit_state` discards them), `src/visualization/sidebar.py` (`_render_geometry_section` removed, default geometry remains via `_ensure_geometry`), `src/visualization/app.py` (viewer popover, `show_projections` gate, count via helper), `src/visualization/volume3d.py` (`add_geometry_toggle` removed), `tests/unit/test_geometry_toggle.py` (deleted), `tests/integration/test_ui_smoke.py`
+- **Depends on:** T-99
+- **Implementation:** `scan_n_projections(geometry)` reads `st.session_state["scan_n_projections"]` (fallback `projections_per_rotation` until the Geometry tab has rendered once — Streamlit applies widget values before the script run). The viewer draws the trajectory from it, the FP resolves its projection selection against `(n_scan, rows, cols)` and passes `n_projections_total=n_scan` so that a helix stays centered over the whole scan. Loading or generating a geometry discards the key so that the new geometry dictates its value. The sidebar now only holds the default geometry fallback.
+- **Acceptance:** Sidebar shows only Image/Measurements; the Geometry tab has exactly one "Projections" field (initial value = `projections_per_rotation`); "all" in the sample options projects `n_scan` projections (not `projections_per_rotation`); the 3D options offer "Show projections" (on) and "Trajectory Downsample" (1/100); the Plotly spec no longer carries `updatemenus`; suite green with no skips, lint clean.
+- **Status:** ✅ Done (Nov 19, 2026) — toggle module deleted, UI smoke adapted; test bar 359 passed / 0 skipped. Verified in the browser (port 8502): "Projections" = 12 ⇒ 3D trajectory with 12 points **and** FP run reports `Forward projecting 0/12` / `Simulated: (12, 192, 512) · 12 projections` (with `projections_per_rotation` = 60 it would have been 60).
 
-### `[x]` T-11-01 — Zeilen-Sinogramm als zweite Ansichtsreihe
-- **Ziel:** Der Sinogram-Inspection-Tab zeigt unter dem Projektions-Slider eine zweite Ansichtsreihe im Schema `row → col → projection`: für eine gewählte Detektorzeile Spalten gegen Projektionswinkel, als gemessen / simuliert / Differenz nebeneinander, mit eigenem Zeilen-Slider.
-- **Hintergrund:** Die erste Reihe zeigte nur die Projektionsansicht (`row × col` bei festem Projektionsindex). Damit ist der Blick auf den Sinogramm-Charakter der Daten — wie sich eine Detektorzeile über die Projektionen entwickelt — nicht möglich.
-- **Dateien:** `src/visualization/projection_panel.py` (`row_sinogram`-Helper, zweite Reihe in `render_comparison_tab`, gemeinsames Level/Window, `render_forward_projection_tab`), `src/visualization/app.py` (neuer Tab), `src/visualization/sidebar.py` (Hinweis), `tests/unit/test_projection_panel.py`, `tests/integration/test_ui_smoke.py`, `AGENTS.md`
-- **Abhängig von:** T-68, T-97
-- **Umsetzung:**
-  1. `row_sinogram(array, row_index)` schneidet aus dem kanonischen Stapel `(proj, row, col)` eine Zeile und transponiert sie nach `(col, proj)` — senkrecht Detektorspalten, waagerecht Projektionswinkel.
-  2. Die neue Reihe sitzt direkt unter dem Projektions-Slider und spiegelt die erste: drei Panels mit Caption und Platzhaltern; `sino_row_index` wird wie der Projektionsindex über `resolve_view_index` geklemmt und bekommt einen eigenen Slider unter der Reihe. Fehlende simulated-Daten lassen den Index auf die jeweils vorhandene Zeilenzahl klemmen.
-  3. Kein Detektor-Spacing-Resampling für die Sinogramm-Bilder: die waagerechte Achse ist ein Winkelindex, keine Detektorspalte. Die Differenz erscheint nur bei übereinstimmenden Shapes (gleiche Regel wie in der ersten Reihe).
-  4. Beide Reihen nutzen denselben Viewer: die Höhe der Boxen ist auf die größte Seite eines Projektionsframes gedeckelt (`comparison_view_height`, 360–720 px), das Bild scrollt in der Box, `Ctrl` + Mausrad zoomt (0,1×–8×) um den Cursor, Doppelklick setzt zurück. Die Box-Höhe gilt für beide Reihen, damit sie bündig stehen; die Projektion ist vertikal zentriert, solange sie in die Box passt. Der iframe-Viewer (`build_zoomable_image_html`) bekommt ein dunkles Scrollbar-Theme (`color-scheme: dark`), weil er das App-Theme nicht erbt. PNG als Data-URI (lange Seite ≤ 2048 px), damit der Payload auch bei voller Projektionszahl klein bleibt.
-- **Akzeptanz:** Eine geladene Messung zeigt „Measured sinogram, row n/N" und einen „Row index"-Slider; mit passender Simulation füllen sich simuliertes Sinogramm und Differenz; leere Slots reservieren dieselbe Höhe wie in der ersten Reihe; keine Exception ohne Volumen, ohne Messung oder bei Shape-Unterschied. Beide Reihen sind gleich hoch gedeckelt, scrollen intern und zoomen per `Ctrl` + Mausrad. Suite grün, 0 Skips, Lint sauber.
-- **Status:** ✅ Done (Nov 19, 2026) — 2 Helper-Tests (Achsen/Zeile) und 2 UI-Smoke-Tests (Reihe mit Slider, Differenz); Platzhalter-Test auf 6 leere Slots aktualisiert. Suite 394 passed, 0 skipped (mit Git Bash auf `PATH`), flake8/black/isort sauber. Im Browser (Port 8502) verifiziert: Dummy-Messung und FP füllen beide Reihen; „Projection index" steht über, „Row index" unter der Sinogramm-Reihe; Leer- und Differenz-Platzhalter erscheinen wie erwartet, keine Console-Fehler. **Nachtrag (Nov 19, 2026):** Die zweite Reihe war bei Spaltenbreite ~2500 px hoch und machte die Seite unbrauchbar lang. Behoben mit dem gedeckelten, scroll- und zoombaren Viewer für **beide** Reihen (7 neue Tests: Höhen-Deckel, PNG-Data-URI inkl. Downscale, Viewer-HTML inkl. dunkler Scrollbar); Test-Bar 398 → 405. Im Browser (Port 8506) verifiziert: beide iframes 300 × 512 px, Projektion vertikal zentriert (144 px oben/unten), Sinogramm scrollt (scrollHeight 2471), `Ctrl` + Mausrad zoomt in beiden Reihen (115 % → 345 px breit), Doppelklick setzt auf 100 % zurück, `color-scheme: dark` aktiv, keine Console-Fehler. **Nachtrag 2 (Nov 19, 2026):** Alle Views und Slices nutzen jetzt ein gemeinsames Level/Window (`stack_window` über gemessenen + simulierten Stapel, `window_image` mit Clipping) und einen gemeinsamen symmetrischen Differenz-Maßstab (`difference_scale`, chunkweise, 0 bleibt Mittelgrau); die Statistik wird in `st.session_state` pro Stapel gecacht, damit Slider bei voller Geometrie nicht neu über hunderte MB lesen. Die Sample-Options inkl. Run-Button wanderten in einen eigenen Tab „🚀 Forward Projection" zwischen Geometry und Sinogram Inspection (`render_forward_projection_tab`); der Sinogram-Tab ist damit reines Bildraster. Die Namen der beiden Index-Slider sind nur noch für Screenreader vorhanden. 6 neue Helper-/Cache-Tests, Suite **411 passed, 0 skipped**, flake8/black/isort sauber; im Browser (Port 8506) Tab-Reihenfolge, FP-Controls, ausgeblendete Slider-Namen und alle sechs Grauwert-Bilder ohne Exception geprüft.
+### `[x]` T-11-01 — Row sinogram as a second view row
+- **Goal:** The sinogram inspection tab shows a second view row below the projection slider in the `row → col → projection` scheme: for a selected detector row, columns against projection angles, as measured / simulated / difference side by side, with its own row slider.
+- **Background:** The first row only showed the projection view (`row × col` at a fixed projection index). This made it impossible to see the sinogram character of the data — how a detector row evolves across the projections.
+- **Files:** `src/visualization/projection_panel.py` (`row_sinogram` helper, second row in `render_comparison_tab`, shared level/window, `render_forward_projection_tab`), `src/visualization/app.py` (new tab), `src/visualization/sidebar.py` (note), `tests/unit/test_projection_panel.py`, `tests/integration/test_ui_smoke.py`, `AGENTS.md`
+- **Depends on:** T-68, T-97
+- **Implementation:**
+  1. `row_sinogram(array, row_index)` slices a row from the canonical stack `(proj, row, col)` and transposes it to `(col, proj)` — detector columns vertical, projection angles horizontal.
+  2. The new row sits directly below the projection slider and mirrors the first: three panels with captions and placeholders; `sino_row_index` is clamped like the projection index via `resolve_view_index` and gets its own slider below the row. Missing simulated data clamps the index to the respective available row count.
+  3. No detector-spacing resampling for the sinogram images: the horizontal axis is an angle index, not a detector column. The difference appears only when the shapes match (same rule as in the first row).
+  4. Both rows use the same viewer: the box height is capped at the longest side of a projection frame (`comparison_view_height`, 360–720 px), the image scrolls inside the box, `Ctrl` + mouse wheel zooms (0.1×–8×) around the cursor, and double-click resets. The box height applies to both rows so they are flush; the projection is vertically centered as long as it fits in the box. The iframe viewer (`build_zoomable_image_html`) gets a dark scrollbar theme (`color-scheme: dark`) because it does not inherit the app theme. PNG as a data URI (long side ≤ 2048 px) so the payload stays small even at full projection count.
+- **Acceptance:** A loaded measurement shows "Measured sinogram, row n/N" and a "Row index" slider; with a matching simulation, the simulated sinogram and the difference fill in; empty slots reserve the same height as in the first row; no exception without a volume, without a measurement, or with shape mismatches. Both rows are capped at the same height, scroll internally, and zoom via `Ctrl` + mouse wheel. Suite green, 0 skips, lint clean.
+- **Status:** ✅ Done (Nov 19, 2026) — 2 helper tests (axes/row) and 2 UI smoke tests (row with slider, difference); placeholder test updated to 6 empty slots. Suite 394 passed, 0 skipped (with Git Bash on `PATH`), flake8/black/isort clean. Verified in the browser (port 8502): dummy measurement and FP fill both rows; "Projection index" sits above, "Row index" below the sinogram row; empty and difference placeholders appear as expected, no console errors. **Follow-up (Nov 19, 2026):** at a column width of ~2500 px the second row was tall and made the page unusably long. Fixed with the capped, scrollable, zoomable viewer for **both** rows (7 new tests: height cap, PNG data URI incl. downscale, viewer HTML incl. dark scrollbar); test bar 398 → 405. Verified in the browser (port 8506): both iframes 300 × 512 px, projection vertically centered (144 px top/bottom), sinogram scrolls (scrollHeight 2471), `Ctrl` + mouse wheel zooms in both rows (115 % → 345 px wide), double-click resets to 100 %, `color-scheme: dark` active, no console errors. **Follow-up 2 (Nov 19, 2026):** all views and slices now use a shared level/window (`stack_window` over the measured + simulated stack, `window_image` with clipping) and a shared symmetric difference scale (`difference_scale`, chunk-wise, 0 stays mid-gray); the statistics are cached in `st.session_state` per stack so sliders do not re-read hundreds of MB at full geometry. The sample options including the run button moved to their own tab "🚀 Forward Projection" between Geometry and Sinogram Inspection (`render_forward_projection_tab`); the sinogram tab is now a pure image grid. The names of the two index sliders are only present for screen readers. 6 new helper/cache tests, suite **411 passed, 0 skipped**, flake8/black/isort clean; verified in the browser (port 8506): tab order, FP controls, hidden slider names, and all six grayscale images without exception.
 
-### `[x]` T-11-02 — 3D-Trajektorien-Punkte vektorisiert (Queue-Anfrage gemessen und abgelehnt)
-- **Ziel:** Die Punktberechnung für das 3D-Overlay (`get_trajectory_positions`) ist schnell genug, dass eine Geometrie-Änderung sie nicht in die Action-Queue stellen muss — gemessen, belegt und den Bedarf damit korrigiert.
-- **Hintergrund:** Nutzerwunsch „bei Geometrie-Änderung die Geometrie-Berechnung ebenfalls in die Queue". Die Messung widerlegt die Prämisse: `get_trajectory_positions` kostete 12,5 ms bei den Default-2304 Projektionen (302 ms bei 51k) — die Queue (Worker-Thread, Toast, 1-Hz-Rerun-Poller) hätte pro Job mehr gekostet als die Berechnung selbst. Der sichtbare Freeze nach einer Geometrie-Änderung stammt aus dem Trace-Aufbau (`add_trajectory_to_figure`, 4,8 s bei Downsample 1/1 wegen ~2300 Traces) und dem Isosurface (~0,5 s, `create_volume_figure`), die als UI-Renderpfad auf dem Script-Thread bleiben.
-- **Dateien:** `src/visualization/volume3d.py` (`get_trajectory_positions` numpy-vektorisiert), `tests/unit/test_geometry_trajectory.py` (+1 Regressionstest), `AGENTS.md`, `docs/plan.md`
-- **Abhängig von:** T-104
-- **Umsetzung:** Winkel und z-Feed werden als numpy-Arrays ausgewertet (`linspace(endpoint=False)` für `i/n · total_angle`, `arange(n) · z_step` um den zentrierten Helix-Feed) und per `zip(...tolist())` in die bisherige Kontraktform (Liste von `(x, y, z)`-Tuples) überführt — die Tupel-Erzeugung war nach der Vektorisierung der Restkosten-Treiber. Ein Regressionstest pinnt die vektorisierte Ausgabe an die skalaren `get_source_position`/`get_detector_position`-Formeln (Helix, alle Offsets, rel 1e-9).
-- **Akzeptanz:** Vektorisierte Ausgabe == skalare Formeln; 2304 Projektionen ≤ 5 ms, 51k ≤ 100 ms (vorher 12,5 / 302 ms); Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — 12,5 → 2,6 ms (2304) bzw. 302 → 57 ms (51k); Suite 412 passed / 0 skipped, flake8/black/isort sauber. Offene Folgekosten bewusst nicht angefasst: Detector-Plane-Traces (bis ~0,5 s bei Downsample 1/10) und ungecachtes `create_volume_figure` (~0,5 s pro Rerun) — Kandidaten für einen eigenen Task.
+### `[x]` T-11-02 — 3D trajectory points vectorized (queue request measured and rejected)
+- **Goal:** The point calculation for the 3D overlay (`get_trajectory_positions`) is fast enough that a geometry change does not need to put it into the action queue — measured, evidenced, and the need thereby corrected.
+- **Background:** User request: "also put the geometry calculation into the queue when the geometry changes". The measurement disproves the premise: `get_trajectory_positions` cost 12.5 ms at the default 2304 projections (302 ms at 51k) — the queue (worker thread, toast, 1-Hz rerun poller) would have cost more per job than the calculation itself. The visible freeze after a geometry change comes from trace construction (`add_trajectory_to_figure`, 4.8 s at downsample 1/1 due to ~2300 traces) and the isosurface (~0.5 s, `create_volume_figure`), which remain on the script thread as a UI render path.
+- **Files:** `src/visualization/volume3d.py` (`get_trajectory_positions` vectorized with numpy), `tests/unit/test_geometry_trajectory.py` (+1 regression test), `AGENTS.md`, `docs/plan.md`
+- **Depends on:** T-104
+- **Implementation:** Angles and z-feed are evaluated as numpy arrays (`linspace(endpoint=False)` for `i/n · total_angle`, `arange(n) · z_step` for the centered helical feed) and converted via `zip(...tolist())` into the previous contract form (a list of `(x, y, z)` tuples) — tuple creation was the remaining cost driver after vectorization. A regression test pins the vectorized output to the scalar `get_source_position`/`get_detector_position` formulas (helix, all offsets, rel 1e-9).
+- **Acceptance:** Vectorized output == scalar formulas; 2304 projections ≤ 5 ms, 51k ≤ 100 ms (before 12.5 / 302 ms); suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — 12.5 → 2.6 ms (2304) and 302 → 57 ms (51k); suite 412 passed / 0 skipped, flake8/black/isort clean. Open follow-up costs deliberately left untouched: detector-plane traces (up to ~0.5 s at downsample 1/10) and uncached `create_volume_figure` (~0.5 s per rerun) — candidates for a separate task.
 
-### `[x]` T-11-03 — Comparison-Views standardmäßig quadratisch
-- **Ziel:** Alle Slots im Sinogram-Inspection-Tab (beide Reihen) sind standardmäßig quadratisch: Höhe = gerenderte Spaltenbreite via CSS `aspect-ratio`, unabhängig von der Fensterbreite. Die Python-Höhen (`comparison_view_height`, `PLACEHOLDER_HEIGHT_PX`) werden zum Fallback.
-- **Hintergrund:** Nutzerwunsch „make first row measured sinogram window square as default". Bisher maßen die Boxen 300 × 512 px (Höhe = größte Frame-Seite, gedeckelt 360–720 px) — ein hohes Fenster mit großen Leerrändern, in dem das gemessene Sinogramm (~35 px Bildhöhe) vertikal zentriert versank.
-- **Dateien:** `src/visualization/projection_panel.py` (`SQUARE_VIEW_CSS`, Injektion in `render_comparison_tab`, `_render_placeholder` als `.sino-placeholder`-Div, Doku zu `comparison_view_height`), `tests/integration/test_ui_smoke.py` (`_main_text` liest Markdown, Placeholder-Test zählt 6 quadratische Slots + Stylesheet, toter `_block_heights`-Helper entfernt, `test_comparison_tab_lists_missing_inputs` liest Markdown), `AGENTS.md`, `docs/plan.md`
-- **Abhängig von:** T-11-01
-- **Umsetzung:**
-  1. `SQUARE_VIEW_CSS`: `iframe.stIFrame, iframe[title="st.iframe"] { height: auto !important; aspect-ratio: 1 / 1 !important; }` — beides Selector-Paare auf dieselben iframes, damit die Streamlit-Pin-Range (1.37–1.39) abgedeckt ist; `.sino-placeholder` als flex-zentrierter, gestrichelter Quadrat-Div. Der Demo-Banner und die `st.info`-Boxen im Geometry-Tab sind vom Selector nicht betroffen (bewusst kein `:has(stAlert)`).
-  2. `_render_placeholder` rendert den Hinweis als `.sino-placeholder`-Div statt `st.container(height=...)` + `st.info` — der Slot selbst ist quadratisch und reserviert exakt den Footprint eines gefüllten Views. Der Text wandert damit von `at.info` nach `at.markdown`, deshalb lesen die Smoke-Tests Markdown mit.
-  3. Alternativen verworfen: `streamlit:setFrameHeight`-Selbstresize aus dem iframe (im Live-Test ignoriert der Streamlit-Elternknoten die Message für `components.html` nicht respektiert — kein Resize) und serverseitige Spaltenbreiten-Schätzung (unbekannt im Backend).
-- **Akzeptanz:** Alle sechs Slots quadratisch bei beliebiger Fensterbreite; beide Reihen bündig; Placeholder-Texte weiterhin in den Smoke-Tests sichtbar; Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — im Browser (Port 8501) verifiziert: gefüllte Views 190 × 190 px, leere Slots 188 × 188 px (vorher 300 × 512); Suite 412 passed / 0 skipped, flake8/black/isort sauber.
+### `[x]` T-11-03 — Comparison views square by default
+- **Goal:** All slots in the sinogram inspection tab (both rows) are square by default: height = rendered column width via CSS `aspect-ratio`, independent of window width. The Python heights (`comparison_view_height`, `PLACEHOLDER_HEIGHT_PX`) become the fallback.
+- **Background:** User request: "make first row measured sinogram window square as default". Previously the boxes measured 300 × 512 px (height = largest frame side, capped 360–720 px) — a tall window with large empty margins in which the measured sinogram (~35 px image height) got lost, vertically centered.
+- **Files:** `src/visualization/projection_panel.py` (`SQUARE_VIEW_CSS`, injection in `render_comparison_tab`, `_render_placeholder` as a `.sino-placeholder` div, doc for `comparison_view_height`), `tests/integration/test_ui_smoke.py` (`_main_text` reads markdown, placeholder test counts 6 square slots + stylesheet, dead `_block_heights` helper removed, `test_comparison_tab_lists_missing_inputs` reads markdown), `AGENTS.md`, `docs/plan.md`
+- **Depends on:** T-11-01
+- **Implementation:**
+  1. `SQUARE_VIEW_CSS`: `iframe.stIFrame, iframe[title="st.iframe"] { height: auto !important; aspect-ratio: 1 / 1 !important; }` — both selector pairs target the same iframes so that the Streamlit pin range (1.37–1.39) is covered; `.sino-placeholder` as a flex-centered, dashed square div. The demo banner and the `st.info` boxes in the Geometry tab are not affected by the selector (deliberately no `:has(stAlert)`).
+  2. `_render_placeholder` renders the note as a `.sino-placeholder` div instead of `st.container(height=...)` + `st.info` — the slot itself is square and reserves exactly the footprint of a filled view. The text therefore moves from `at.info` to `at.markdown`, which is why the smoke tests read markdown as well.
+  3. Alternatives discarded: `streamlit:setFrameHeight` self-resize from the iframe (in the live test the Streamlit parent node does not respect the message for `components.html` — no resize) and server-side column-width estimation (unknown in the backend).
+- **Acceptance:** All six slots square at any window width; both rows flush; placeholder texts still visible in the smoke tests; suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — verified in the browser (port 8501): filled views 190 × 190 px, empty slots 188 × 188 px (before 300 × 512); suite 412 passed / 0 skipped, flake8/black/isort clean.
 
-### `[x]` T-11-04 — FP-Start blockiert, wenn parallelproj fehlt
-- **Ziel:** Ein Klick auf „Run Forward Projection" ohne installiertes parallelproj startet nichts: ein `st.error` erklärt Ursache und Env-Korrektur, statt still Nullen in die Queue zu stellen. Die passive `st.warning` über dem Button bleibt.
-- **Hintergrund:** Nutzerwunsch „Print warning before trying to start projection if parallelproj not available". Nach einem Start über einen Interpreter ohne parallelproj (z. B. das System-Python 3.13 mit Streamlit, aber ohne parallelproj — PyCache-Beleg vom selben Tag) lieferte der Platzhalter-Backend Nullen; die Warnung im Tab wurde übersehen.
-- **Dateien:** `src/visualization/projection_panel.py` (`render_forward_projection_tab`, Click-Guard), `tests/integration/test_ui_smoke.py` (+1 Test), `AGENTS.md`, `docs/plan.md`
-- **Abhängig von:** T-110
-- **Akzeptanz:** Ohne parallelproj zeigt der Klick einen Fehler und enqueue nichts (`forward_projection` bleibt leer); mit parallelproj verhält sich der Button unverändert; CI (installiert parallelproj) bleibt grün; Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — Guard prüft `PARALLELPROJ_AVAILABLE` vor dem Enqueue; der Test monkeypatcht das Flag und prüft Fehlermeldung plus leeres Ergebnis. UI-Smoke-Modul 36 passed; Test-Bar 412 → 413.
+### `[x]` T-11-04 — FP start blocked when parallelproj is missing
+- **Goal:** A click on "Run Forward Projection" without parallelproj installed starts nothing: an `st.error` explains the cause and the env fix instead of silently putting zeros into the queue. The passive `st.warning` above the button remains.
+- **Background:** User request: "Print warning before trying to start projection if parallelproj not available". After a start via an interpreter without parallelproj (e.g. system Python 3.13 with Streamlit but without parallelproj — PyCache evidence from the same day) the placeholder backend returned zeros; the warning in the tab was overlooked.
+- **Files:** `src/visualization/projection_panel.py` (`render_forward_projection_tab`, click guard), `tests/integration/test_ui_smoke.py` (+1 test), `AGENTS.md`, `docs/plan.md`
+- **Depends on:** T-110
+- **Acceptance:** Without parallelproj the click shows an error and enqueues nothing (`forward_projection` stays empty); with parallelproj the button behaves unchanged; CI (with parallelproj installed) stays green; suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — guard checks `PARALLELPROJ_AVAILABLE` before enqueueing; the test monkeypatches the flag and checks the error message plus the empty result. UI smoke module 36 passed; test bar 412 → 413.
 
-### `[x]` T-11-05 — Demo-Messung ohne Streuung (Alignment-Check)
-- **Ziel:** Die Dummy-Messung wird ohne Streuung erzeugt (`spr=0.0`, Poisson-Rauschen bleibt), damit gemessene und simulierte Projektion im Sinogram-Inspection-Tab geometrisch deckungsgleich verglichen werden können.
-- **Hintergrund:** Nutzereindruck „Dummy-Messung und FP wirken geometrisch verschoben". Zahlen-Check gegen den FP-Cache: bester ganzzahliger Shift (0, 0) px — keine echte Verschiebung; Zeilen-Flip ausgeschlossen (NCC unflippt 0,99691 vs. geflippt 0,99415). Die Streuung (spr 0,3, σ 25 mm am Detektor) erklärt den Eindruck: NCC fällt 0,99998 → 0,99691, MAE steigt 0,0053 → 0,3089. Streuung deshalb vorerst abgeschaltet; der Generator-Default (0,3) und die Streu-Tests in `tests/test_dummy_measurement.py` bleiben unangetastet.
-- **Dateien:** `src/visualization/sidebar.py` (`load_demo_volume` ruft den Generator mit `spr=0.0`), `tests/unit/test_demo_load.py` + `tests/integration/test_ui_smoke.py` (Stub nimmt `**kwargs`, Params spr 0,0), `docs/plan.md`
-- **Abhängig von:** T-93
-- **Umsetzung:** `load_demo_volume` ruft den Generator mit `spr=0.0` auf. **Nachtrag (Browser-Verifikation):** Der Sidebar-Button „🎲 Generate dummy measurement" läuft über einen zweiten Pfad (`actions.enqueue_dummy_measurement`), der den Generator mit Defaults (`spr=0.3`) rief — die erste Verifikation zeigte deshalb noch die Scatter-Metrik (MAE 0,3242). Auch dieser Pfad ruft jetzt mit `spr=0.0`; der Generator-Default bleibt für direkte Aufrufer.
-- **Akzeptanz:** Demo-Messung entspricht exp(−ideal) + Poisson-Rauschen; gemessen vs. simuliert bei gleicher Energie auf Rausch-Niveau (MAE ≈ 0,005); Verschiebung/Flip ausgeschlossen; Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — im Browser (Port 8520, Sidebar-Button + „Run Forward Projection") verifiziert: **MAE 0,005668 · RMSE 0,008881 · SSIM 0,9950** (vorher 0,3242 / 0,4251 mit Streuung) — Panels deckungsgleich auf Rausch-Niveau. Headless-Check: bester Shift (0, 0), NCC 0,99998; FP-Cache frisch berechnet und ersetzt (max Diff zum alten Cache 0,0). Demo-/Smoke-Tests 19 + 36 passed; Suite 413 / 0 skipped; Lint sauber.
+### `[x]` T-11-05 — Demo measurement without scatter (alignment check)
+- **Goal:** The dummy measurement is generated without scatter (`spr=0.0`, Poisson noise remains) so that measured and simulated projections can be compared for geometric congruence in the sinogram inspection tab.
+- **Background:** User impression: "dummy measurement and FP look geometrically shifted". Number check against the FP cache: best integer shift (0, 0) px — no real shift; row flip ruled out (NCC unflipped 0.99691 vs. flipped 0.99415). The scatter (spr 0.3, σ 25 mm at the detector) explains the impression: NCC falls 0.99998 → 0.99691, MAE rises 0.0053 → 0.3089. Scatter is therefore switched off for now; the generator default (0.3) and the scatter tests in `tests/test_dummy_measurement.py` remain untouched.
+- **Files:** `src/visualization/sidebar.py` (`load_demo_volume` calls the generator with `spr=0.0`), `tests/unit/test_demo_load.py` + `tests/integration/test_ui_smoke.py` (stub takes `**kwargs`, params spr 0.0), `docs/plan.md`
+- **Depends on:** T-93
+- **Implementation:** `load_demo_volume` calls the generator with `spr=0.0`. **Follow-up (browser verification):** the sidebar button "🎲 Generate dummy measurement" runs through a second path (`actions.enqueue_dummy_measurement`) that called the generator with defaults (`spr=0.3`) — that is why the first verification still showed the scatter metric (MAE 0.3242). This path now also calls with `spr=0.0`; the generator default remains for direct callers.
+- **Acceptance:** The demo measurement corresponds to exp(−ideal) + Poisson noise; measured vs. simulated at the same energy at noise level (MAE ≈ 0.005); shift/flip ruled out; suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — verified in the browser (port 8520, sidebar button + "Run Forward Projection"): **MAE 0.005668 · RMSE 0.008881 · SSIM 0.9950** (before 0.3242 / 0.4251 with scatter) — panels congruent at noise level. Headless check: best shift (0, 0), NCC 0.99998; FP cache freshly computed and replaced (max diff to the old cache 0.0). Demo/smoke tests 19 + 36 passed; suite 413 / 0 skipped; lint clean.
 
-### `[x]` T-11-06 — Leichte Demo-Streuung wieder an (gemeinsame Konstanten)
-- **Ziel:** Nach dem Alignment-Check (T-11-05) kehrt Streuung in „leicht" zurück: `spr=0.05`, `scatter_sigma_mm=10 mm` (vorher 0,3 / 25 mm — der Halo, der als Fehlausrichtung wirkte), als gemeinsame Konstanten für beide Demo-Einstiegspfade.
-- **Hintergrund:** Nutzerwunsch „re-include lighter scatter". Der Fehlausrichtungs-Eindruck stammte aus dem breiten 25-mm-Blur bei spr 0,3; eine leichte Streuung erhält den Realismus (Kontrastverlust) ohne den Halo. Bei der Umsetzung zeigte sich, dass der Sidebar-Button „🎲 Generate dummy measurement" über `enqueue_dummy_measurement` einen **zweiten** Generator-Aufruf mit Defaults hatte (deshalb zeigte die erste Browser-Verifikation zu T-11-05 noch MAE 0,3242) — beide Pfade nutzen jetzt dieselben Konstanten.
-- **Dateien:** `src/visualization/phantom.py` (`DEMO_SPR`, `DEMO_SCATTER_SIGMA_MM`), `src/visualization/sidebar.py`, `src/visualization/actions.py`, `tests/unit/test_demo_load.py` + `tests/integration/test_ui_smoke.py` (Stub-Params), `docs/plan.md`
-- **Abhängig von:** T-11-05
-- **Akzeptanz:** Beide Demo-Pfade erzeugen identische Messungen mit spr 0,05 / σ 10 mm; erwartete App-Metrik MAE ≈ 0,05 (zwischen rauschfreiem 0,0057 und altem 0,32); Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — Headless-Check gegen den FP-Cache: Stack-MAE 0,05124, Frame 1: 0,05211 (max 0,161). Werkzeugnotiz: eine Suite-Lauf mit `%PATH%`-Expansion vor der Conda-Aktivierung lief im System-Python 3.13 (9 Skips, 2 Fehlfails) — ungültig; der korrigierte Lauf (verzögerte Expansion nach Aktivierung) ist maßgeblich.
+### `[x]` T-11-06 — Light demo scatter back on (shared constants)
+- **Goal:** After the alignment check (T-11-05), scatter returns in a "light" form: `spr=0.05`, `scatter_sigma_mm=10 mm` (before 0.3 / 25 mm — the halo that looked like misalignment), as shared constants for both demo entry points.
+- **Background:** User request: "re-include lighter scatter". The misalignment impression came from the wide 25-mm blur at spr 0.3; light scatter preserves realism (contrast loss) without the halo. During implementation it turned out that the sidebar button "🎲 Generate dummy measurement" had a **second** generator call via `enqueue_dummy_measurement` with defaults (which is why the first browser verification for T-11-05 still showed MAE 0.3242) — both paths now use the same constants.
+- **Files:** `src/visualization/phantom.py` (`DEMO_SPR`, `DEMO_SCATTER_SIGMA_MM`), `src/visualization/sidebar.py`, `src/visualization/actions.py`, `tests/unit/test_demo_load.py` + `tests/integration/test_ui_smoke.py` (stub params), `docs/plan.md`
+- **Depends on:** T-11-05
+- **Acceptance:** Both demo paths generate identical measurements with spr 0.05 / σ 10 mm; expected app metric MAE ≈ 0.05 (between noise-free 0.0057 and old 0.32); suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — headless check against the FP cache: stack MAE 0.05124, frame 1: 0.05211 (max 0.161). Tool note: a suite run with `%PATH%` expansion before conda activation ran in system Python 3.13 (9 skips, 2 false failures) — invalid; the corrected run (delayed expansion after activation) is authoritative.
 
-### `[x]` T-11-07 — Queue-Fenster immer sichtbar (dunkelgrau, scrollend)
-- **Ziel:** Das Queue-Panel ist ohne Schalter sichtbar: das „Show queue"-Kontrollkästchen entfällt, das Fenster zeigt sich standardmäßig als dunkelgraue, scrollende Box unten in der Sidebar. Der laufende Eintrag steht immer ganz oben im Fenster (darunter Wartende, dann die fertige Historie).
-- **Hintergrund:** Nutzerwünsche „show the queue per default in dark gray window in sidebar", „remove the checkbox" und „always show (last) running process". Das Fenster wächst bis 200 px mit und scrollt dann intern, statt die Sidebar zu strecken; das Box-Opening ist nach oben gescrollt, deshalb wird der laufende Eintrag an den Anfang sortiert — die Historie rutscht unter den Falz.
-- **Dateien:** `src/visualization/actions.py` (`QUEUE_PANEL_CSS`, Container mit fester Höhe, Reihenfolge laufend → wartend → fertig), `tests/integration/test_ui_smoke.py`, `docs/actions.md`, `docs/plan.md`
-- **Abhängig von:** T-109
-- **Akzeptanz:** Kein „Show queue"-Kontrollkästchen mehr; Queue-Fenster immer gerendert; das CSS trifft nur das Queue-Fenster, nicht den Sidebar-Grundblock (gleicher Test-Id — Scope über `[height]`); laufender Eintrag vor fertigen gerendert; Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — im Browser (Port 8513, Dark Theme) verifiziert: Sidebar unverändert normal, Queue-Fenster dunkelgrau (`#383b44`) mit hellem Text, kein Kontrollkästchen. Erste CSS-Fassung traf den Sidebar-Grundblock und färbte die ganze Sidebar — Scope um `[height]` erweitert (nur das Queue-Fenster hat eine feste Höhe). Suite 414 / 0 skipped; Lint sauber (black formatierte nur den neuen Test). Werkzeugnotiz: `set PATH=…%PATH%` in derselben `cmd`-Zeile wie die Aktivierung expandiert `%PATH%` **vor** der Aktivierung und löscht die Env — der Lauf lief im System-Python (9 Skips, 2 Fehlfails, ungültig); maßgeblich ist der Lauf mit Batch-Datei (PATH vor Aktivierung setzen).
+### `[x]` T-11-07 — Queue window always visible (dark gray, scrolling)
+- **Goal:** The queue panel is visible without a switch: the "Show queue" checkbox is removed, and the window shows by default as a dark gray, scrolling box at the bottom of the sidebar. The running entry is always at the very top of the window (below it waiting entries, then the finished history).
+- **Background:** User requests: "show the queue per default in dark gray window in sidebar", "remove the checkbox", and "always show (last) running process". The window grows up to 200 px and then scrolls internally instead of stretching the sidebar; the box opening is scrolled to the top, so the running entry is sorted to the beginning — the history slides below the fold.
+- **Files:** `src/visualization/actions.py` (`QUEUE_PANEL_CSS`, container with a fixed height, order running → waiting → finished), `tests/integration/test_ui_smoke.py`, `docs/actions.md`, `docs/plan.md`
+- **Depends on:** T-109
+- **Acceptance:** No more "Show queue" checkbox; queue window always rendered; the CSS only targets the queue window, not the sidebar base block (same test id — scope via `[height]`); running entry rendered before finished ones; suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — verified in the browser (port 8513, dark theme): sidebar otherwise normal, queue window dark gray (`#383b44`) with light text, no checkbox. The first CSS version hit the sidebar base block and colored the whole sidebar — scope extended with `[height]` (only the queue window has a fixed height). Suite 414 / 0 skipped; lint clean (black only formatted the new test). Tool note: `set PATH=…%PATH%` on the same `cmd` line as the activation expands `%PATH%` **before** activation and destroys the env — the run happened in system Python (9 skips, 2 false failures, invalid); authoritative is the run with a batch file (set PATH before activation).
 
-### `[x]` T-11-08 — Level/Window-Optionen im Sinogram-Inspection-Tab
-- **Ziel:** Ein „🎚️ Level / Window"-Expander über den Vergleichsansichten (standardmäßig eingeklappt): Level und Fensterbreite in Prozent des Auto-Stack-Fensters; Level 50 / Breite 100 reproduziert das Auto-Fenster exakt.
-- **Hintergrund:** Nutzerwunsch „include sinogram level window options (collapsed by default above)". Der Tab zeigt Detektorwerte, keine HU — deshalb Prozent-Slider statt der HU-Presets des Viewer-Tabs; feste 0..100-Grenzen, damit ein neuer Datensatz einen gespeicherten Slider-Wert nie außerhalb des Bereichs lässt. Der laufende Eintrag wird weiter über das gemeinsame Fenster (`cached_comparison_scales`) geführt; die Slider bilden nur einen Teilbereich davon ab.
-- **Dateien:** `src/visualization/projection_panel.py` (`relative_window`, `render_level_window_options`, Aufruf in `render_comparison_tab`), `tests/unit/test_projection_panel.py`, `tests/integration/test_ui_smoke.py`, `docs/plan.md`
-- **Abhängig von:** T-11-01
-- **Akzeptanz:** Expander eingeklappt über den Ansichten; Defaults ändern nichts (Auto-Fenster); kleinere Breite zoomt in einen Teilbereich; Slider-Werte überleben Datensatzwechsel ohne Ausnahme; Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — 3 Unit-Tests (`relative_window`: Identität, Teilbereich inkl. Rand-Verhalten, Mindestbreite gegen Null-Span) + 1 Smoke-Test (Expander eingeklappt über den Ansichten, Slider-Defaults 50/100). Suite 418 / 0 skipped; Lint sauber.
+### `[x]` T-11-08 — Level/window options in the sinogram inspection tab
+- **Goal:** A "🎚️ Level / Window" expander above the comparison views (collapsed by default): level and window width as percentages of the auto stack window; level 50 / width 100 reproduces the auto window exactly.
+- **Background:** User request: "include sinogram level window options (collapsed by default above)". The tab shows detector values, not HU — hence percentage sliders instead of the viewer tab's HU presets; fixed 0..100 bounds so a new dataset can never leave a saved slider value out of range. The running entry continues to be driven by the shared window (`cached_comparison_scales`); the sliders map only a subrange of it.
+- **Files:** `src/visualization/projection_panel.py` (`relative_window`, `render_level_window_options`, call in `render_comparison_tab`), `tests/unit/test_projection_panel.py`, `tests/integration/test_ui_smoke.py`, `docs/plan.md`
+- **Depends on:** T-11-01
+- **Acceptance:** Expander collapsed above the views; defaults change nothing (auto window); smaller width zooms into a subrange; slider values survive dataset changes without exception; suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — 3 unit tests (`relative_window`: identity, subrange incl. edge behavior, minimum width against zero span) + 1 smoke test (expander collapsed above the views, slider defaults 50/100). Suite 418 / 0 skipped; lint clean.
 
-### `[x]` T-11-09 — Single-Voxel-Geometrie-Test (DICOM-Roundtrip + Detektor-Zentrierung)
-- **Ziel:** Ein Test schreibt eine 64³-DICOM-Serie mit genau einem dichten Voxel im Bildzentrum, lädt sie über den App-Loader, projiziert mit der Default-Geometrie und prüft, dass das Voxel bei jedem Gantry-Winkel auf den Detektor-Mittelpunkt trifft; Artefakte (Serie, Roh-Projektionen, Vergleichs-PNG) liegen unter `C:\Users\hellwege\CTBeamStudio_Data\SingleVoxel`.
-- **Hintergrund:** Nutzerwunsch „test for single voxel in image center, save as dicom and load into app, projection with default geometry and visualize diffs". Ein zentriertes Einzelvoxel ist die schärfste Geometrie-Probe: Zeilen-/Spalten-Flip, z-Versatz oder Detektor-Versatz erscheinen sofort als Pixel-Abweichung des Schwerpunkts. Der analytische Erwartungswert berücksichtigt den Scan-Planen-Versatz (`z_center = −0,5 mm` bei gerader Slice-Zahl): erwartete Schwerpunkt-Zeile = (voxel_z − z_center) · sdd/sid + n_rows/2 − 0,5.
-- **Dateien:** `tests/unit/test_single_voxel_projection.py` (neu: 2 Tests + Artefakt-Writer), `AGENTS.md`, `docs/plan.md`
-- **Abhängig von:** T-110
-- **Akzeptanz:** DICOM-Roundtrip landet das Voxel exakt auf der Weltursprung-Achse; alle 8 Winkel (45°-Schritte) nichtleer; Schwerpunkt-Abweichung ≤ 1 px auf beiden Achsen; Artefakte best-effort unter `CTBeamStudio_Data\SingleVoxel` (Serie app-ladbar, `projections.npy`, PNG); Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — Roundtrip exakt (Voxel auf (0,0,0)); gemessene Schwerpunkte (32,500 / 255,500) in allen 8 Winkeln — Abweichung ≤ 0,001 px; Max-Werte 0,016–0,020 (Linienintegral eines 1-mm-HU-500-Voxels ≈ 0,029 — der erste Threshold 0,1 war zu straff und falsch als „leere Projektion" gefehlert). **Nachtrag (Nutzerwunsch „store geometry file"):** der Test schreibt jetzt zusätzlich `geometry_default.yaml` (die exakt projizierte `ProjectionGeometry()`-Config) in denselben Artefakt-Ordner — verifiziert per `load_geometry`-Roundtrip (sdd 1000 / sid 500 / 64×512 / flat / 2304 / pitch 0), damit die App nicht die zuletzt genutzte (AAPM-)Geometrie auto-wiederherstellt. **Nachtrag 2 („redo without scatter or noise"):** die Artefakte enthalten jetzt `measured_sinogram.npy` (8×64×512, kanonisch, app-ladbar über `load_sinogram`); verifiziert über die echten App-Loader: DICOM laden → FP → **bit-identisch** (MAE 0, max 0) — die Mess-/Simulations-Paarung ist streu- und rauschfrei exakt reproduzierbar. Artefakte unter `CTBeamStudio_Data\SingleVoxel` (64 Slices, `geometry_default.yaml`, `projections.npy`, `measured_sinogram.npy`, `projections_meta.json`, PNG). Test-Bar 418 → 420; Lint sauber.
+### `[x]` T-11-09 — Single-voxel geometry test (DICOM roundtrip + detector centering)
+- **Goal:** A test writes a 64³ DICOM series with exactly one dense voxel at the image center, loads it via the app loader, projects with the default geometry, and checks that the voxel hits the detector center at every gantry angle; artifacts (series, raw projections, comparison PNG) are under `C:\Users\hellwege\CTBeamStudio_Data\SingleVoxel`.
+- **Background:** User request: "test for single voxel in image center, save as dicom and load into app, projection with default geometry and visualize diffs". A centered single voxel is the sharpest geometry probe: row/column flips, z offsets, or detector offsets show up immediately as pixel deviations of the centroid. The analytical expectation accounts for the scan-plane offset (`z_center = −0.5 mm` for an even number of slices): expected centroid row = (voxel_z − z_center) · sdd/sid + n_rows/2 − 0.5.
+- **Files:** `tests/unit/test_single_voxel_projection.py` (new: 2 tests + artifact writer), `AGENTS.md`, `docs/plan.md`
+- **Depends on:** T-110
+- **Acceptance:** The DICOM roundtrip lands the voxel exactly on the world origin axis; all 8 angles (45° steps) non-empty; centroid deviation ≤ 1 px on both axes; artifacts best-effort under `CTBeamStudio_Data\SingleVoxel` (series app-loadable, `projections.npy`, PNG); suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — roundtrip exact (voxel at (0,0,0)); measured centroids (32.500 / 255.500) in all 8 angles — deviation ≤ 0.001 px; max values 0.016–0.020 (line integral of a 1-mm HU-500 voxel ≈ 0.029 — the first threshold of 0.1 was too tight and wrongly flagged as an "empty projection"). **Follow-up (user request "store geometry file"):** the test now also writes `geometry_default.yaml` (the exact projected `ProjectionGeometry()` config) into the same artifact folder — verified via a `load_geometry` roundtrip (sdd 1000 / sid 500 / 64×512 / flat / 2304 / pitch 0), so the app does not auto-restore the last-used (AAPM) geometry. **Follow-up 2 ("redo without scatter or noise"):** the artifacts now include `measured_sinogram.npy` (8×64×512, canonical, app-loadable via `load_sinogram`); verified via the real app loaders: load DICOM → FP → **bit-identical** (MAE 0, max 0) — the measurement/simulation pair is exactly reproducible without scatter or noise. Artifacts under `CTBeamStudio_Data\SingleVoxel` (64 slices, `geometry_default.yaml`, `projections.npy`, `measured_sinogram.npy`, `projections_meta.json`, PNG). Test bar 418 → 420; lint clean.
 
-### `[x]` T-11-10 — „Kugelwald"-Geometrie-Test (9 Kugeln, Off-Axis + volle Kegel-z-Spanne)
-- **Ziel:** Wie T-11-09, aber mit 9 Kugeln (1 auf der Rotationsachse, 8 auf einem 20-mm-Ring, z abwechselnd ±12 mm): der Detektor-Mapping-Test deckt jetzt Off-Axis-Spalten und die volle z-Spanne des 64-Reihen-Kegels ab; jede Kugel hat eine analytische Pinhole-Erwartung und muss in allen 8 Winkeln ≤ 1 px getroffen werden.
-- **Hintergrund:** Nutzerwunsch „same kind of test with Kugelwald phantom". Ein zentrales Einzelvoxel sieht keine Off-Axis-Fehler; ein Kugelwald schon. Die Ring-Winkel sind um 22,5° gegen die 45°-Blickrichtungen versetzt, damit nie zwei Kugeln auf einer Sichtlinie liegen (bei ausgerichteten Gittern verschmelzen die Blobs — erste Version mit 3×3×3-Gitter scheiterte genau daran: die drei x-Kugeln projizieren in Sichtrichtung fast auf denselben Detektorpunkt, Schwerpunkt-Abweichung bis 1,67 px ist dann Blob-Überlagerung, kein Geometriefehler).
-- **Dateien:** `tests/unit/test_kugelwald_projection.py` (neu: 2 Tests + Artefakt-Writer), `AGENTS.md`, `docs/plan.md`
-- **Abhängig von:** T-11-09
-- **Akzeptanz:** DICOM-Roundtrip setzt alle 9 Kugeln auf ihre geplanten Voxelzentren (HU 1000); keine zwei erwarteten Projektionen näher als 8 px (Selbstcheck pro View); lokale Schwerpunkte (±10-px-Fenster, die ~10-px-Blobs sonst asymmetrisch beschneiden) ≤ 1 px; Artefakte best-effort unter `CTBeamStudio_Data\Kugelwald` (Serie, `geometry_default.yaml`, `projections.npy`, `projections_meta.json`, PNG); Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — 2 Tests grün; alle 9 Kugeln in allen 8 Winkeln ≤ 1 px (worst über beide Achsen im Test bestätigt); Artefakte unter `CTBeamStudio_Data\Kugelwald`. Test-Bar 420 → 422; Lint sauber. **Nachtrag (Nutzerwunsch „spheres identifiable by distances to center, make unique each"):** Kugelanordnung überarbeitet — 4 Radius-Paare (10/12/16/18/22/24/26/28 mm, diametral gespiegelt, z geteilt ±8 mm) + Achsen-Kugel; alle 3D-Abstände zum Zentrum **eindeutig** (min Gap 1,4 mm, im Roundtrip-Test gepinnt). Ring-Winkel tragen eine numerisch verifizierte +12°-Rotation, damit keine zwei Kugeln in einem der 8 Views auf einer Sichtlinie liegen (min projizierte Separation 11 px). Kugelradius 2,5 → 1,5 Voxel (Blobs ~6 px), Messfenster ±10 → ±5 px — sonst vermischt die Nachbar-Blob-Schweif den Schwerpunkt (bis 1,7 px Bias, kein Geometriefehler). Erste Design-Idee (Goldener-Winkel-Spirale) verworfen: die z-Spanne des Kegels ist für 9 kompakte z-Stufen zu schmal, kein Winkel-Increment erfüllt beide Checks.
+### `[x]` T-11-10 — "Kugelwald" geometry test (9 spheres, off-axis + full cone z range)
+- **Goal:** Like T-11-09, but with 9 spheres (1 on the rotation axis, 8 on a 20-mm ring, z alternating ±12 mm): the detector mapping test now covers off-axis columns and the full z range of the 64-row cone; each sphere has an analytical pinhole expectation and must be hit within ≤ 1 px in all 8 angles.
+- **Background:** User request: "same kind of test with Kugelwald phantom". A centered single voxel sees no off-axis errors; a Kugelwald does. The ring angles are offset by 22.5° from the 45° viewing directions so that no two spheres lie on one line of sight (with aligned grids the blobs merge — the first version with a 3×3×3 grid failed exactly because of this: the three x-spheres project to almost the same detector point in the viewing direction, and a centroid deviation of up to 1.67 px is then blob overlap, not a geometry error).
+- **Files:** `tests/unit/test_kugelwald_projection.py` (new: 2 tests + artifact writer), `AGENTS.md`, `docs/plan.md`
+- **Depends on:** T-11-09
+- **Acceptance:** The DICOM roundtrip places all 9 spheres at their planned voxel centers (HU 1000); no two expected projections closer than 8 px (self-check per view); local centroids (±10-px window, since the ~10-px blobs would otherwise be asymmetrically clipped) ≤ 1 px; artifacts best-effort under `CTBeamStudio_Data\Kugelwald` (series, `geometry_default.yaml`, `projections.npy`, `projections_meta.json`, PNG); suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — 2 tests green; all 9 spheres within ≤ 1 px in all 8 angles (worst across both axes confirmed in the test); artifacts under `CTBeamStudio_Data\Kugelwald`. Test bar 420 → 422; lint clean. **Follow-up (user request "spheres identifiable by distances to center, make unique each"):** sphere layout revised — 4 radius pairs (10/12/16/18/22/24/26/28 mm, diametrically mirrored, z split ±8 mm) + axis sphere; all 3D distances to the center are **unique** (min gap 1.4 mm, pinned in the roundtrip test). Ring angles carry a numerically verified +12° rotation so that no two spheres lie on a line of sight in any of the 8 views (min projected separation 11 px). Sphere radius 2.5 → 1.5 voxels (blobs ~6 px), measurement window ±10 → ±5 px — otherwise the neighboring blob's tail mixes into the centroid (up to 1.7 px bias, not a geometry error). First design idea (golden-angle spiral) discarded: the cone's z range is too narrow for 9 compact z steps, and no angle increment satisfies both checks.
 
-### `[x]` T-11-11 — Zoom bleibt über Slider-Änderungen erhalten (Sinogram-Ansichten)
-- **Ziel:** Der Ctrl+Rad-Zoom (und die Scroll-Position) der sechs Vergleichsansichten überlebt Slider-Änderungen: der Viewer speichert beides pro Ansicht-Slot in `localStorage` und stellt es beim Neuaufbau des iframes wieder her; Doppelklick setzt zurück (und überschreibt den Speicher).
-- **Hintergrund:** Nutzerwunsch „keep zoom when changing slider of sinograms". Jeder Streamlit-Rerun baut die `components.html`-iframes neu — mit neuem Bild (neuer PNG-Data-URI) wird das iframe ersetzt und der Zoom war weg. Slot-Ids (`sino-proj-meas` … `sino-row-diff`) halten die Speicher auseinander; gleiche Slots teilen keinen Schlüssel. Identischer srcdoc lädt das iframe laut Browser-Verifikation gar nicht neu (React lässt es stehen) — dort bleibt der Zoom ohnehin erhalten.
-- **Dateien:** `src/visualization/projection_panel.py` (`build_zoomable_image_html` mit `view_id` + Persistenz, `_render_comparison_view`, sechs Aufrufstellen), `tests/unit/test_projection_panel.py`, `tests/integration/test_ui_smoke.py` (nur bestehende), `docs/plan.md`
-- **Abhängig von:** T-11-01
-- **Akzeptanz:** Zoom + Scroll werden pro Slot gespeichert und nach iframe-Neuaufbau wiederhergestellt; Doppelklick resettet; `AppTest` kann iframes nicht treiben — Browser-Verifikation nötig; Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — Browser-Verifikation (Port 8514, Demo-Phantom, Sinogram Inspection): Ctrl+Rad zoomt (100 → 115 → 132,25 %), Zoom hält über die Poller-Reruns eines laufenden FP (26 s) und den Drain-Rerun; iframe-Neuaufbau simuliert (Element ersetzt, frisches Dokument via `performance.timeOrigin` bestätigt) → Zoom aus `localStorage` wiederhergestellt (132,25 %). Ein Unit-Test pinnt die Schlüssel pro Slot. Test-Bar 422 → 423; Lint sauber.
-### `[x]` T-11-12 — Native Ordner-/Datei-Dialoge (Explorer-Popup) für DICOM- und Messungs-Pfade
-- **Ziel:** Browse-Buttons neben den Pfad-Textfeldern, die native Windows-Dialoge (tkinter `filedialog`) öffnen: Ordner-Dialog im Image-Expander (DICOM), 📁 Folder / 📄 File im Measurements-Expander (.npy/.nii-Filter). Die Textfelder bleiben Source of Truth — die Auswahl landet per `on_click`-Callback in deren Session-State, Auto-Scan/Load laufen unverändert weiter.
-- **Hintergrund:** Handgetippte Pfade sind fehleranfällig; Audit-Findling #14 bemerkte, dass README „folder picker" versprach, die UI aber ein Textfeld ist. Der Tk-Root wird pro Aufruf frisch erzeugt (`withdraw`, `-topmost`, `destroy` im `finally`) — das stabile Muster für Streamlit-Non-Main-Threads; ohne Display (headless/CI) liefert der Picker `None` statt zu crashen.
-- **Dateien:** `src/visualization/path_picker.py` (neu), `src/visualization/sidebar.py`, `src/visualization/projection_panel.py`, `tests/unit/test_path_picker.py` (neu), `README.md`, `docs/plan.md`
-- **Abhängig von:** —
-- **Akzeptanz:** 📂 Browse… schreibt den gewählten Ordner in `data_path` (Auto-Scan greift wie bei manueller Eingabe); 📁/📄 schreiben in `sinogram_path`; Abbrechen ändert getippte Pfade nicht; headless → `None`; Tk-Root immer zerstört; 8 neue Tests mit gefakten Dialogen, Suite 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 26, 2026) — 4 Unit-Tests für den Picker (Dialog-Verdrahtung, Filetypes, headless `None`, Cancel + Root-Lifecycle) + 4 Callback-Tests (speichern/abbrechen, beide Expander). Suite 431 / 0 skipped; Lint sauber. Die 4 `test_release_push`-Tests scheitern in dieser Shell an fehlendem `bash` auf dem PATH (dokumentierter Umweltfall, nicht taskbezogen). Der Klick auf den nativen Dialog selbst ist automatisiert nicht prüfbar (natives OS-Fenster, kein AppTest) — Buttons-Rendering im Browser verifiziert, Dialog-Klickthrough manuell zu bestätigen.
+### `[x]` T-11-11 — Zoom persists across slider changes (sinogram views)
+- **Goal:** The Ctrl+wheel zoom (and the scroll position) of the six comparison views survives slider changes: the viewer stores both per view slot in `localStorage` and restores them when the iframe is rebuilt; double-click resets (and overwrites the storage).
+- **Background:** User request: "keep zoom when changing slider of sinograms". Every Streamlit rerun rebuilds the `components.html` iframes — with a new image (new PNG data URI) the iframe is replaced and the zoom is gone. Slot ids (`sino-proj-meas` … `sino-row-diff`) keep the stores apart; equal slots share no key. An identical srcdoc does not reload the iframe at all according to browser verification (React leaves it in place) — the zoom is preserved there anyway.
+- **Files:** `src/visualization/projection_panel.py` (`build_zoomable_image_html` with `view_id` + persistence, `_render_comparison_view`, six call sites), `tests/unit/test_projection_panel.py`, `tests/integration/test_ui_smoke.py` (existing only), `docs/plan.md`
+- **Depends on:** T-11-01
+- **Acceptance:** Zoom + scroll are stored per slot and restored after iframe rebuild; double-click resets; `AppTest` cannot drive iframes — browser verification needed; suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — browser verification (port 8514, demo phantom, sinogram inspection): Ctrl+wheel zooms (100 → 115 → 132.25 %), zoom holds across the poller reruns of a running FP (26 s) and the drain rerun; iframe rebuild simulated (element replaced, fresh document confirmed via `performance.timeOrigin`) → zoom restored from `localStorage` (132.25 %). One unit test pins the keys per slot. Test bar 422 → 423; lint clean.
+### `[x]` T-11-12 — Native folder/file dialogs (Explorer popup) for DICOM and measurement paths
+- **Goal:** Browse buttons next to the path text fields that open native Windows dialogs (tkinter `filedialog`): folder dialog in the Image expander (DICOM), 📁 Folder / 📄 File in the Measurements expander (.npy/.nii filters). The text fields remain the source of truth — the selection lands in their session state via an `on_click` callback, auto-scan/load continue unchanged.
+- **Background:** Hand-typed paths are error-prone; audit finding #14 noted that the README promised a "folder picker" while the UI was a text field. The Tk root is created fresh per call (`withdraw`, `-topmost`, `destroy` in the `finally`) — the stable pattern for Streamlit non-main threads; without a display (headless/CI) the picker returns `None` instead of crashing.
+- **Files:** `src/visualization/path_picker.py` (new), `src/visualization/sidebar.py`, `src/visualization/projection_panel.py`, `tests/unit/test_path_picker.py` (new), `README.md`, `docs/plan.md`
+- **Depends on:** —
+- **Acceptance:** 📂 Browse… writes the chosen folder to `data_path` (auto-scan applies as with manual entry); 📁/📄 write to `sinogram_path`; cancel does not change typed paths; headless → `None`; Tk root always destroyed; 8 new tests with faked dialogs, suite 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 26, 2026) — 4 unit tests for the picker (dialog wiring, file types, headless `None`, cancel + root lifecycle) + 4 callback tests (save/cancel, both expanders). Suite 431 / 0 skipped; lint clean. The 4 `test_release_push` tests fail in this shell due to missing `bash` on PATH (documented environment case, not task-related). The click on the native dialog itself cannot be checked automatically (native OS window, no AppTest) — button rendering verified in the browser, dialog clickthrough to be confirmed manually.
 
-### `[x]` T-11-13 — Demo-Phantom-Auswahl: Kugelwald + Single Voxel als gecachte Choice
-- **Ziel:** Die Geometrie-Check-Phantome aus T-11-09/T-11-10 werden zur Demo-Auswahl: eine „Demo phantom"-Selectbox (Shepp-Logan head / Kugelwald spheres / Single voxel) steuert beide Demo-Einstiegspfade (Sidebar-Button und Empty-State-Button); jedes Phantom bekommt seine eigene Geometrie und seinen eigenen FP-Cache unter `data/cache/`.
-- **Hintergrund:** Nutzerwunsch „store kugelwald and singlevoxel data as cache, choose demo phantom choice". Die Geometrie-Check-Phantome nutzen die Default-Geometrie mit **8 Projektionen pro Rotation** (45°-Schritte — genau die 8 Views, die die Tests T-11-09/T-11-10 pinnen), damit die gemessene Seite (reine Linienintegrale — keine Streuung, kein Rauschen) und eine Full-Geometry-FP **bit-identisch** sind. Die Phantom-Builder liegen jetzt in `visualization/phantom.py` (Single Source of Truth); die Geometrie-Tests importieren sie, statt ihre eigenen Volumen zu bauen.
-- **Dateien:** `src/visualization/phantom.py` (`create_single_voxel_hu`, `create_kugelwald_hu`, `DEMO_PHANTOM_LABELS`, `DEMO_FP_CACHE`, `create_dummy_geometry(phantom)`, `create_dummy_measured_sinogram(phantom=…)` mit Clean-Modus), `src/visualization/sidebar.py` (`load_demo_volume(phantom)`), `src/visualization/actions.py` (`enqueue_dummy_measurement(…, phantom)`), `src/visualization/projection_panel.py` (Selectbox), `src/visualization/app.py` (Empty-State nutzt die Auswahl), `tests/unit/test_phantom_choice.py` (neu, 5 Tests), `tests/unit/test_single_voxel_projection.py` + `tests/unit/test_kugelwald_projection.py` (Builder importiert), `AGENTS.md`, `docs/plan.md`
-- **Abhängig von:** T-11-10, T-11-12
-- **Akzeptanz:** Auswahl im Sidebar-Selectbox; Kugelwald/Single-Voxel-Messung = reine Linienintegrale (bit-identisch zur FP, „spr" 0 / „i0" None in den Params); pro Phantom eigener Cache (`dummy_fp_kugelwald.npz`, `dummy_fp_single_voxel.npz`, Shepp-Logan unverändert `dummy_fp_standard.npz`); unbekanntes Phantom → ValueError; Shepp-Logan-Verhalten unverändert (spr/i0/Seed wie zuvor); Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 27, 2026) — 5 neue Tests (Registry-Sync, 8-View-Geometrien, Clean-Linienintegral bit-identisch für beide Check-Phantome, Cache-Roundtrip, unbekanntes Phantom); Geometrie-Tests nutzen die geteilten Builder; Suite 436 / 0 skipped; Lint sauber. **Browser-Verifikation (Port 8501):** „Demo phantom" = Kugelwald → 🎲 Generate → Run Forward Projection → Sinogram Inspection: **MAE 0 · RMSE 0 · SSIM 1.0000**, Measured/Simulated (8, 64, 512) — deckungsgleich. Hinweis: der Fingerprint trägt jetzt den Phantom-Namen — der bestehende Shepp-Logan-Cache wird einmalig neu gerechnet (~13-23 s).
+### `[x]` T-11-13 — Demo phantom choice: Kugelwald + single voxel as a cached choice
+- **Goal:** The geometry-check phantoms from T-11-09/T-11-10 become a demo choice: a "Demo phantom" selectbox (Shepp-Logan head / Kugelwald spheres / single voxel) controls both demo entry points (sidebar button and empty-state button); each phantom gets its own geometry and its own FP cache under `data/cache/`.
+- **Background:** User request: "store kugelwald and singlevoxel data as cache, choose demo phantom choice". The geometry-check phantoms use the default geometry with **8 projections per rotation** (45° steps — exactly the 8 views pinned by tests T-11-09/T-11-10), so the measured side (pure line integrals — no scatter, no noise) and a full-geometry FP are **bit-identical**. The phantom builders now live in `visualization/phantom.py` (single source of truth); the geometry tests import them instead of building their own volumes.
+- **Files:** `src/visualization/phantom.py` (`create_single_voxel_hu`, `create_kugelwald_hu`, `DEMO_PHANTOM_LABELS`, `DEMO_FP_CACHE`, `create_dummy_geometry(phantom)`, `create_dummy_measured_sinogram(phantom=…)` with clean mode), `src/visualization/sidebar.py` (`load_demo_volume(phantom)`), `src/visualization/actions.py` (`enqueue_dummy_measurement(…, phantom)`), `src/visualization/projection_panel.py` (selectbox), `src/visualization/app.py` (empty state uses the choice), `tests/unit/test_phantom_choice.py` (new, 5 tests), `tests/unit/test_single_voxel_projection.py` + `tests/unit/test_kugelwald_projection.py` (builders imported), `AGENTS.md`, `docs/plan.md`
+- **Depends on:** T-11-10, T-11-12
+- **Acceptance:** Selection in the sidebar selectbox; Kugelwald/single-voxel measurement = pure line integrals (bit-identical to the FP, "spr" 0 / "i0" None in the params); own cache per phantom (`dummy_fp_kugelwald.npz`, `dummy_fp_single_voxel.npz`, Shepp-Logan unchanged `dummy_fp_standard.npz`); unknown phantom → ValueError; Shepp-Logan behavior unchanged (spr/i0/seed as before); suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 27, 2026) — 5 new tests (registry sync, 8-view geometries, clean line integral bit-identical for both check phantoms, cache roundtrip, unknown phantom); geometry tests use the shared builders; suite 436 / 0 skipped; lint clean. **Browser verification (port 8501):** "Demo phantom" = Kugelwald → 🎲 Generate → Run Forward Projection → Sinogram Inspection: **MAE 0 · RMSE 0 · SSIM 1.0000**, measured/simulated (8, 64, 512) — congruent. Note: the fingerprint now carries the phantom name — the existing Shepp-Logan cache is recomputed once (~13–23 s).
 
-### `[x]` T-11-14 — Test-wissenschaftliche Nachschärfung (Grilling-Ergebnisse)
-- **Ziel:** Die Geometrie-Tests auf wissenschaftlich vertretbarem Stand: Toleranzen in mm mit gemessenen Baselines, ein unabhängiger Brute-Force-Orakel-Test, dichte Winkelabdeckung (72 Views), ein Sanity-Test für die Streu-/Rauschstufe und die Dokumentation der Geltungsgrenzen („Demo-Physik", geräteabhängige Bit-Identität).
-- **Hintergrund:** Grilling-Runde „are my tests scientifically good?". Gemessene Fakten: die bisherige 1-px-Toleranz war 25-2000× weiter als der beobachtete Fehler (Kugelwald worst 0,041 mm, Single Voxel 0,0005 mm); die 8 Views deckten 0,35 % der Rotation ab; die Streu-/Rauschstufe war ungetestet (kann still stumm werden); eine Frameweiten-Metrik verwässert Blob-Verschiebungen (Blobs bedecken nur ~1,4 % des Frames — daher signalmaskierte Metrik). Grenzen dokumentiert: die Tests pinnen die Konvention (interne Konsistenz), nicht die physikalische Gültigkeit gegen echte Scanner; Projektions-Kreuzungen zweier Kugeln sind physikalisch unvermeidlich und werden übersprungen.
-- **Dateien:** `tests/unit/test_kugelwald_projection.py` (72-View-Sweep, `_brute_force_view`-Orakel, Sensitivitäts-Test, zweistufige mm-Toleranz), `tests/unit/test_single_voxel_projection.py` (0,01-mm-Toleranz, Geräte-Hinweis), `tests/unit/test_phantom_choice.py` (+1 Streu-/Rausch-Sanity), `src/visualization/phantom.py` (Demo-Physik-Hinweis), `AGENTS.md`, `docs/plan.md`
-- **Abhängig von:** T-11-10, T-11-13
-- **Akzeptanz:** Kugelwald-Centroids in 72 Views (5°-Schritte) innerhalb der zweistufigen Toleranz (0,15 mm isoliert / 2,5 mm nahe Kreuzung, Blend-Skip); Brute-Force-Orakel (2 Views, 9 Kugeln) binnen 50 % des lokalen Signals / max 0,1; Sensitivität: gespiegelt / SID halbiert / Spacing verdoppelt → signalmaskierte Differenz > 0,02; Shepp-Logan-Demo: measured ≠ FP mit Streu-/Rausch-Signatur; Suite grün, 0 Skips; Lint sauber.
-- **Status:** ✅ Done (Nov 27, 2026) — alle Akzeptanzkriterien erfüllt und gemessen: Kugelwald-Sweep 72 Views (größter Teil der 648 Sphere-Views messbar, Kreuzungen übersprungen), Orakel-Agreement 26 % des lokalen Signals (Grenze 50 %), Sensitivitäten 0,056/0,066/0,061 (Grenze 0,02), Streu-Signatur bestätigt (mean < 0, std > 0,001). Test-Bar 436 → 439; Lint sauber.
+### `[x]` T-11-14 — Test-sharpening for scientific rigor (grilling results)
+- **Goal:** Bring the geometry tests to a scientifically defensible level: tolerances in mm with measured baselines, an independent brute-force oracle test, dense angular coverage (72 views), a sanity test for the scatter/noise stage, and documentation of the limits of validity ("demo physics", device-dependent bit identity).
+- **Background:** Grilling round: "are my tests scientifically good?". Measured facts: the previous 1-px tolerance was 25–2000× wider than the observed error (Kugelwald worst 0.041 mm, single voxel 0.0005 mm); the 8 views covered 0.35 % of the rotation; the scatter/noise stage was untested (it could silently go mute); a full-frame metric dilutes blob shifts (blobs cover only ~1.4 % of the frame — hence the signal-masked metric). Limits documented: the tests pin the convention (internal consistency), not physical validity against real scanners; projection crossings of two spheres are physically unavoidable and are skipped.
+- **Files:** `tests/unit/test_kugelwald_projection.py` (72-view sweep, `_brute_force_view` oracle, sensitivity test, two-tier mm tolerance), `tests/unit/test_single_voxel_projection.py` (0.01-mm tolerance, device note), `tests/unit/test_phantom_choice.py` (+1 scatter/noise sanity), `src/visualization/phantom.py` (demo-physics note), `AGENTS.md`, `docs/plan.md`
+- **Depends on:** T-11-10, T-11-13
+- **Acceptance:** Kugelwald centroids in 72 views (5° steps) within the two-tier tolerance (0.15 mm isolated / 2.5 mm near a crossing, blend skip); brute-force oracle (2 views, 9 spheres) within 50 % of the local signal / max 0.1; sensitivity: mirrored / SID halved / spacing doubled → signal-masked difference > 0.02; Shepp-Logan demo: measured ≠ FP with a scatter/noise signature; suite green, 0 skips; lint clean.
+- **Status:** ✅ Done (Nov 27, 2026) — all acceptance criteria met and measured: Kugelwald sweep across 72 views (most of the 648 sphere views measurable, crossings skipped), oracle agreement 26 % of the local signal (limit 50 %), sensitivities 0.056/0.066/0.061 (limit 0.02), scatter signature confirmed (mean < 0, std > 0.001). Test bar 436 → 439; lint clean.
 
-### `[x]` T-11-15 — Demo neu aufnehmen: GIF + Vertonter Video-Update (neue Features, kürzere Wartezeiten)
-- **Ziel:** `ctbeam_demo.gif` und der vertonte `media/demo/ctbeam_demo_voiceover.mp4` zeigen den Stand nach T-11-01 bis T-11-13: Demo-Phantom-Auswahl mit Kugelwald-Geometrie-Check, Queue-Fenster mit laufendem Eintrag, Sinogramm-Zeile (Row Sinogramm), Level-/Window-Expander, quadratische Vergleichsansichten. Wartezeiten im Video verkürzt (Trim der Spinner-Phasen, dichteres Skript, schneller Kugelwald-Run als zweiter Akt). Der Aufnahmeprozess wird dauerhaft dokumentiert (`docs/demo-recording.md`) und das Rekorder-Werkzeug liegt getrackt im Repo statt in `%TEMP%`.
-- **Hintergrund:** Nutzerwunsch „update the demo video, looking at previous demo versions and scripts, include newest features, shorten waiting times" + „there should be a doc how to do this". Die CDP-Rekorder der ersten Generation (PowerShell, 2026-11-17) lagen in `%TEMP%` und sind verloren; der Prozess war nicht reproduzierbar. Beim Aufzeichnen wurde Audit-Findling #15 gefunden (schnelle Queue-Items werden ohne nächstes Widget-Event nie angewendet) — das Storyboard umgeht ihn mit einem harmlosen Rerun-Poke.
-- **Dateien:** `media/demo/record_screen.py` (neu, CDP-Rekorder + GIF-Ladder), `media/demo/storyboard.py` (neu, Choreografie S1-S9), `media/demo/scenes.json` (neue Szene map + Skript), `ctbeam_demo.gif` (neu aufgenommen), `docs/demo-recording.md` (neu), `docs/audit-2026-11-13-findings.md` (#15), `docs/superpowers/plans/2026-11-17-demo-*.md` (Verweise auf den verlorenen Rekorder korrigiert), `README.md` (GIF-Alt-Text), `docs/plan.md`
-- **Abhängig von:** T-11-13
-- **Akzeptanz:** GIF 1280×720, ≤ 32 MB, zeigt die neuen Features legibel; MP4 mit VO + gebrannten Subtitles, jede Szene mit Mark verifiziert; Wartezeiten getrimmt (FP-Spinner via `trim`, Kugelwald-Run dauert im Video Sekunden); Suite unverändert grün (kein Produktionscode berührt), Lint sauber; Commit nur der geänderten Dateien (D-27).
-- **Status:** ✅ Done (Nov 30, 2026) — Aufnahme headless Edge 1440×810 (CDP-Screenshot-Polling, ~6,5 fps effektiv), GIF-Ladder-Stufe 1 (7 fps / 1280 / 256 Farben) blieb unter dem Budget; VO en-US-MichelleNeural, 8 Szenen, Timing aus `meta.json`-Marks + Kontaktbögen gepinnt. Wartezeiten: FP-Spinner per `trim` auf ~6 s sichtbare Queue-Zeit komprimiert; Kugelwald-Geometrie-Check (8 Projektionen, gecacht) zeigt einen Lauf, der in Sekunden fertig ist. Kein Produktionscode berührt — die Test-Bar zählt weiter im AGENTS.md, Lint für die geänderten Dateien sauber.
+### `[x]` T-11-15 — Demo re-recorded: GIF + voiced video update (new features, shorter wait times)
+- **Goal:** `ctbeam_demo.gif` and the voiced `media/demo/ctbeam_demo_voiceover.mp4` show the state after T-11-01 through T-11-13: demo phantom choice with Kugelwald geometry check, queue window with a running entry, sinogram row (row sinogram), level/window expander, square comparison views. Wait times in the video shortened (trim of the spinner phases, denser script, faster Kugelwald run as the second act). The recording process is documented permanently (`docs/demo-recording.md`) and the recorder tool is tracked in the repo instead of in `%TEMP%`.
+- **Background:** User request: "update the demo video, looking at previous demo versions and scripts, include newest features, shorten waiting times" + "there should be a doc how to do this". The first-generation CDP recorders (PowerShell, 2026-11-17) were in `%TEMP%` and are lost; the process was not reproducible. During recording, audit finding #15 was discovered (fast queue items are never applied without the next widget event) — the storyboard works around it with a harmless rerun poke.
+- **Files:** `media/demo/record_screen.py` (new, CDP recorder + GIF ladder), `media/demo/storyboard.py` (new, choreography S1–S9), `media/demo/scenes.json` (new scene map + script), `ctbeam_demo.gif` (re-recorded), `docs/demo-recording.md` (new), `docs/audit-2026-11-13-findings.md` (#15), `docs/superpowers/plans/2026-11-17-demo-*.md` (references to the lost recorder corrected), `README.md` (GIF alt text), `docs/plan.md`
+- **Depends on:** T-11-13
+- **Acceptance:** GIF 1280×720, ≤ 32 MB, shows the new features legibly; MP4 with VO + burned-in subtitles, each scene verified with a mark; wait times trimmed (FP spinner via `trim`, Kugelwald run takes seconds in the video); suite unchanged green (no production code touched), lint clean; commit only the changed files (D-27).
+- **Status:** ✅ Done (Nov 30, 2026) — recording with headless Edge 1440×810 (CDP screenshot polling, ~6.5 fps effective), GIF ladder stage 1 (7 fps / 1280 / 256 colors) stayed under the budget; VO en-US-MichelleNeural, 8 scenes, timing pinned from `meta.json` marks + contact sheets. Wait times: FP spinner compressed via `trim` to ~6 s of visible queue time; Kugelwald geometry check (8 projections, cached) shows a run that finishes in seconds. No production code touched — the test bar continues to be counted in AGENTS.md, lint for the changed files clean.
 
 ## Phase 12 — Release Readiness (Nov 13, 2026)
 
-Nächster Meilenstein (Grilling-Round vom 13.11.2026): Deploy/Env-lose Enden schließen (T-73 CI-Route), Plan-Hygiene und Helix-FP-Verifikation. Nutzerentscheidung: Helix-FP gehört **in** den Meilenstein, nicht danach.
+Next milestone (grilling round of Nov 13, 2026): close the loose ends in deploy/env (T-73 CI route), plan hygiene, and helical FP verification. User decision: the helical FP belongs **in** the milestone, not after it.
 
-### `[x]` T-104 — Helix-FP-Verifikation und Doku-Sync
-- **Ziel:** Die Helix-Vorschub-Implementierung (z-feed pro Projektion, `b7b7279`) durch Tests absichern und die veraltete Doku korrigieren.
-- **Hintergrund:** `src/backend/forward_project.py` rechnet seit `b7b7279` einen Helix-Vorschub (`z_step = pitch * n_rows * row_spacing / ppr`); `src/backend/parallelproj/geometry.py` wendet per-Projektion-z an. Die frühere T-94-Notiz („Projektor ignoriert pitch/Tabellenvorschub") ist damit veraltet.
-- **Dateien:** `tests/unit/test_forward_project.py` (Helix-Tests), `src/backend/forward_project.py` (nur falls die Tests eine Lücke zeigen), `docs/geometry.md`, `docs/plan.md` (T-94-Notiz), Spec in `docs/superpowers/specs/` (vor Umsetzung)
-- **Abhängig von:** T-63, T-79
-- **Umsetzung:**
-  1. Spec schreiben (Workflow: brainstorm → spec → plan), bevor die Tests umgesetzt werden.
-  2. Tests: `pitch > 0` verschiebt Projektionen entlang z messbar und reproduzierbar (`z_step`-Formel gepinnt); `pitch = 0` bleibt exakt zirkulär (identisch zum bisherigen Pfad); Helix-FP und 3D-Trajektorie (`get_trajectory_positions` mit `pitch > 0`) stimmen überein.
-  3. Doku-Sync: `docs/geometry.md` Helix-Abschnitt ergänzen/angleichen.
-- **Akzeptanz:** Helix-Tests grün; `pitch = 0` verhält sich bit-identisch zum bisherigen Verhalten; `docs/geometry.md` und die T-94-Notiz beschreiben den Ist-Zustand; Suite grün, 0 Skips.
-- **Status:** ✅ Done (Nov 17, 2026) — 5 neue Tests in `test_forward_project.py` (Slab-Shift: nur die z=0-Projektion trifft die attenuierende Ebene, reproduzierbar; `pitch = 0` zirkulär und gleich; exakte z-Formel inkl. `n_projections_total` und Original-Index-Selektion, Detektor reitet auf z; `z_step = 0` = Pre-Helix-Pfad; FP ↔ `get_trajectory_positions`, Quellen und zentrale Detektor-Pixel, atol 1e-2 mm). Helix-Sektion in `docs/geometry.md`; Test-Bar 351 → 356. Keine Produktionsänderung nötig — die Tests bestätigen den Ist-Zustand. Spec: `docs/superpowers/specs/2026-11-17-helix-fp-verification-design.md`, Plan: `docs/superpowers/plans/2026-11-17-helix-fp-verification.md`.
+### `[x]` T-104 — Helical FP verification and doc sync
+- **Goal:** Secure the helical feed implementation (z-feed per projection, `b7b7279`) with tests and correct the outdated documentation.
+- **Background:** `src/backend/forward_project.py` has computed a helical feed (`z_step = pitch * n_rows * row_spacing / ppr`) since `b7b7279`; `src/backend/parallelproj/geometry.py` applies per-projection z. The earlier T-94 note ("projector ignores pitch/table feed") is therefore outdated.
+- **Files:** `tests/unit/test_forward_project.py` (helical tests), `src/backend/forward_project.py` (only if the tests reveal a gap), `docs/geometry.md`, `docs/plan.md` (T-94 note), spec in `docs/superpowers/specs/` (before implementation)
+- **Depends on:** T-63, T-79
+- **Implementation:**
+  1. Write the spec (workflow: brainstorm → spec → plan) before implementing the tests.
+  2. Tests: `pitch > 0` shifts projections along z measurably and reproducibly (the `z_step` formula is pinned); `pitch = 0` stays exactly circular (identical to the previous path); helical FP and 3D trajectory (`get_trajectory_positions` with `pitch > 0`) agree.
+  3. Doc sync: add/align the helical section in `docs/geometry.md`.
+- **Acceptance:** Helical tests green; `pitch = 0` behaves bit-identically to the previous behavior; `docs/geometry.md` and the T-94 note describe the current state; suite green, 0 skips.
+- **Status:** ✅ Done (Nov 17, 2026) — 5 new tests in `test_forward_project.py` (slab shift: only the z=0 projection hits the attenuating plane, reproducible; `pitch = 0` circular and identical; exact z formula incl. `n_projections_total` and original index selection, detector rides on z; `z_step = 0` = pre-helix path; FP ↔ `get_trajectory_positions`, sources and central detector pixels, atol 1e-2 mm). Helical section in `docs/geometry.md`; test bar 351 → 356. No production change needed — the tests confirm the current state. Spec: `docs/superpowers/specs/2026-11-17-helix-fp-verification-design.md`, Plan: `docs/superpowers/plans/2026-11-17-helix-fp-verification.md`.
 
-### `[ ]` T-105 — Image veröffentlichen (GHCR + Tarball)
-- **Ziel:** Kunden kommen an das `:full`-Image, ohne das Repo zu klonen oder Docker zu bauen.
-- **Dateien:** `.github/workflows/ci.yml`, `scripts/export-image.sh`
-- **Abhängig von:** T-73
-- **Akzeptanz:** CI baut `:full` und `:slim` und pusht beide auf `main`/Tags nach GHCR; `docker save`-Tarball ist als Release-Asset verfügbar (Offline-Weg).
-- **Status:** ⚠️ Open (Nov 17, 2026) — es gibt aktuell **keinen** Push-Job; `ci.yml` enthält nur Daten-Guard, Lint und Tests.
+### `[ ]` T-105 — Publish image (GHCR + tarball)
+- **Goal:** Customers can get the `:full` image without cloning the repo or building Docker.
+- **Files:** `.github/workflows/ci.yml`, `scripts/export-image.sh`
+- **Depends on:** T-73
+- **Acceptance:** CI builds `:full` and `:slim` and pushes both to GHCR on `main`/tags; the `docker save` tarball is available as a release asset (offline route).
+- **Status:** ⚠️ Open (Nov 17, 2026) — there is currently **no** push job; `ci.yml` contains only the data guard, lint, and tests.
 
-### `[x]` T-106 — Image-Name `ctbeamstudio` und Release-Versionierung
-- **Ziel:** Ein Commit baut zwei Images; trotzdem muss „Release 1.0.0" genau ein Image bedeuten. Dazu kommen Name, Tag-Schema und ein automatisierter Release.
-- **Dateien:** `Dockerfile`, `README.md`, `INSTALLATION.md`, `docs/versioning.md`, `docs/customer-docker-guide.md`, `scripts/run-docker.sh`, `scripts/run-docker.ps1`, `.github/workflows/release.yml` (neu)
-- **Abhängig von:** T-73, T-105
-- **Akzeptanz:** Image heißt `ctbeamstudio` (Container `ctbeamstudio`, Volume `ctbeamstudio-cache`, Tarball `ctbeamstudio-1.0.0-full.tar`); Conda-Env und Python-Distribution bleiben `ct-viewer`; `1.0.0`/`1.0`/`latest` zeigen alle auf `full` und denselben Digest; `release.yml` bricht ab, wenn `pyproject.toml`-Version und `v*`-Tag auseinanderlaufen, und hängt Digest + Tarball an das GitHub-Release.
-- **Status:** ✅ Done (Nov 17, 2026) — Erster echter Release-Lauf am 17.11.2026 grün (Run #1, `v1.0.0` → `54ab0f4`): Lockstep-Check, Build ~2 min (CI-Cache), Tag+Push via `release_push.sh`, Digest `sha256:c62b760c…` in den Release-Notes, Asset `ctbeamstudio-1.0.0-full.tar.gz` 735 MB (gzip von 3,05 GiB, unter dem 2-GiB-Cap). `docker manifest inspect` ohne Login bestätigt: Pull ohne Auth. Verbleibend: manuell **immutable Tags** in den Package-Settings aktivieren; CI-Suite-Gate `362 passed, 0 skipped` vor Merge-Klassifizierung; T-105 (Push auf main/PR) offen.
+### `[x]` T-106 — Image name `ctbeamstudio` and release versioning
+- **Goal:** One commit builds two images; nevertheless "Release 1.0.0" must mean exactly one image. This adds a name, a tag scheme, and an automated release.
+- **Files:** `Dockerfile`, `README.md`, `INSTALLATION.md`, `docs/versioning.md`, `docs/customer-docker-guide.md`, `scripts/run-docker.sh`, `scripts/run-docker.ps1`, `.github/workflows/release.yml` (new)
+- **Depends on:** T-73, T-105
+- **Acceptance:** Image named `ctbeamstudio` (container `ctbeamstudio`, volume `ctbeamstudio-cache`, tarball `ctbeamstudio-1.0.0-full.tar`); conda env and Python distribution remain `ct-viewer`; `1.0.0`/`1.0`/`latest` all point to `full` and the same digest; `release.yml` aborts when the `pyproject.toml` version and the `v*` tag diverge, and attaches the digest + tarball to the GitHub release.
+- **Status:** ✅ Done (Nov 17, 2026) — first real release run on Nov 17, 2026 green (run #1, `v1.0.0` → `54ab0f4`): lockstep check, build ~2 min (CI cache), tag+push via `release_push.sh`, digest `sha256:c62b760c…` in the release notes, asset `ctbeamstudio-1.0.0-full.tar.gz` 735 MB (gzip of 3.05 GiB, under the 2-GiB cap). `docker manifest inspect` without login confirms: pull without auth. Remaining: manually enable **immutable tags** in the package settings; CI suite gate `362 passed, 0 skipped` before merge classification; T-105 (push on main/PR) open.
 
-### `[x]` T-107 — README und Doku auf den Code-Stand bringen
-- **Ziel:** Wer über das Repo einsteigt (Recruiter, Contributors, Kunden), darf keinen Widerspruch zwischen Text und laufender Demo sehen. Die README ist die öffentliche Einstiegsseite.
-- **Dateien:** `README.md`, `AGENTS.md`
-- **Abhängig von:** T-67, T-68, T-69, T-104
-- **Akzeptanz:**
-  - Weg mit der Roadmap-Aussage, FP und Vergleich seien „planned" — der Vergleich steht als Kernfunktion vorn.
-  - Usage beschreibt den echten Ablauf (drei Tabs, Text-Input statt „folder picker", `src/visualization/app.py`).
-  - Keine Zusage, die die UI nicht einlöst (NumPy-Volumes), keine Links auf nicht getrackte Dateien.
-  - Test-Bar in `AGENTS.md` stimmt mit dem Lauf überein.
-- **Status:** ✅ Done (Nov 18, 2026) — README neu geordnet: Kernfunktion (simuliert vs. gemessen) zuerst, Features nach Workflow (Vergleich / Forward Projection / Geometrie / Viewer / Engineering), Roadmap → knapper Status-Abschnitt, Usage auf die drei Tabs umgestellt, Development-Abschnitt ergänzt, NumPy-Volume-Versprechen entfernt (kein UI-Pfad). `AGENTS.md`: erfundener `slow`-Marker und „7 slow Tests deselected" entfernt, `bash`-Voraussetzung von `test_release_push.py` dokumentiert. Lauf: `362 passed`; die 4 Fehler in `test_release_push.py` sind lokal (kein `bash` auf `PATH`), nicht durch diese Änderung verursacht.
+### `[x]` T-107 — Bring README and docs in line with the code
+- **Goal:** Anyone coming via the repo (recruiters, contributors, customers) must not see a contradiction between the text and the running demo. The README is the public entry page.
+- **Files:** `README.md`, `AGENTS.md`
+- **Depends on:** T-67, T-68, T-69, T-104
+- **Acceptance:**
+  - Remove the roadmap statement that FP and comparison are "planned" — the comparison is the core feature up front.
+  - Usage describes the real flow (three tabs, text input instead of "folder picker", `src/visualization/app.py`).
+  - No promise the UI does not deliver (NumPy volumes), no links to untracked files.
+  - The test bar in `AGENTS.md` matches the run.
+- **Status:** ✅ Done (Nov 18, 2026) — README reorganized: core feature (simulated vs. measured) first, features by workflow (comparison / forward projection / geometry / viewer / engineering), roadmap → brief status section, usage switched to the three tabs, development section added, NumPy volume promise removed (no UI path). `AGENTS.md`: invented `slow` marker and "7 slow tests deselected" removed, `bash` prerequisite of `test_release_push.py` documented. Run: `362 passed`; the 4 errors in `test_release_push.py` are local (no `bash` on `PATH`), not caused by this change.
 
-## Phase 13 — Dokumentation (Nov 27, 2026)
+## Phase 13 — Documentation (Nov 27, 2026)
 
-Aus dem Docs-Audit vom 27.11.2026 (F1–F12 / R1–R11; nur lokal, nicht im Repo).
-Detailplan mit Aufwandsreihenfolge und Prüfkommandos:
-`docs/superpowers/plans/2026-11-27-docs-audit-remediation.md`. Der Ledger ist
-die einzige Statusstelle.
+From the docs audit of Nov 27, 2026 (F1–F12 / R1–R11; local only, not in the repo).
+Detailed plan with effort order and verification commands:
+`docs/superpowers/plans/2026-11-27-docs-audit-remediation.md`. The ledger is
+the single source of status.
 
-### `[ ]` T-13-01 — Installationspfad: Clone-URL, Pinning, T-08-01-Status
-- **Ziel:** Ein externer Nutzer kann der Installation folgen, ohne an einer falschen Clone-URL oder widersprüchlichen Hinweisen zu scheitern.
-- **Hintergrund:** Audit F1–F3 / R1–R3 (P0): `INSTALLATION.md:89,505` nennt eine nicht existierende Clone-URL; `:381` empfiehlt einen Pin, den `:235` als kaputt beschreibt; `:226,:398` melden T-08-01 als offen, `:244-259` als behoben.
-- **Dateien:** `INSTALLATION.md`, `pyproject.toml`
-- **Abhängig von:** –
-- **Umsetzung:**
-  1. Clone-URL auf `https://github.com/lhell/CTBeamStudio.git` setzen, inkl. `cd`-Ziele (`:90`, `:403`, `:506`).
+### `[ ]` T-13-01 — Installation path: clone URL, pinning, T-08-01 status
+- **Goal:** An external user can follow the installation without failing on a wrong clone URL or contradictory notes.
+- **Background:** Audit F1–F3 / R1–R3 (P0): `INSTALLATION.md:89,505` names a non-existent clone URL; `:381` recommends a pin that `:235` describes as broken; `:226,:398` report T-08-01 as open, `:244-259` as fixed.
+- **Files:** `INSTALLATION.md`, `pyproject.toml`
+- **Depends on:** –
+- **Implementation:**
+  1. Set the clone URL to `https://github.com/lhell/CTBeamStudio.git`, including the `cd` targets (`:90`, `:403`, `:506`).
   2. `pyproject.toml:60-62`: `your-org/CTOrientationViewer` → `lhell/CTBeamStudio`.
-  3. Troubleshooting-Pin `:381` entfernen; alle Pins mit `environment.yml` abgleichen (`parallelproj=1.10.*`, Python 3.11).
-  4. `:226` und `:388-399` auf den bereits in `:244-259` stehenden Fix-und-verifiziert-Text umstellen.
-- **Akzeptanz:** `grep -ri "CTOrientationViewer" *.md docs/*.md` zeigt keine aktiven Anweisungszeilen (historische Notizen ausgenommen); frischer Clone aus einem Temp-Verzeichnis erfolgreich; kein Pin wird anderswo als kaputt erklärt; `grep -n "T-08-01" INSTALLATION.md` zeigt kein „pending"/„wait".
-- **Status:** ✅ Done (Nov 27, 2026) — Clone-URL und `cd`-Ziele in `INSTALLATION.md` (2 Blöcke) auf `CTBeamStudio`; `pyproject.toml`-URLs auf `lhell/CTBeamStudio`; Troubleshooting-Pin auf `parallelproj=1.10.*` plus `environment.yml` umgestellt (1.3.* nur noch als „don't"-Falle); alle T-08-01-Stellen auf fixed umgestellt (kein „until"/„wait"). Verifikation: `git ls-remote` und frischer `git clone --depth 1` der dokumentierten URL in ein Temp-Verzeichnis erfolgreich (danach entfernt); verbleibende `CTOrientationViewer`-Fundstellen sind lokale Pfade, historische Notizen oder Audit-/Ledger-Zitate. Keine Code-/Teständerung — Suite nicht erneut gelaufen.
+  3. Remove the troubleshooting pin at `:381`; align all pins with `environment.yml` (`parallelproj=1.10.*`, Python 3.11).
+  4. Change `:226` and `:388-399` to the fixed-and-verified text already in `:244-259`.
+- **Acceptance:** `grep -ri "CTOrientationViewer" *.md docs/*.md` shows no active instruction lines (historical notes excepted); a fresh clone from a temp directory succeeds; no pin is described as broken elsewhere; `grep -n "T-08-01" INSTALLATION.md` shows no "pending"/"wait".
+- **Status:** ✅ Done (Nov 27, 2026) — clone URL and `cd` targets in `INSTALLATION.md` (2 blocks) changed to `CTBeamStudio`; `pyproject.toml` URLs to `lhell/CTBeamStudio`; troubleshooting pin switched to `parallelproj=1.10.*` plus `environment.yml` (1.3.* now only as a "don't" trap); all T-08-01 spots changed to fixed (no "until"/"wait"). Verification: `git ls-remote` and a fresh `git clone --depth 1` of the documented URL into a temp directory succeeded (then removed); remaining `CTOrientationViewer` occurrences are local paths, historical notes, or audit/ledger quotes. No code/test change — suite not re-run.
 
-### `[ ]` T-13-02 — Testzahl single-sourcen
-- **Ziel:** Es gibt genau eine autoritative aktuelle Testzahl; alle anderen Docs verweisen dorthin.
-- **Hintergrund:** Audit F5 / R4 (P1): 362 (`README.md:63`), 398 (`INSTALLATION.md`, 5 Stellen), 301 (`docs/local-environment.md:31`), 436 (`AGENTS.md:91`) — dazu `AGENTS.md:117` „the same 398" gegen die eigene CPU-Baseline. F12: Header `Stand: 2026-11-19` gegen Einträge vom 26./27.11.
-- **Dateien:** `README.md`, `INSTALLATION.md`, `docs/local-environment.md`, `AGENTS.md`, `docs/plan.md`
-- **Abhängig von:** –
-- **Umsetzung:**
-  1. Konkrete Zahlen in `README.md`, `INSTALLATION.md` und `docs/local-environment.md` durch Verweis auf die Baseline in `AGENTS.md` ersetzen („full suite, zero skips — current count in AGENTS.md").
-  2. `AGENTS.md:117` an die CPU-Baseline angleichen (436 oder Verweis auf die Baseline-Sektion).
-  3. Harte Regel in `AGENTS.md`: aktuelle Testzahlen stehen nur dort.
-  4. `Stand:`-Header von `docs/plan.md` im selben Commit aktualisieren, der den Plan editiert.
-- **Akzeptanz:** Keine zwei `.md`-Dateien nennen unterschiedliche aktuelle Testzahlen; der GPU-Satz in `AGENTS.md` stimmt mit der CPU-Baseline überein; die Harte Regel existiert; der Header entspricht dem neuesten Eintrag.
-- **Status:** ✅ Done (Nov 27, 2026) — `README.md`, `INSTALLATION.md` (6 Stellen) und `docs/local-environment.md` auf „zero skipped + Verweis auf AGENTS.md" umgestellt; GPU-Satz in `AGENTS.md` ohne feste Zahl (Verweis auf die Baseline oben), Harte Regel „aktuelle Testzahlen nur in AGENTS.md" ergänzt. `Stand:`-Header bereits 2026-11-27 (aus T-13-01). Verifikation: `grep` über die vier Dateien zeigt nur noch 436 als aktuelle Zahl und 301 als historische „over the 301 baseline"-Notiz. Keine Code-/Teständerung — Suite nicht erneut gelaufen.
+### `[ ]` T-13-02 — Single-source the test count
+- **Goal:** There is exactly one authoritative current test count; all other docs point there.
+- **Background:** Audit F5 / R4 (P1): 362 (`README.md:63`), 398 (`INSTALLATION.md`, 5 locations), 301 (`docs/local-environment.md:31`), 436 (`AGENTS.md:91`) — plus `AGENTS.md:117` "the same 398" against its own CPU baseline. F12: header `Stand: 2026-11-19` against entries from Nov 26/27.
+- **Files:** `README.md`, `INSTALLATION.md`, `docs/local-environment.md`, `AGENTS.md`, `docs/plan.md`
+- **Depends on:** –
+- **Implementation:**
+  1. Replace concrete numbers in `README.md`, `INSTALLATION.md`, and `docs/local-environment.md` with a reference to the baseline in `AGENTS.md` ("full suite, zero skips — current count in AGENTS.md").
+  2. Align `AGENTS.md:117` with the CPU baseline (436 or a reference to the baseline section).
+  3. Hard rule in `AGENTS.md`: current test counts live only there.
+  4. Update the `Stand:` header of `docs/plan.md` in the same commit that edits the plan.
+- **Acceptance:** No two `.md` files name different current test counts; the GPU sentence in `AGENTS.md` agrees with the CPU baseline; the hard rule exists; the header matches the newest entry.
+- **Status:** ✅ Done (Nov 27, 2026) — `README.md`, `INSTALLATION.md` (6 locations), and `docs/local-environment.md` switched to "zero skipped + reference to AGENTS.md"; GPU sentence in `AGENTS.md` without a fixed number (reference to the baseline above), hard rule "current test counts only in AGENTS.md" added. `Stand:` header already 2026-11-27 (from T-13-01). Verification: `grep` across the four files shows only 436 as a current number and 301 as the historical "over the 301 baseline" note. No code/test change — suite not re-run.
 
-### `[ ]` T-13-03 — Release-Zustand synchronisieren
-- **Ziel:** Die öffentliche Doku beschreibt den tatsächlich veröffentlichten Release, nicht den Vor-Release-Zustand.
-- **Hintergrund:** Audit F4 / R5 (P1): `docs/versioning.md:204-215` „keine Tags / keine Images", während T-106 den Release am 17.11.2026 dokumentiert; `docs/customer-docker-guide.md:30` hält den Publish-Job für nicht existent; das README zieht bereits `:1.0.0`.
-- **Dateien:** `docs/versioning.md`, `docs/customer-docker-guide.md`, `README.md`
-- **Abhängig von:** T-106
-- **Umsetzung:**
-  1. §9-State-Tabelle: `v1.0.0`, `ghcr.io/lhell/ctbeamstudio:1.0.0`, Digest `sha256:c62b760c…` (aus T-106).
-  2. §10 (`:244`): „first real run; until then" entfernen.
-  3. `docs/customer-docker-guide.md:30`: Publish-Job existiert (T-105/T-106 gelaufen).
-  4. README-Pull-Tag gegen das jüngste Release-Tag prüfen.
-- **Akzeptanz:** Keine Datei behauptet, Release oder Publish-Job fehlten; State-Tabelle und README-Tag stimmen mit T-106 überein.
-- **Status:** ✅ Done (Nov 27, 2026) — `versioning.md` §9 auf Ist-Zustand umgestellt (`v1.0.0` vom 17.11., Image + Aliase, voller Digest `sha256:c62b760c…` aus den Release-Notes, 735-MB-Asset, `release.yml`); §10 beschreibt den ersten echten Lauf statt „until then"; Follow-ups: immutable Tags manuell, T-105 offen, alte lokale Images. `customer-docker-guide.md`: Registry-Hinweis auf T-106 korrigiert, Tarball-Name auf `.tar.gz` (entspricht dem Release-Asset). Verifikation: `git tag --list` enthält `v1.0.0`, GitHub-Release `v1.0.0` und README-Pull-Tag `1.0.0` stimmen überein. Keine Code-/Teständerung — Suite nicht erneut gelaufen.
+### `[ ]` T-13-03 — Synchronize release state
+- **Goal:** The public docs describe the actually published release, not the pre-release state.
+- **Background:** Audit F4 / R5 (P1): `docs/versioning.md:204-215` "no tags / no images", while T-106 documents the release on Nov 17, 2026; `docs/customer-docker-guide.md:30` treats the publish job as non-existent; the README already pulls `:1.0.0`.
+- **Files:** `docs/versioning.md`, `docs/customer-docker-guide.md`, `README.md`
+- **Depends on:** T-106
+- **Implementation:**
+  1. §9 state table: `v1.0.0`, `ghcr.io/lhell/ctbeamstudio:1.0.0`, digest `sha256:c62b760c…` (from T-106).
+  2. §10 (`:244`): remove "first real run; until then".
+  3. `docs/customer-docker-guide.md:30`: the publish job exists (T-105/T-106 have run).
+  4. Check the README pull tag against the latest release tag.
+- **Acceptance:** No file claims the release or publish job is missing; the state table and README tag agree with T-106.
+- **Status:** ✅ Done (Nov 27, 2026) — `versioning.md` §9 updated to the actual state (`v1.0.0` from Nov 17, image + aliases, full digest `sha256:c62b760c…` from the release notes, 735-MB asset, `release.yml`); §10 describes the first real run instead of "until then"; follow-ups: immutable tags manually, T-105 open, old local images. `customer-docker-guide.md`: registry note corrected to T-106, tarball name to `.tar.gz` (matching the release asset). Verification: `git tag --list` contains `v1.0.0`, the GitHub release `v1.0.0` and the README pull tag `1.0.0` agree. No code/test change — suite not re-run.
 
-### `[ ]` T-13-04 — Docs-Index neu bauen
-- **Ziel:** `docs/README.md` ist ein verlässlicher Wegweiser, kein veraltetes Verzeichnis mit erfundenen Dateinamen.
-- **Hintergrund:** Audit F6 / R6 (P2): Task-Spanne „T-01 bis T-107", Unterstrich-Namen statt Bindestrich-Dateien, 1 von 15 Specs und 8 von 20 Plänen, fünf Kerndokumente fehlen, Parallelproj-Plan als „In Progress" markiert obwohl T-63 fertig ist.
-- **Dateien:** `docs/README.md`
-- **Abhängig von:** –
-- **Umsetzung:**
-  1. Task-Spanne durch Verweis auf `plan.md` ersetzen (stoppt die Drift).
-  2. Alle Dateinamen exakt auf Platte abgleichen (Unterstriche → Bindestriche).
-  3. Fehlende Kerndokumente ergänzen: `actions.md`, beide Audits, `customer-docker-guide.md`, `public-release-cleanup.md`, `issues/slow-dicom-scanning.md`.
-  4. Spec-/Plan-Liste vervollständigen; alle Statusmarker gegen den Ledger prüfen.
-- **Akzeptanz:** Jeder Index-Dateiname existiert exakt; jedes Kerndokument unter `docs/` erscheint; kein Statusmarker widerspricht dem Ledger.
-- **Status:** ✅ Done (Nov 30, 2026) — `docs/README.md` komplett neu gebaut: 13 Kerndokumente, 2 Issues, 7 Protokolle, 1 Research-Note, 13 Specs und 20 Pläne mit exakten Dateinamen und Links; Task-Spanne und Statusmarker durch Verweis auf `plan.md` ersetzt (keine Driftquelle mehr). Verifikation: alle relativen Links im Index per PowerShell-Test aufgelöst — 0 fehlende Ziele. `Stand:`-Header auf 2026-11-30 angehoben (Regel aus T-13-02). Keine Code-/Teständerung — Suite nicht erneut gelaufen.
+### `[ ]` T-13-04 — Rebuild the docs index
+- **Goal:** `docs/README.md` is a reliable guide, not an outdated directory with invented file names.
+- **Background:** Audit F6 / R6 (P2): task span "T-01 to T-107", underscore names instead of hyphenated files, 1 of 15 specs and 8 of 20 plans, five core documents missing, the parallelproj plan marked "In Progress" although T-63 is finished.
+- **Files:** `docs/README.md`
+- **Depends on:** –
+- **Implementation:**
+  1. Replace the task span with a reference to `plan.md` (stops the drift).
+  2. Match every file name exactly to disk (underscores → hyphens).
+  3. Add the missing core documents: `actions.md`, both audits, `customer-docker-guide.md`, `public-release-cleanup.md`, `issues/slow-dicom-scanning.md`.
+  4. Complete the spec/plan list; check all status markers against the ledger.
+- **Acceptance:** Every index file name exists exactly; every core document under `docs/` appears; no status marker contradicts the ledger.
+- **Status:** ✅ Done (Nov 30, 2026) — `docs/README.md` completely rebuilt: 13 core documents, 2 issues, 7 protocols, 1 research note, 13 specs, and 20 plans with exact file names and links; task span and status markers replaced by a reference to `plan.md` (no more source of drift). Verification: all relative links in the index resolved via PowerShell test — 0 missing targets. `Stand:` header raised to 2026-11-30 (rule from T-13-02). No code/test change — suite not re-run.
 
-### `[ ]` T-13-05 — Kaputte Referenzen und alte Loader-Pfade
-- **Ziel:** Relative Links führen ins Repo, nicht ins Leere; Pfade entsprechen der D-9-Struktur.
-- **Hintergrund:** Audit F7/F8, R7/R8 (P2): `docs/issues/4-streamlit-progress-bar.md:33` verweist auf eine nicht existierende Datei; `docs/audit-2026-11-13-findings.md:42-43` auf zwei Artefakte außerhalb des Repos; `docs/issues/slow-dicom-scanning.md:19` und `docs/public-release-cleanup.md:11-12` auf `src/visualization/loaders/` (seit 04.11.2026 `src/backend/loaders/`).
-- **Dateien:** `docs/issues/4-streamlit-progress-bar.md`, `docs/audit-2026-11-13-findings.md`, `docs/issues/slow-dicom-scanning.md`, `docs/public-release-cleanup.md`
-- **Abhängig von:** –
-- **Umsetzung:** Fehlende Ziele entweder auf reale Dateien umlenken oder als entfernt/extern markieren; Loader-Pfade auf `src/backend/loaders/` umstellen.
-- **Akzeptanz:** Alle relativen Links zwischen Repo-`.md`-Dateien auflösbar; `grep -rn "src/visualization/loaders" docs/` liefert nichts außer klar datierten historischen Notizen.
-- **Status:** ✅ Done (Nov 30, 2026) — `issues/4-streamlit-progress-bar.md` verweist jetzt auf `../progress/protocol_day03.md` (Tag 03, T-20); die zwei GPU-Artefakte in `audit-2026-11-13-findings.md` sind als extern (nicht im Repo) markiert; Loader-Pfade in `issues/slow-dicom-scanning.md` und `public-release-cleanup.md` auf `src/backend/loaders/` korrigiert. Verifikation: alle relativen `.md`-Links im Repo per PowerShell aufgelöst — 0 fehlende Ziele; `src/visualization/loaders` kommt nur noch in Audit-Zitaten, historischen Ledger-Einträgen und datierten Protokollen vor. Keine Code-/Teständerung — Suite nicht erneut gelaufen.
+### `[ ]` T-13-05 — Broken references and old loader paths
+- **Goal:** Relative links point into the repo, not into nowhere; paths follow the D-9 structure.
+- **Background:** Audit F7/F8, R7/R8 (P2): `docs/issues/4-streamlit-progress-bar.md:33` points to a non-existent file; `docs/audit-2026-11-13-findings.md:42-43` to two artifacts outside the repo; `docs/issues/slow-dicom-scanning.md:19` and `docs/public-release-cleanup.md:11-12` to `src/visualization/loaders/` (since Nov 4, 2026: `src/backend/loaders/`).
+- **Files:** `docs/issues/4-streamlit-progress-bar.md`, `docs/audit-2026-11-13-findings.md`, `docs/issues/slow-dicom-scanning.md`, `docs/public-release-cleanup.md`
+- **Depends on:** –
+- **Implementation:** Either redirect missing targets to real files or mark them as removed/external; change loader paths to `src/backend/loaders/`.
+- **Acceptance:** All relative links between repo `.md` files resolve; `grep -rn "src/visualization/loaders" docs/` returns nothing except clearly dated historical notes.
+- **Status:** ✅ Done (Nov 30, 2026) — `issues/4-streamlit-progress-bar.md` now points to `../progress/protocol_day03.md` (Day 03, T-20); the two GPU artifacts in `audit-2026-11-13-findings.md` are marked as external (not in the repo); loader paths in `issues/slow-dicom-scanning.md` and `public-release-cleanup.md` corrected to `src/backend/loaders/`. Verification: all relative `.md` links in the repo resolved via PowerShell — 0 missing targets; `src/visualization/loaders` now appears only in audit quotes, historical ledger entries, and dated protocols. No code/test change — suite not re-run.
 
-### `[x]` T-13-06 — Orphans, mkdocs-Hinweis, Abdeckungslücken
-- **Ziel:** Auch die verwaisten Docs sind auffindbar und die Doku beschreibt, was tatsächlich existiert.
-- **Hintergrund:** Audit F9–F11 / R10 (P3): acht verwaiste Docs; `INSTALLATION.md:494` empfiehlt `pip install mkdocs`, obwohl es kein `mkdocs.yml` gibt; keine Übersicht für neun Visualisierungs-Module, die Backend-API, die 37-Datei-Testsuite oder den CI-Lint-Scope-Unterschied.
-- **Dateien:** `docs/README.md`, `INSTALLATION.md`, neue Übersichtsseite(n)
-- **Abhängig von:** T-13-04
-- **Umsetzung:** Orphans verlinken oder nach `archive/` verschieben; mkdocs-Hinweis entfernen; kurze Modul-/Testsuite-Übersicht ergänzen; CI-Scope (`--select=E9,F63,F7,F82`) vs. lokal (`--ignore=…`) dokumentieren; `scripts/run-local.*` referenzieren.
-- **Akzeptanz:** Keine verwaisten Docs; mkdocs-Erwähnung konsistent mit der Realität; jede Lücke aus F11 hat einen Platz.
-- **Status:** ✅ Done (Nov 30, 2026) — `INSTALLATION.md`: `pip install mkdocs`-Block entfernt (kein Site-Generator im Repo; mkdocs kommt nur noch in Audit-Zitaten und Ledger-Historie vor). Neue Seite `docs/codebase-overview.md` deckt die 12 Backend-Module, 16 Visualisierungs-Module/einschließlich `views/`, die 37-Datei-Testsuite (32 unit / 2 integration / 2 Root + `conftest.py`) und die drei Launcher ab; Hinweis, dass `scripts/run-local.*` nacktes `python` nutzen und `run_app.cmd` die conda-Env aktiviert. `LINTING.md` § CI/CD Checks dokumentiert jetzt CI `--select=E9,F63,F7,F82` + `black --check` / `isort --check-only` gegen lokales `--ignore=…`, inkl. Auto-Format vs. Check. `docs/README.md` verlinkt die neue Seite; Orphans sind durch den Index aus T-13-04 bereits alle abgedeckt. Verifikation: alle relativen `.md`-Links im Repo aufgelöst (0 fehlende Ziele), 0 verwaiste Docs unter `docs/`. Keine Code-/Teständerung — Suite nicht erneut gelaufen."
+### `[x]` T-13-06 — Orphans, mkdocs note, coverage gaps
+- **Goal:** Even the orphaned docs are discoverable, and the docs describe what actually exists.
+- **Background:** Audit F9–F11 / R10 (P3): eight orphaned docs; `INSTALLATION.md:494` recommends `pip install mkdocs` although there is no `mkdocs.yml`; no overview for nine visualization modules, the backend API, the 37-file test suite, or the CI lint scope difference.
+- **Files:** `docs/README.md`, `INSTALLATION.md`, new overview page(s)
+- **Depends on:** T-13-04
+- **Implementation:** Link orphans or move them to `archive/`; remove the mkdocs note; add a short module/test suite overview; document the CI scope (`--select=E9,F63,F7,F82`) vs. local (`--ignore=…`); reference `scripts/run-local.*`.
+- **Acceptance:** No orphaned docs; the mkdocs mention is consistent with reality; every gap from F11 has a place.
+- **Status:** ✅ Done (Nov 30, 2026) — `INSTALLATION.md`: `pip install mkdocs` block removed (no site generator in the repo; mkdocs now appears only in audit quotes and ledger history). New page `docs/codebase-overview.md` covers the 12 backend modules, 16 visualization modules including `views/`, the 37-file test suite (32 unit / 2 integration / 2 root + `conftest.py`), and the three launchers; note that `scripts/run-local.*` use bare `python` and `run_app.cmd` activates the conda env. `LINTING.md` § CI/CD Checks now documents CI `--select=E9,F63,F7,F82` + `black --check` / `isort --check-only` versus local `--ignore=…`, including auto-format vs. check. `docs/README.md` links the new page; orphans are already all covered by the index from T-13-04. Verification: all relative `.md` links in the repo resolved (0 missing targets), 0 orphaned docs under `docs/`. No code/test change — suite not re-run."
 
-### `[x]` T-13-07 — CI-Konsistenzcheck für Docs
-- **Ziel:** Die nächste Drift wird von CI gefunden, nicht vom nächsten Audit.
-- **Hintergrund:** Audit R11 (P3): F5/F6/F12 zeigen ein Muster — `plan.md` aktuell, alles Nutzerfacing stale.
-- **Dateien:** `.github/workflows/ci.yml`, neues Skript unter `scripts/`
-- **Abhängig von:** T-13-02, T-13-04
-- **Umsetzung:** (1) Alle relativen `.md`-Links auflösen; (2) widersprüchliche aktuelle Testzahlen erkennen; (3) im bestehenden Lint/Test-Job laufen lassen, 0 Skips.
-- **Akzeptanz:** CI scheitert an einem kaputten Docs-Link und an einer doppelten, veralteten Testzahl.
-- **Status:** ✅ Done (Nov 30, 2026) — `scripts/check_docs.py` (stdlib-only, `--root` für Tests) prüft alle relativen Markdown-Links (inkl. URL-Escapes, Anker und externe URLs ausgenommen) und erzwingt die Single-Source-Regel: aktuelle Testzahlen nur in `AGENTS.md`, historische Zahlen in Ledger/Audits/Protokollen/Specs/Issues und Fehlerszenarien (`N passed / M failed`) bleiben erlaubt. Neue Step im `lint`-Job von `.github/workflows/ci.yml`; `LINTING.md` und `docs/codebase-overview.md` dokumentieren den Check. 8 neue Tests in `tests/unit/test_docs_check.py` (kaputter Link, stale/duplicate Zahl, Historik-Ausnahmen, externe/escaped Links, fehlende Baseline, Failure-Pattern). Verifikation: `python -m pytest -q -rs` → **447 passed, 0 skipped** (Git Bash auf `PATH`, 4 `test_release_push`-Tests laufen damit); `check_docs.py` → 69 Dateien / 94 Links sauber; CI-Flake8-Scope → 0 Findings; Black/Isort auf den geänderten Python-Dateien sauber. Ganze Repo-Checks monieren nur parallele Nutzerdateien: Black `media/demo/record_screen.py`, Isort `media/demo/work/inspect_s1.py` (beide nicht angefasst). AGENTS.md-Test-Bar auf 447 angehoben. Keine Produktionscode-Änderung."
+### `[x]` T-13-07 — CI consistency check for docs
+- **Goal:** The next drift is found by CI, not by the next audit.
+- **Background:** Audit R11 (P3): F5/F6/F12 show a pattern — `plan.md` current, everything user-facing stale.
+- **Files:** `.github/workflows/ci.yml`, new script under `scripts/`
+- **Depends on:** T-13-02, T-13-04
+- **Implementation:** (1) Resolve all relative `.md` links; (2) detect conflicting current test counts; (3) run in the existing lint/test job, 0 skips.
+- **Acceptance:** CI fails on a broken docs link and on a duplicate, outdated test count.
+- **Status:** ✅ Done (Nov 30, 2026) — `scripts/check_docs.py` (stdlib-only, `--root` for tests) checks all relative Markdown links (including URL escapes; anchors and external URLs excluded) and enforces the single-source rule: current test counts only in `AGENTS.md`, historical counts in ledger/audits/protocols/specs/issues and error scenarios (`N passed / M failed`) remain allowed. New step in the `lint` job of `.github/workflows/ci.yml`; `LINTING.md` and `docs/codebase-overview.md` document the check. 8 new tests in `tests/unit/test_docs_check.py` (broken link, stale/duplicate count, history exceptions, external/escaped links, missing baseline, failure pattern). Verification: `python -m pytest -q -rs` → **447 passed, 0 skipped** (Git Bash on `PATH`, so the 4 `test_release_push` tests run); `check_docs.py` → 69 files / 94 links clean; CI flake8 scope → 0 findings; Black/Isort clean on the changed Python files. Whole-repo checks only flag parallel user files: Black `media/demo/record_screen.py`, Isort `media/demo/work/inspect_s1.py` (both untouched). AGENTS.md test bar raised to 447. No production code change."
 
-### `[ ]` T-13-08 — Deutsche Docs nach Englisch (vertagt)
-- **Ziel:** Einheitliche Sprache im öffentlichen Repo.
-- **Hintergrund:** Audit R9 (P2) — vom Maintainer ausdrücklich gewünscht, im Audit bewusst **nicht** ausgeführt. Bis zur Entscheidung bleiben neue Ledger-Einträge deutsch (AGENTS.md-Konvention); bestehende T-/D-Nummern sind unveränderlich.
-- **Dateien:** `docs/plan.md`, `AGENTS.md`, `docs/data.md`, `docs/testing-setup-hint.md`, `docs/issues/`, `docs/progress/`, `docs/research/`
-- **Abhängig von:** Maintainer-Entscheidung
-- **Akzeptanz:** Kein Deutsch in `docs/*.md`; AGENTS.md-Konventionen angepasst; T-/D-Nummern unverändert.
-- **Status:** ⚠️ Vertagt (Nov 27, 2026) — keine Umsetzung ohne ausdrückliche Freigabe.
+### `[x]` T-13-08 — German docs to English (done)
+- **Goal:** Consistent language in the public repo.
+- **Background:** Audit R9 (P2) — explicitly requested by the maintainer, deliberately **not** performed in the audit. The maintainer approved the translation on 2026-11-30; new ledger entries are English as of this task, while existing T-/D numbers stay immutable.
+- **Files:** `docs/plan.md`, `AGENTS.md`, `docs/data.md`, `docs/testing-setup-hint.md`, `docs/issues/`, `docs/progress/`, `docs/research/`
+- **Depends on:** Maintainer decision (granted 2026-11-30)
+- **Acceptance:** No German in `docs/*.md`; AGENTS.md conventions adjusted; T-/D numbers unchanged.
+- **Status:** ✅ Done (Nov 30, 2026) — full ledger translated (1269 lines, all 109 T-IDs, 29 D-IDs and status markers preserved); protocols, issue note, data docs and German superpowers specs/plans translated too. AGENTS.md and `docs/README.md` no longer describe the ledger as German; D-29 records the superseded deferral. Dated design docs that describe the old German-ledger decision keep that text as history, with a note in the agent-context spec. Verification: German-word scan over `docs/` finds only the proper name `Kachelrieß` plus LaTeX `\hat` false positives; `check_docs.py` and the repo-wide relative-link scan pass. No code or tests changed — suite not re-run.
 
-## Zeitplan (Tag 1–16)
+## Schedule (Days 1–16)
 
-| Tag | Datum | Tasks |
+| Day | Date | Tasks |
 |---|---|---|
-| 1 | Mi, 14.10. | T-01 bis T-04 ✅ |
-| 2 | Do, 15.10. | T-10 ✅, T-13 ✅ |
-| 3 | Fr, 16.10. | T-11 ✅, T-12 ✅, T-20 ⚠️, T-22 ✅ |
-| 4 | Mo, 19.10. | T-14 ✅, T-20 ✅, T-32 ✅ |
-| 5 | Di, 20.10. | T-30 ⚠️, T-33 ⚠️ |
-| 6 | Fr, 23.10. | T-21 ✅, T-30 ✅, T-33 ✅ |
-| 7 | Fr, 24.10. | T-23 ✅ (3D visualization with Plotly) |
-| 8 | Mo, 26.10. | T-50 bis T-55 ✅ (Projection Geometry) |
-| 9 | | T-56 ⚠️, T-57 bis T-60 ⚠️ (Docker) |
-| 10 | | T-61 bis T-70 ⚠️ (Parallelproj Forward Projection) |
-| 11 | Fr, 06.11. | T-67 ✅, T-68 ✅, T-69 ✅, T-70a–d ✅, T-79 ✅ (Backend in App + Verhalten getestet) |
-| 12 | Mo, 09.11. | T-83 ✅, T-84 ✅, T-85 ✅ (Hintergrund-Start, In-Canvas-Geometrie-Schalter, Empty State; T-82 shelved) |
-| 13 | Do, 12.11. | T-90 ✅ bis T-99 ✅ (Achsenreihenfolge für DICOM + sofortige Anwendung; Env-Pflicht, 0 Skips; Lazy Subset-Reads für Sinogramme; Dummy-Messung fürs Demo-Phantom; 3D-Ansicht im echten FP-Weltkoordinatensystem; Demo-Origin zentriert; Auto-Dummy-Messung beim Demo-Bild-Laden; Sinogram-Ansichten im korrekten Spacing; Messungs-Laden lädt die ganze Datei; Geometrie-Laden im Geometry-Tab) |
-| 14 | Do, 12.11. | T-101 ✅ (Shepp-Logan-Phantom um 90° gedreht — klassische Scheibe in der Koronalebene, erste anterior-Projektion zeigt das aufrechte Oval; Kamera-Presets front=+X; geometry.md-Koordinaten-Section konsolidiert) + T-102 ✅ (Geometry auch bei .npy/NIfTI-Messungs-Laden mitgeführt — Default 2304 Projections/Rotation) |
-| 15 | Fr, 13.11. | Grilling-Round (plan.md): T-104 geplant (Helix-FP-Verifikation; z-feed gelandet in `b7b7279`), Teil des Release-Readiness-Meilensteins; T-73 → CI-Route (Smoke + < 400 MiB in CI, kein lokales Docker); T-23.8 ✅ durch T-94; T-61 ✅ by design (conda-only); T-56a ❌ dropped; Mouse-Wheel → Backlog; T-76/T-77 → Research-Backlog; Erledigt-Sektionen dedupliziert, Tag-13-Datum korrigiert |
-| 16 | Di, 17.11. | T-104 ✅ (Helix-FP-Verifikation: 5 neue Tests — Slab-Shift mit `z_step = 3 mm`, `pitch = 0` zirkulär, exakte z-Formel inkl. Original-Index, `z_step = 0` = Pre-Helix-Pfad, FP ↔ 3D-Trajektorie; `docs/geometry.md` Helix-Sektion; Test-Bar 351 → 356) |
+| 1 | Wed, 14.10. | T-01 through T-04 ✅ |
+| 2 | Thu, 15.10. | T-10 ✅, T-13 ✅ |
+| 3 | Fri, 16.10. | T-11 ✅, T-12 ✅, T-20 ⚠️, T-22 ✅ |
+| 4 | Mon, 19.10. | T-14 ✅, T-20 ✅, T-32 ✅ |
+| 5 | Tue, 20.10. | T-30 ⚠️, T-33 ⚠️ |
+| 6 | Fri, 23.10. | T-21 ✅, T-30 ✅, T-33 ✅ |
+| 7 | Fri, 24.10. | T-23 ✅ (3D visualization with Plotly) |
+| 8 | Mon, 26.10. | T-50 through T-55 ✅ (Projection Geometry) |
+| 9 | | T-56 ⚠️, T-57 through T-60 ⚠️ (Docker) |
+| 10 | | T-61 through T-70 ⚠️ (Parallelproj Forward Projection) |
+| 11 | Fri, 06.11. | T-67 ✅, T-68 ✅, T-69 ✅, T-70a–d ✅, T-79 ✅ (backend in app + behavior tested) |
+| 12 | Mon, 09.11. | T-83 ✅, T-84 ✅, T-85 ✅ (background start, in-canvas geometry switch, empty state; T-82 shelved) |
+| 13 | Thu, 12.11. | T-90 ✅ through T-99 ✅ (axis order for DICOM + immediate application; mandatory env, 0 skips; lazy subset reads for sinograms; dummy measurement for the demo phantom; 3D view in the real FP world coordinate system; demo origin centered; automatic dummy measurement on demo image load; sinogram views at correct spacing; measurement loading loads the whole file; geometry loading in the Geometry tab) |
+| 14 | Thu, 12.11. | T-101 ✅ (Shepp-Logan phantom rotated by 90° — classic disk in the coronal plane, first anterior projection shows the upright oval; camera presets front=+X; geometry.md coordinate section consolidated) + T-102 ✅ (geometry also carried along when loading .npy/NIfTI measurements — default 2304 projections/rotation) |
+| 15 | Fri, 13.11. | Grilling round (plan.md): T-104 planned (helical FP verification; z-feed landed in `b7b7279`), part of the release-readiness milestone; T-73 → CI route (smoke + < 400 MiB in CI, no local Docker); T-23.8 ✅ covered by T-94; T-61 ✅ by design (conda-only); T-56a ❌ dropped; mouse wheel → backlog; T-76/T-77 → research backlog; completed sections deduplicated, Day 13 date corrected |
+| 16 | Tue, 17.11. | T-104 ✅ (helical FP verification: 5 new tests — slab shift with `z_step = 3 mm`, `pitch = 0` circular, exact z formula incl. original index, `z_step = 0` = pre-helix path, FP ↔ 3D trajectory; `docs/geometry.md` helical section; test bar 351 → 356) |
 
-## Research-Backlog (Nov 13, 2026 — nicht eingeplant)
+## Research backlog (Nov 13, 2026 — not scheduled)
 
-T-75 bis T-77 sind aus dem aktuellen Projektumfang genommen (T-75 kam aus dem
-Umfeld der 3D-Phase hierher, T-76/T-77 aus der Grilling-Round vom 13.11.2026); die
-T-Nummern bleiben referenzierbar. Reaktivierung über einen eigenen Spec (Workflow:
+T-75 through T-77 have been removed from the current project scope (T-75 came here
+from the 3D phase, T-76/T-77 from the grilling round on Nov 13, 2026); the
+T numbers remain referenceable. Reactivation via a dedicated spec (workflow:
 brainstorm → spec → plan).
 
-### `[ ]` T-75 — Desktop App Wrapper (Future)
-- **Ziel:** Streamlit als Desktop-App ohne Browser starten.
-- **Dateien:** `src/visualization/desktop_launcher.py`
-- **Optionen:**
-  1. **streamlit-desktop-app** (PyPI) - PyInstaller support, stabil
-  2. **streamlitrunner** (PyPI) - Einfacher wrapper
-  3. **pywebview** manuell - Mehr Kontrolle
+### `[ ]` T-75 — Desktop app wrapper (Future)
+- **Goal:** Launch Streamlit as a desktop app without a browser.
+- **Files:** `src/visualization/desktop_launcher.py`
+- **Options:**
+  1. **streamlit-desktop-app** (PyPI) - PyInstaller support, stable
+  2. **streamlitrunner** (PyPI) - Simple wrapper
+  3. **pywebview** manually - More control
 - **Windows Requirements:** .NET Framework > 4.0, Edge WebView2
-- **Implementierung:**
+- **Implementation:**
   ```python
   # Start streamlit in background thread, wrap in pywebview window
   ```
 - **Status:** ⚠️ Research
 
-### `[ ]` T-76 — FDK / Analytische Rekonstruktion
-- **Ziel:** FDK-Algorithmus für CBCT-Rekonstruktion implementieren.
-- **Dateien:** `src/reconstruction/fdk.py` (bei Reaktivierung prüfen: numerical Code gehört nach D-9 nach `src/backend/`)
-- **Abhängig von:** T-61
-- **Implementierung:**
-  1. Pre-Weighting (FDK weight)
-  2. FFT-basierte Filterung (Ram-Lak, Shepp-Logan)
-  3. Parker weighting für short-scan
+### `[ ]` T-76 — FDK / analytical reconstruction
+- **Goal:** Implement the FDK algorithm for CBCT reconstruction.
+- **Files:** `src/reconstruction/fdk.py` (on reactivation, check: numerical code belongs under D-9 in `src/backend/`)
+- **Depends on:** T-61
+- **Implementation:**
+  1. Pre-weighting (FDK weight)
+  2. FFT-based filtering (Ram-Lak, Shepp-Logan)
+  3. Parker weighting for short-scan
   4. Cone-beam backprojection
-- **Optionen:** ASTRA (bestehend), TomoPy, oder eigene Implementierung
-- **Status:** ⚠️ Research-Backlog (Nov 13, 2026) — aus dem aktuellen Umfang genommen; Reaktivierung mit eigenem Spec.
+- **Options:** ASTRA (existing), TomoPy, or custom implementation
+- **Status:** ⚠️ Research backlog (Nov 13, 2026) — removed from the current scope; reactivation with a dedicated spec.
 
-### `[ ]` T-77 — Phantomlose Geometrie-Kalibrierung
-- **Ziel:** Geometrie aus Projektionsdaten schätzen ohne Kalibrierphantom.
-- **Dateien:** `src/calibration/geometry_calibration.py`
-- **Abhängig von:** T-63, T-76
-- **Implementierung:**
-  1. Merkmalsextraktion (Kanten, Features)
-  2. Feature-Tracking über Projektionen
-  3. Bundle Adjustment: Geometrie + 3D-Punkte optimieren
-  4. DCC-basierte Regularisierung
-- **Status:** ⚠️ Research-Backlog (Nov 13, 2026) — aus dem aktuellen Umfang genommen; hängt an T-76.
-- **Siehe auch:** `docs/research/phantomless-geometry-calibration-helix-cbct.md`
+### `[ ]` T-77 — Phantomless geometry calibration
+- **Goal:** Estimate geometry from projection data without a calibration phantom.
+- **Files:** `src/calibration/geometry_calibration.py`
+- **Depends on:** T-63, T-76
+- **Implementation:**
+  1. Feature extraction (edges, features)
+  2. Feature tracking across projections
+  3. Bundle adjustment: optimize geometry + 3D points
+  4. DCC-based regularization
+- **Status:** ⚠️ Research backlog (Nov 13, 2026) — removed from the current scope; depends on T-76.
+- **See also:** `docs/research/phantomless-geometry-calibration-helix-cbct.md`
 
 ## Decision Log
 
-| # | Datum | Entscheidung | Begründung |
+| # | Date | Decision | Rationale |
 |---|---|---|---|
-| D-1 | 2026-10-13 | `pydicom` statt SimpleITK | leichtgewichtig, keine ITK-Builds |
-| D-2 | 2026-10-13 | Gantry-Tilt in v1 nicht unterstützt | selten in AAPM-Daten, hoher Aufwand |
-| D-3 | 2026-10-13 | Viewer- und Trainings-Dependencies getrennt | Image ohne Torch |
-| D-4 | 2026-10-13 | Keine Daten in Repo oder Image | DUA der Challenge 2016 verbietet Weitergabe |
-| D-5 | 2026-10-13 | AAPM 2016 nur verlinken, kein Download-Skript | kein öffentlicher API-Endpunkt |
-| D-6 | 2026-10-13 | `.npy` enthält rohe HU → keine Rückskalierung | in `preprocess_aapm.py` verifiziert |
-| D-7 | 2026-10-13 | Phantom bleibt trotz AAPM-Option | lizenzfreier Quickstart und Screenshots |
-| D-8 | 2026-10-24 | Plotly statt PyVista für 3D | Keine VTK-Kompatibilitätsprobleme auf Windows |
-| D-9 | 2026-11-04 | Numerisches Backend von UI trennen: `Volume`, `ProjectionGeometry`, `forward_project`, Loader (dicom/npy/projection) nach `src/backend/` | one-way dependency `visualization` → `backend`; `parallelproj` lazy import |
-| D-10 | 2026-11-09 | Start lädt nichts automatisch; „Clear Cache" führt in denselben Empty State | Startup und Cache-Reset sind ein Zustand, ein Pfad; der Nutzer wählt Bilddaten oder Demo-Phantom |
-| D-11 | 2026-11-09 | Geometrie-Overlay über Plotly-`updatemenus` im Canvas statt `st.toggle`/Rerun | clientseitiges Umschalten ohne Script-Rerun; PyVista kann als statisches PNG keinen interaktiven Schalter tragen (T-82) |
-| D-12 | 2026-11-09 | `pitch = 0.0` als Default = zirkulärer Cone-Beam-Scan | entspricht dem Aufbau der Messdaten; nur negativer Pitch ist fachlich sinnlos |
-| D-13 | 2026-11-10 | Viewer-Umschalter `All`/`2D`/`3D` über `st.radio(horizontal=True)` statt `st.segmented_control` | `segmented_control` gibt es erst ab 1.40, die Obergrenze bleibt wegen `use_column_width` bei `<1.40` |
-| D-14 | 2026-11-10 | Kollabieren über Spaltenverhältnis `0.0001` statt `0` | rendert exakt 0 px; eine literale `0` lehnt `st.columns` mit `StreamlitInvalidColumnSpecError` ab |
-| D-15 | 2026-11-10 | Umschalter **außerhalb** der Spalten | in einer kollabierten Spalte wäre er unerreichbar und der Nutzer in dieser Ansicht gefangen |
-| D-16 | 2026-11-10 | `VIEWER_HEIGHT_PX = 700` (nicht 900) + `SCENE_DOMAIN_Y = [0.2, 1]` | bei 900 px begann die Canvas 362 px unter dem Seitenanfang und die Szene lief aus dem Bild; Plotly zentriert 3D-Szenen sonst im Canvas |
-| D-17 | 2026-11-10 | MPR-Bilder mit `use_column_width=True`, kein fester Pixel-Cap | ein fester Cap läuft in einer schmalen Spalte über (gemessen: 260 px in 201 px); das 1:2-Verhältnis hält den Stapel stattdessen bei 685/700 px |
-| D-18 | 2026-11-10 | Kein eigener Fullscreen-Code — Streamlits `stFullScreenFrame` nutzen | `st.image` bringt „View fullscreen" mit, Streamlit injiziert denselben Mechanismus als Modebar-Button in `st.plotly_chart` (`modeBarButtonsToAdd`); 3D-Vollbild verifiziert (`399×700` → `1088×612`), Bild-Vollbild skaliert das Bild nicht mit |
-| D-19 | 2026-11-12 | `axis_order` gilt für alle Formate; ein DICOM-Ordner wird gemäß Deklaration transponiert statt ignoriert | Der Stapel `(proj,row,col)` ist strukturell eindeutig, aber wer die Detektorachse vertauscht gespeichert hat, muss das sagen können — sonst bleibt der einzige Weg zur Korrektur ein Umpacken der Dateien |
-| D-20 | 2026-11-12 | Achsenreihenfolge wird beim Ändern **sofort** angewandt, nicht erst beim nächsten Lade-Klick | Der Nutzer beurteilt die Auswahl am Bild; ein Regler, der scheinbar nichts tut, gilt als defekt (gemeldeter Fehler) |
-| D-21 | 2026-11-12 | Projektbefehle laufen ausschließlich im Conda-Env `ct-viewer`; ein Skip im Testlauf gilt als Defekt | `parallelproj_c.dll` liegt nur im aktivierten Env auf `PATH` — ein System-Interpreter *überspringt* die parallelproj-Tests, statt sie laufen zu lassen; das sieht wie grün aus, ist aber verlorene Abdeckung |
-| D-22 | 2026-11-12 | `nibabel` steht in `dev` **und** in `nifti`; kein `cpu`/`gpu`-Extra | Die Suite deckt NIfTI ab, also muss die Test-Abhängigkeit `dev` sein — sonst skippt ein grüner Lauf still vier Tests. `parallelproj` ist conda-forge-only und kann kein pip-Extra sein; ein nicht existierendes Extra akzeptiert pip warnungslos und installiert nichts |
-| D-23 | 2026-11-12 | Dummy-Messung puffert nur das **ideale** FP auf Disk (`data/cache/`, gitignored); Streuung/Rauschen bleiben live; Phantom zentriert auf der Rotationsachse; FP-Auswahl wird auf „all" presetet | Der FP ist der einzige teure Schritt (~10–20 s CPU) — Puffer macht jeden weiteren Klick ~3,5 s; live-Streuung hält `spr`/`i0`/`seed` ohne Re-Projektion veränderbar; ohne Zentrierung parkt der Demo-Origin (0,0,0) den Kopf außerhalb von FOV und Kegel (gemessen); „all" lässt einen Klick auf „Run Forward Projection" die Messform exakt reproduzieren. Keine committeden Binärdateien (CI-Data-Guard, Hard Rule) |
-| D-24 | 2026-11-12 | 3D-Ansicht positioniert das Volumen am **echten DICOM-Origin** im Weltkoordinatensystem der FP statt schematisch zentriert; Detektor-Ebene bei `sdd - sid` statt `-sdd` | Die Ansicht soll zeigen, was die FP tatsächlich rechnet (gemeldeter Fehler: 3D-Plot Zentralstrahl durch die Phantommitte, FP Phantom oben am Detektor). Mit Origin (0,0,0) parkt der Demo-Kopf im `+`-Oktanten — die Diskrepanz wird sichtbar statt versteckt; SDD ist ab Source gemessen, die Ebene lag `sid` mm zu weit außen |
-| D-25 | 2026-11-12 | Demo-Phantom-Origin zentriert auf die Rotationsachse (T-95); die Dummy-Messung wird automatisch beim Laden des Demo-Bildes erzeugt statt nur per Button (T-96) | Bei Origin (0,0,0) parkte der Demo-Kopf im `+`-Oktanten — seit T-94 zeigten FP und 3D-Ansicht ihn gewollt off-center; zentriert stimmen FP, 3D-Ansicht und MPR-Readout überein. Die Messung gehört zum Demo-Erlebnis: wer das Demo-Bild lädt, will den kompletten Vergleich ohne extra Klick (FP-Puffer macht den Auto-Pfad ~3,5 s) |
-| D-26 | 2026-11-18 | Der Plan sortiert Aufgaben nach **Thema**; T-Nummern werden nie neu vergeben und nie umsortiert | Die Nummern stehen in Code, Tests, CI, Specs und Commit-Messages (knapp 800 Fundstellen); ein thematisches Renumbering würde Historie und Referenzen brechen, ohne dem Leser zu helfen. Die Phase trägt das Thema, die Nummer bleibt stabil — Aufgaben wandern beim Umsortieren, Nummern nicht |
-| D-27 | 2026-11-26 | Ein Commit enthält **nur** die Dateien der eigenen Session (`git add <Datei>`); `git add .` / `git add -A` / `git commit -a` sind tabu | Der Baum kann fremde oder halb fertige Änderungen des Nutzers halten — ein pauschales Staging schleift sie unkontrolliert mit ein. `git status --short` vor dem Stagen gehört zum Done |
-| D-28 | 2026-11-27 | Öffentliche Doku bekommt eine eigene Phase 13 (`T-13-xx`) statt über bestehende Phasen verteilt zu werden | Keine bestehende Phase trägt Docs als Thema; T-104/T-107 waren Einzelfälle, keine Heimat für systematische Docs-Hygiene |
-| D-29 | 2026-11-27 | Audit R9 (DE → EN) bleibt vertagt; neue Ledger-Einträge bleiben vorerst deutsch | Der Maintainer will die Übersetzung irgendwann, das Audit hat sie bewusst nicht ausgeführt; die AGENTS.md-Konvention gilt bis zur ausdrücklichen Umstellung |
+| D-1 | 2026-10-13 | `pydicom` instead of SimpleITK | lightweight, no ITK builds |
+| D-2 | 2026-10-13 | No gantry tilt support in v1 | rare in AAPM data, high effort |
+| D-3 | 2026-10-13 | Separate viewer and training dependencies | image without Torch |
+| D-4 | 2026-10-13 | No data in the repo or image | the Challenge 2016 DUA prohibits redistribution |
+| D-5 | 2026-10-13 | Only link to AAPM 2016, no download script | no public API endpoint |
+| D-6 | 2026-10-13 | `.npy` contains raw HU → no rescaling | verified in `preprocess_aapm.py` |
+| D-7 | 2026-10-13 | Keep the phantom despite the AAPM option | license-free quickstart and screenshots |
+| D-8 | 2026-10-24 | Plotly instead of PyVista for 3D | no VTK compatibility issues on Windows |
+| D-9 | 2026-11-04 | Separate numerical backend from UI: `Volume`, `ProjectionGeometry`, `forward_project`, loaders (dicom/npy/projection) into `src/backend/` | one-way dependency `visualization` → `backend`; `parallelproj` lazy import |
+| D-10 | 2026-11-09 | Startup loads nothing automatically; "Clear Cache" leads to the same empty state | Startup and cache reset are one state, one path; the user selects image data or the demo phantom |
+| D-11 | 2026-11-09 | Geometry overlay via Plotly `updatemenus` in the canvas instead of `st.toggle`/rerun | client-side toggling without a script rerun; PyVista cannot carry an interactive switch as a static PNG (T-82) |
+| D-12 | 2026-11-09 | `pitch = 0.0` as default = circular cone-beam scan | matches the setup of the measurement data; only negative pitch is technically meaningless |
+| D-13 | 2026-11-10 | Viewer switcher `All`/`2D`/`3D` via `st.radio(horizontal=True)` instead of `st.segmented_control` | `segmented_control` only exists from 1.40 onward; the upper bound remains `<1.40` because of `use_column_width` |
+| D-14 | 2026-11-10 | Collapse via column ratio `0.0001` instead of `0` | renders exactly 0 px; a literal `0` is rejected by `st.columns` with `StreamlitInvalidColumnSpecError` |
+| D-15 | 2026-11-10 | Switcher **outside** the columns | in a collapsed column it would be unreachable and the user would be trapped in that view |
+| D-16 | 2026-11-10 | `VIEWER_HEIGHT_PX = 700` (not 900) + `SCENE_DOMAIN_Y = [0.2, 1]` | at 900 px the canvas began 362 px below the page top and the scene ran out of the image; Plotly otherwise centers 3D scenes in the canvas |
+| D-17 | 2026-11-10 | MPR images with `use_column_width=True`, no fixed pixel cap | a fixed cap overflows in a narrow column (measured: 260 px in 201 px); the 1:2 ratio instead keeps the stack at 685/700 px |
+| D-18 | 2026-11-10 | No custom fullscreen code — use Streamlit's `stFullScreenFrame` | `st.image` comes with "View fullscreen", Streamlit injects the same mechanism as a modebar button into `st.plotly_chart` (`modeBarButtonsToAdd`); 3D fullscreen verified (`399×700` → `1088×612`), image fullscreen does not scale the image |
+| D-19 | 2026-11-12 | `axis_order` applies to all formats; a DICOM folder is transposed according to the declaration instead of ignored | The `(proj,row,col)` stack is structurally unambiguous, but anyone who stored the detector axis swapped must be able to say so — otherwise the only way to correct it is repacking the files |
+| D-20 | 2026-11-12 | Axis order is applied **immediately** on change, not only on the next load click | The user judges the selection by the image; a control that appears to do nothing is considered broken (reported bug) |
+| D-21 | 2026-11-12 | Project commands run exclusively in the conda env `ct-viewer`; a skip in a test run is a defect | `parallelproj_c.dll` is on `PATH` only in the activated env — a system interpreter *skips* the parallelproj tests instead of running them; that looks green but is lost coverage |
+| D-22 | 2026-11-12 | `nibabel` is in `dev` **and** in `nifti`; no `cpu`/`gpu` extra | The suite covers NIfTI, so the test dependency must be in `dev` — otherwise a green run silently skips four tests. `parallelproj` is conda-forge-only and cannot be a pip extra; pip accepts a non-existent extra without warning and installs nothing |
+| D-23 | 2026-11-12 | Dummy measurement buffers only the **ideal** FP on disk (`data/cache/`, gitignored); scatter/noise stay live; phantom centered on the rotation axis; FP selection is preset to "all" | The FP is the only expensive step (~10–20 s CPU) — buffering makes every further click ~3.5 s; live scatter keeps `spr`/`i0`/`seed` adjustable without re-projection; without centering, the demo origin (0,0,0) parks the head outside the FOV and cone (measured); "all" lets one click on "Run Forward Projection" reproduce the measurement form exactly. No committed binary files (CI data guard, hard rule) |
+| D-24 | 2026-11-12 | 3D view positions the volume at the **real DICOM origin** in the FP world coordinate system instead of schematically centered; detector plane at `sdd - sid` instead of `-sdd` | The view should show what the FP actually computes (reported bug: 3D plot central ray through the phantom center, FP phantom at the top of the detector). With origin (0,0,0) the demo head parks in the `+` octant — the discrepancy becomes visible instead of hidden; SDD is measured from the source, the plane was `sid` mm too far out |
+| D-25 | 2026-11-12 | Demo phantom origin centered on the rotation axis (T-95); the dummy measurement is generated automatically when loading the demo image instead of only via button (T-96) | With origin (0,0,0) the demo head parked in the `+` octant — since T-94, FP and the 3D view intentionally showed it off-center; centered, FP, 3D view, and MPR readout agree. The measurement is part of the demo experience: anyone loading the demo image wants the full comparison without an extra click (FP buffering makes the automatic path ~3.5 s) |
+| D-26 | 2026-11-18 | The plan sorts tasks by **topic**; T numbers are never reassigned and never reordered | The numbers appear in code, tests, CI, specs, and commit messages (nearly 800 occurrences); thematic renumbering would break history and references without helping the reader. The phase carries the topic, the number stays stable — tasks move when reordered, numbers do not |
+| D-27 | 2026-11-26 | A commit contains **only** the files from its own session (`git add <file>`); `git add .` / `git add -A` / `git commit -a` are off-limits | The tree may contain the user's unrelated or half-finished changes — blanket staging drags them in unchecked. `git status --short` before staging is part of the definition of done |
+| D-28 | 2026-11-27 | Public docs get their own phase 13 (`T-13-xx`) instead of being spread across existing phases | No existing phase has docs as its topic; T-104/T-107 were one-offs, not a home for systematic docs hygiene |
+| D-29 | 2026-11-27 (superseded 2026-11-30) | Audit R9 (DE → EN) was deferred until explicit maintainer approval; T-13-08 executed it on 2026-11-30 and the ledger is now English | The maintainer wanted the translation eventually; the audit did not perform it. Approval was given on 2026-11-30, so the German-ledger convention in AGENTS.md was retired; T-/D numbers are unchanged |
 
-## Offene Fragen
+## Open Questions
 
-### Erledigt (Tag 4-7)
-- Window-Preset für den Start: `abdomen` ✅ (default in T-20)
-- Hover-Koordinaten implementiert ✅
-- Keyboard-Navigation (arrows, Home/End, Tab) ✅
+### Done (Days 4-7)
+- Window preset for startup: `abdomen` ✅ (default in T-20)
+- Hover coordinates implemented ✅
+- Keyboard navigation (arrows, Home/End, Tab) ✅
 - Jump buttons (⏮/⏭) ✅
-- T-23: 3D-Visualisierung mit Plotly ✅ (Oct 24, 2026)
-  - Iso-Surface und Volume Rendering
-  - Source/Detektor Visualization mit Auto/Manual Modus
+- T-23: 3D visualization with Plotly ✅ (Oct 24, 2026)
+  - Iso-surface and volume rendering
+  - Source/detector visualization with auto/manual mode
   - Opacity Controls, Camera Presets, Downsample
-  - Slice Options als Popover (früher: Expander) — T-86
-  - Viewer-Layout `All`/`2D`/`3D` mit gestapelten MPR-Ebenen — T-86
+  - Slice options as popover (formerly: expander) — T-86
+  - Viewer layout `All`/`2D`/`3D` with stacked MPR planes — T-86
 
-### Noch offen
-- ~~T-23.8: Tests für volume3d.py~~ — ✅ durch T-94 abgedeckt (`tests/unit/test_volume3d.py`, 5 Tests; Nov 13, 2026)
-- Mouse-Wheel-Scrolling über Bilder — ⚠️ Backlog (Nov 13, 2026), UX-Polish zusammen mit T-87
-- ~~T-61: parallelproj Dependency~~ — ✅ Done by design (Nov 13, 2026): conda-only, verbindlich dokumentiert (`AGENTS.md`, `environment.yml`)
-- ~~T-104: Helix-FP-Verifikation und Doku-Sync~~ — ✅ Done (Nov 17, 2026): 5 Helix-Tests, `docs/geometry.md` Helix-Sektion, Test-Bar 356
+### Still open
+- ~~T-23.8: Tests for volume3d.py~~ — ✅ covered by T-94 (`tests/unit/test_volume3d.py`, 5 tests; Nov 13, 2026)
+- Mouse-wheel scrolling over images — ⚠️ Backlog (Nov 13, 2026), UX polish together with T-87
+- ~~T-61: parallelproj dependency~~ — ✅ Done by design (Nov 13, 2026): conda-only, documented as mandatory (`AGENTS.md`, `environment.yml`)
+- ~~T-104: helical FP verification and docs sync~~ — ✅ Done (Nov 17, 2026): 5 helical tests, `docs/geometry.md` helical section, test bar 356
 
 ## Implementation Notes
 
@@ -1205,7 +1205,7 @@ brainstorm → spec → plan).
 | Feature | Description |
 |---------|-------------|
 | Render Mode | Iso-Surface (Plotly). PyVista shelved — see T-82 |
-| Geometry Overlay | „Show projections" checkbox in the 3D options, plus „Trajectory Downsample"; the scan's projection count lives in the Geometry tab and also drives the forward projection |
+| Geometry Overlay | "Show projections" checkbox in the 3D options, plus "Trajectory Downsample"; the scan's projection count lives in the Geometry tab and also drives the forward projection |
 | Opacity Controls | Volume Opacity (0.1-1.0), Surface Opacity (0.1-1.0) |
 | Camera Presets | iso, front, back, left, right, top, bottom |
 | Source/Detector | Auto or manual positioning |
@@ -1254,15 +1254,15 @@ python -m streamlit run src/visualization/app.py --server.headless true --server
 python -m pytest tests/ -v
 ```
 
-## Risiken
+## Risks
 
-| Risiko | Gegenmaßnahme |
+| Risk | Countermeasure |
 |---|---|
-| DUA-Verstoß | T-03 Guards, T-42 Hinweis, Phantom im Image |
-| Daten in Git-Historie | T-02 vor erstem Push |
-| MPR verzerrt bei anisotropem Spacing | T-14 Spacing-basierte Aspect-Ratio + Test |
-| Normalisierte `.npy` schleichen sich ein | T-12 `assert_hu` bricht ab |
-| MPR-Stapel läuft in schmaler Spalte über | T-86: `use_column_width=True` statt Pixel-Cap; 1:2-Verhältnis hält den Stapel bei 700 px |
-| `VIEWER_HEIGHT_PX` zu hoch → 3D unter dem Fold | T-86: 700 px + `SCENE_DOMAIN_Y = [0.2, 1]` |
-| Zeitplan reißt | T-23 ist explizit optional |
+| DUA violation | T-03 guards, T-42 note, phantom in the image |
+| Data in Git history | T-02 before first push |
+| MPR distorted with anisotropic spacing | T-14 spacing-based aspect ratio + test |
+| Normalized `.npy` files sneak in | T-12 `assert_hu` aborts |
+| MPR stack overflows in a narrow column | T-86: `use_column_width=True` instead of a pixel cap; 1:2 ratio keeps the stack at 700 px |
+| `VIEWER_HEIGHT_PX` too high → 3D below the fold | T-86: 700 px + `SCENE_DOMAIN_Y = [0.2, 1]` |
+| Schedule slips | T-23 is explicitly optional |
 

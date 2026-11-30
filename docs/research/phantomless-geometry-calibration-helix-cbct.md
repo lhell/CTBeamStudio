@@ -1,158 +1,158 @@
-# Zusammenfassung: Phantomlose geometrische Kalibrierung von Helix-CBCT
+# Summary: Phantomless Geometric Calibration of Helical CBCT
 
-## 1. Ausgangslage und Zielsetzung
+## 1. Initial Situation and Objectives
 
-Untersucht werden soll eine phantomlose geometrische Kalibrierung eines Cone-Beam-CT-Systems (CBCT) mit Helixtrajektorie.
+The aim is to investigate phantomless geometric calibration of a cone-beam CT system (CBCT) with a helical trajectory.
 
-Die verfügbaren Rohdaten bestehen aus einem 3D-Projektionsdatensatz mit den Dimensionen:
+The available raw data consist of a 3D projection dataset with the dimensions:
 
-- Projektionswinkel bzw. Aufnahmeindex
-- Detektorhöhe
-- Detektorbreite
+- Projection angle or acquisition index
+- Detector height
+- Detector width
 
-Das Ziel ist, die statischen geometrischen Detektorparameter zu bestimmen, sodass simulierte Projektionen möglichst gut mit den gemessenen Projektionen übereinstimmen. Die korrigierte Geometrie soll anschließend für eine iterative Rekonstruktion verwendet werden.
+The goal is to determine the static geometric detector parameters so that simulated projections match the measured projections as closely as possible. The corrected geometry is then to be used for an iterative reconstruction.
 
-Wichtig ist die Abgrenzung: Es geht zunächst nicht um die Schätzung periodischer oder aufnahmeabhängiger Bewegungen des Detektors, sondern um eine konstante geometrische Fehlstellung über den gesamten Scan.
+An important distinction: the initial focus is not on estimating periodic or acquisition-dependent detector motions, but on a constant geometric misalignment over the entire scan.
 
-Ein wesentliches Ziel ist außerdem, die Kalibrierung möglichst direkt im Projektionsraum durchzuführen, ohne zuvor ein vollständiges 3D-Volumen rekonstruieren zu müssen.
+Another key goal is to perform the calibration as directly as possible in projection space, without first having to reconstruct a full 3D volume.
 
-## 2. Grundidee der vorgeschlagenen Methode
+## 2. Basic Idea of the Proposed Method
 
-Die Kalibrierung soll auf automatisch erkannten Bildmerkmalen in den Projektionen beruhen:
+The calibration is to be based on automatically detected image features in the projections:
 
-- Kanten und Linien
-- markante Punkte und Strukturen
-- gegebenenfalls wiedererkennbare Merkmale über mehrere Projektionen hinweg
+- Edges and lines
+- Distinctive points and structures
+- Where applicable, recognizable features across multiple projections
 
-Diese Merkmale werden über verschiedene Projektionswinkel hinweg verfolgt. Aus ihren Positionen auf dem Detektor lässt sich auf die zugrunde liegende Geometrie schließen.
+These features are tracked across different projection angles. Their positions on the detector allow conclusions to be drawn about the underlying geometry.
 
-Die zentrale Idee ist eine gemeinsame Optimierung aus:
+The central idea is a joint optimization of:
 
-1. statischer Detektorgeometrie,
-2. unbekannten 3D-Positionen der erkannten Merkmale,
-3. Abweichungen zwischen gemessenen und vorhergesagten Detektorpositionen.
+1. static detector geometry,
+2. unknown 3D positions of the detected features,
+3. deviations between measured and predicted detector positions.
 
-Das entspricht konzeptionell einer Bundle-Adjustment-Optimierung, wie sie auch aus der Photogrammetrie und Structure-from-Motion bekannt ist.
+Conceptually, this corresponds to a bundle adjustment optimization, as known from photogrammetry and structure-from-motion.
 
-## 3. Mathematische Formulierung
+## 3. Mathematical Formulation
 
-Für einen unbekannten 3D-Merkmalspunkt \(X_i\) und seine gemessene Detektorposition \(m_{ij}=(u_{ij},v_{ij})\) in Projektion \(j\) wird eine Projektionsfunktion definiert:
+For an unknown 3D feature point \(X_i\) and its measured detector position \(m_{ij}=(u_{ij},v_{ij})\) in projection \(j\), a projection function is defined:
 
 \[ \hat m_{ij}=\Pi(X_i,\beta_j,\theta) \]
 
-Dabei sind:
+where:
 
-- \(X_i\): unbekannte 3D-Position des Merkmals
-- \(\beta_j\): bekannte oder nominale Scanpose der jeweiligen Projektion
-- \(\theta\): gesuchte statische Detektorgeometrie
-- \(\Pi\): Projektionsmodell des CBCT-Systems
+- \(X_i\): unknown 3D position of the feature
+- \(\beta_j\): known or nominal scan pose of the respective projection
+- \(\theta\): static detector geometry to be determined
+- \(\Pi\): projection model of the CBCT system
 
-Die Optimierung lautet:
+The optimization is:
 
 \[ \min_{\theta,X_i} \sum_{i,j} w_{ij} \left\| m_{ij}-\Pi(X_i,\beta_j,\theta) \right\|^2 + \lambda Q(\theta) \]
 
-Der erste Term minimiert den Reprojektionsfehler. Der zweite Term \(Q(\theta)\) enthält physikalische Nebenbedingungen oder Regularisierungen, beispielsweise plausible Grenzen für Detektorverschiebungen und -rotationen.
+The first term minimizes the reprojection error. The second term \(Q(\theta)\) contains physical constraints or regularizations, for example plausible bounds for detector translations and rotations.
 
-### Alternative für Kanten
+### Alternative for Edges
 
-Statt ausschließlich einzelne Punkte zu verfolgen, können auch Kanteninformationen genutzt werden.
+Instead of tracking only individual points, edge information can also be used.
 
-Dazu wird aus jeder Projektion eine Kantenkarte \(E_j\) und eine zugehörige Distanztransformation \(D_j\) erzeugt. Der Fehler eines vorhergesagten Merkmals lässt sich dann über seinen Abstand zur nächsten Kante bewerten:
+To this end, an edge map \(E_j\) and an associated distance transform \(D_j\) are generated from each projection. The error of a predicted feature can then be assessed via its distance to the nearest edge:
 
 \[ E_{\mathrm{edge}}= \sum_{i,j}w_{ij} D_j\left(\Pi(X_i,\beta_j,\theta)\right)^2 \]
 
-Das erlaubt eine Optimierung auch dann, wenn keine zuverlässige punktweise Zuordnung zwischen Projektionen möglich ist.
+This allows optimization even when no reliable point-wise correspondence between projections is possible.
 
-Allerdings können reine Kantenabstände mehrdeutig sein. Eine robuste Methode sollte deshalb möglichst Kantenorientierungen, lokale Bildmerkmale und gegebenenfalls Punktkorrespondenzen kombinieren.
+However, pure edge distances can be ambiguous. A robust method should therefore combine edge orientations, local image features and, where applicable, point correspondences.
 
-### Mögliche hybride Zielfunktion
+### Possible Hybrid Objective Function
 
 \[ E(\theta)= \lambda_1 E_{\mathrm{tracks}} +\lambda_2 E_{\mathrm{edges}} +\lambda_3 E_{\mathrm{DCC}} +\lambda_4 E_{\mathrm{prior}} \]
 
-Damit könnten Featuretracks, Kanten, Helix-Projektionskonsistenz und physikalische Vorinformationen gemeinsam berücksichtigt werden.
+This could take feature tracks, edges, helical projection consistency and physical prior information into account jointly.
 
-## 4. Zu schätzende Geometrieparameter
+## 4. Geometry Parameters to Be Estimated
 
-Die statische Detektorgeometrie kann zunächst durch folgende Parameter beschrieben werden:
+The static detector geometry can initially be described by the following parameters:
 
-| Parameter      | Bedeutung                                 |
-| -------------- | ----------------------------------------- |
-| \(\Delta u\)   | Detektorverschiebung horizontal           |
-| \(\Delta v\)   | Detektorverschiebung vertikal             |
-| \(\rho\)       | Rotation innerhalb der Detektorebene      |
-| \(\alpha\)     | Detektorneigung um eine Achse             |
-| \(\gamma\)     | Detektorneigung um die zweite Achse       |
-| \(\Delta n\)   | Verschiebung entlang der Detektornormalen |
+| Parameter      | Meaning                                 |
+| -------------- | --------------------------------------- |
+| \(\Delta u\)   | horizontal detector shift               |
+| \(\Delta v\)   | vertical detector shift                 |
+| \(\rho\)       | rotation within the detector plane      |
+| \(\alpha\)     | detector tilt about one axis             |
+| \(\gamma\)     | detector tilt about the second axis      |
+| \(\Delta n\)   | shift along the detector normal          |
 
-Nicht alle Parameter sind zwangsläufig unabhängig bestimmbar. Beispielsweise können Detektorverschiebungen mit der Objektposition oder der Rotationsachse gekoppelt sein. Eine Verschiebung entlang der Detektornormalen kann wiederum mit dem Abstand zwischen Quelle und Detektor sowie der Vergrößerung zusammenhängen.
+Not all parameters are necessarily independently determinable. For example, detector shifts may be coupled with the object position or the rotation axis. A shift along the detector normal, in turn, may be related to the source-to-detector distance and the magnification.
 
-Empfohlene Vorgehensweise:
+Recommended procedure:
 
-1. Zunächst \(\Delta u,\Delta v,\rho\) schätzen.
-2. Anschließend die Detektorneigungen \(\alpha,\gamma\) ergänzen.
-3. Erst danach testen, ob \(\Delta n\) aus den vorhandenen Daten zuverlässig identifizierbar ist.
+1. First estimate \(\Delta u,\Delta v,\rho\).
+2. Then add the detector tilts \(\alpha,\gamma\).
+3. Only then test whether \(\Delta n\) can be reliably identified from the available data.
 
-Die nominale Quelltrajektorie, die Rotationswinkel, der Helixvorschub und die übrigen bekannten Systemparameter sollten dabei möglichst festgehalten oder explizit regularisiert werden.
+The nominal source trajectory, the rotation angles, the helical table feed and the other known system parameters should be kept fixed or explicitly regularized wherever possible.
 
-## 5. Besonderheiten der Helixtrajektorie
+## 5. Particularities of the Helical Trajectory
 
-Die Helixtrajektorie ist für die Kalibrierung interessant, weil sich die Quelle während der Rotation zusätzlich in axialer Richtung bewegt.
+The helical trajectory is interesting for calibration because the source additionally moves in the axial direction during the rotation.
 
-Das kann zusätzliche geometrische Information liefern und die Identifizierbarkeit bestimmter Parameter verbessern. Es muss jedoch experimentell überprüft werden, welche Parameter tatsächlich unabhängig geschätzt werden können.
+This can provide additional geometric information and improve the identifiability of certain parameters. However, it must be verified experimentally which parameters can actually be estimated independently.
 
-Besonders relevant sind hier die sogenannten Data-Consistency-Conditions (DCC) für Helix-CBCT. Diese beschreiben mathematische Konsistenzbedingungen zwischen unterschiedlichen Projektionen und können als zusätzliche Optimierungsbedingungen eingesetzt werden.
+Of particular relevance here are the so-called data consistency conditions (DCC) for helical CBCT. These describe mathematical consistency conditions between different projections and can be used as additional optimization constraints.
 
-DCC können helfen, eine geometrisch plausible Lösung zu finden, ersetzen aber nicht automatisch die merkmalsbasierte Schätzung der Detektorpose.
+DCC can help find a geometrically plausible solution, but they do not automatically replace the feature-based estimation of the detector pose.
 
-## 6. Vorgeschlagener Arbeitsablauf
+## 6. Proposed Workflow
 
-1. **Nominale Geometrie festlegen**
-   
-   Vorhandene Systemparameter, Quelltrajektorie, Detektorabmessungen, Pixelgröße und Helixvorschub definieren.
+1. **Define the nominal geometry**
+    
+   Define the existing system parameters, source trajectory, detector dimensions, pixel size and helical table feed.
 
-2. **Projektionsdaten vorbereiten**
-   
-   Falls erforderlich Dark- und Flatfield-Korrektur durchführen, fehlerhafte Pixel behandeln und geeignete Projektionsdaten erzeugen. Für erste Versuche können logarithmierte, korrigierte Projektionen verwendet werden.
+2. **Prepare the projection data**
+    
+   If required, perform dark- and flat-field correction, handle defective pixels and generate suitable projection data. For initial experiments, logarithmized, corrected projections can be used.
 
-3. **Merkmale extrahieren**
-   
-   Kanten, markante Punkte und Linien in den einzelnen Projektionen automatisch erkennen.
+3. **Extract features**
+    
+   Automatically detect edges, distinctive points and lines in each projection.
 
-4. **Merkmale über Projektionen verknüpfen**
-   
-   Wiedererkennbare Merkmale über mehrere Winkel hinweg verfolgen und Zuverlässigkeitsgewichte bestimmen.
+4. **Link features across projections**
+    
+   Track recognizable features across multiple angles and determine reliability weights.
 
-5. **Geometrie optimieren**
-   
-   Statische Detektorparameter und unbekannte 3D-Merkmalspositionen gemeinsam anhand des Reprojektionsfehlers schätzen.
+5. **Optimize the geometry**
+    
+   Estimate the static detector parameters and unknown 3D feature positions jointly from the reprojection error.
 
-6. **Ergebnis validieren**
-   
-   Reprojektionsfehler, geometrische Plausibilität und die Übereinstimmung in nicht zur Optimierung verwendeten Projektionen prüfen.
+6. **Validate the result**
+    
+   Check the reprojection error, geometric plausibility and agreement in projections not used for the optimization.
 
-7. **Iterative Rekonstruktion durchführen**
-   
-   Die geschätzte Geometrie für die Vorwärtsprojektion und iterative Rekonstruktion verwenden.
+7. **Perform iterative reconstruction**
+    
+   Use the estimated geometry for forward projection and iterative reconstruction.
 
-8. **Optional alternierend verfeinern**
-   
-   Bei Bedarf Geometrie und Volumen abwechselnd optimieren, um die Übereinstimmung zwischen simulierten und gemessenen Projektionen weiter zu verbessern.
+8. **Optional alternating refinement**
+    
+   If needed, optimize geometry and volume alternately to further improve the agreement between simulated and measured projections.
 
-Ein wichtiger methodischer Punkt: Wenn Objekt und Geometrie gleichzeitig optimiert werden, können sie sich gegenseitig kompensieren. Deshalb sind geeignete Nebenbedingungen, Referenzkoordinaten und physikalische Priors notwendig.
+An important methodological point: if the object and the geometry are optimized simultaneously, they can compensate for each other. Suitable constraints, reference coordinates and physical priors are therefore necessary.
 
-## 7. Relevante wissenschaftliche Arbeiten
+## 7. Relevant Scientific Work
 
-| Paper | Essenz und Eignung |
-|-------|-------------------|
-| Sawall, Knaup & Kachelrieß (2012) – A robust geometry estimation method for spiral, sequential and circular cone-beam micro-CT | Schätzt die Geometrie aus der projizierten Bahn einer einzelnen Metallkugel, auch für Spiral-CT. Ohne dediziertes Kalibrierphantom, aber mit künstlichem Marker. Der direkteste Vorläufer für eine merkmalsbasierte Helix-Kalibrierung. |
-| Panetta et al. (2008) – An optimization-based method for geometrical calibration in cone-beam CT without dedicated phantoms | Phantomlose geometrische Kalibrierung anhand allgemeiner Projektionsdaten und einer Optimierungszielfunktion. Grundlegende Referenz für die phantomlose Kalibrierung. |
-| Lesaint et al. (2017) – Calibration for Circular Cone-Beam CT Based on Consistency Conditions | Nutzt Projektionskonsistenzbedingungen für eine phantomlose Kalibrierung bei Kreisbahnen. Methodisch interessant als Grundlage für zusätzliche Konsistenzterme. |
-| Mouchet et al. (2023) – Cone-Beam Pair-Wise Data Consistency Conditions in Helical CT | Entwickelt paarweise DCC für Helix-CT. Besonders relevant für die mathematische Beschreibung von Projektionskonsistenz und als mögliche Regularisierung. |
-| Stayman et al. (2024) – Fully automatic online geometric calibration for non-circular cone-beam CT orbits using fiducials with unknown placement | Schätzt Geometrie und unbekannte Fiduzialpositionen gemeinsam. Relevant für die gemeinsame Optimierung von Geometrie und unbekannten 3D-Punkten, benötigt aber weiterhin Marker. |
-| Phantom-Free Geometric Refinement for Industrial CBCT Using Physical Constraints and a Normalized Low-Rank Projection Prior (2026) | Phantomlose Verfeinerung mit Projektionsmerkmalen, physikalischen Grenzen und Low-Rank-Projektionsprior. Sehr aktueller Vergleichsansatz. |
-| Shim et al. (2026) – Self-Operating Geometry Calibration for Cone-Beam Computed Tomography Using Brute-Force Search | Phantomlose Schätzung von Detektorverschiebungen und In-Plane-Rotation durch mehrstufige Suche und Bildähnlichkeitsoptimierung. |
+| Paper | Essence and Suitability |
+|-------|-------------------------|
+| Sawall, Knaup & Kachelrieß (2012) – A robust geometry estimation method for spiral, sequential and circular cone-beam micro-CT | Estimates the geometry from the projected trajectory of a single metal sphere, also for spiral CT. No dedicated calibration phantom, but an artificial marker. The most direct precursor to feature-based helical calibration. |
+| Panetta et al. (2008) – An optimization-based method for geometrical calibration in cone-beam CT without dedicated phantoms | Phantomless geometric calibration based on general projection data and an optimization objective. Fundamental reference for phantomless calibration. |
+| Lesaint et al. (2017) – Calibration for Circular Cone-Beam CT Based on Consistency Conditions | Uses projection consistency conditions for phantomless calibration with circular trajectories. Methodologically interesting as a basis for additional consistency terms. |
+| Mouchet et al. (2023) – Cone-Beam Pair-Wise Data Consistency Conditions in Helical CT | Develops pairwise DCC for helical CT. Particularly relevant for the mathematical description of projection consistency and as a possible regularization. |
+| Stayman et al. (2024) – Fully automatic online geometric calibration for non-circular cone-beam CT orbits using fiducials with unknown placement | Estimates geometry and unknown fiducial positions jointly. Relevant for joint optimization of geometry and unknown 3D points, but still requires markers. |
+| Phantom-Free Geometric Refinement for Industrial CBCT Using Physical Constraints and a Normalized Low-Rank Projection Prior (2026) | Phantomless refinement using projection features, physical bounds and a low-rank projection prior. A very recent comparative approach. |
+| Shim et al. (2026) – Self-Operating Geometry Calibration for Cone-Beam Computed Tomography Using Brute-Force Search | Phantomless estimation of detector shifts and in-plane rotation through multi-stage search and image similarity optimization. |
 
-### Literatur-Links
+### Literature Links
 
 - Sawall et al. 2012: https://pubmed.ncbi.nlm.nih.gov/22957606/
 - Panetta et al. 2008: https://pubmed.ncbi.nlm.nih.gov/18583729/
@@ -164,29 +164,29 @@ Ein wichtiger methodischer Punkt: Wenn Objekt und Geometrie gleichzeitig optimie
 - parallelproj FBP example: https://parallelproj.readthedocs.io/en/v1.9.1/auto_examples/05_algorithms/05_run_fbp.html
 - ASTRA FDK CUDA: https://github.com/astra-toolbox/astra-toolbox/blob/master/cuda/3d/fdk.cu
 
-## 11. Implementierungsdetails (FDK/Rekonstruktion)
+## 11. Implementation Details (FDK/Reconstruction)
 
-### Ver verfügbare Bibliotheken
+### Available Libraries
 
-| Bibliothek | FDK | FBP | GPU | CT-Fokus |
+| Library | FDK | FBP | GPU | CT focus |
 |------------|-----|-----|-----|----------|
-| **parallelproj** | ❌ (nur 2D) | ✅ (2D) | ✅ CUDA (25-68x) | PET/SPECT |
+| **parallelproj** | ❌ (2D only) | ✅ (2D) | ✅ CUDA (25-68x) | PET/SPECT |
 | **ASTRA** | ✅ (CUDA) | ✅ | ✅ | CBCT |
-| **TomoPy** | ✅ | ✅ | ✅ | Synchrotron-CT |
+| **TomoPy** | ✅ | ✅ | ✅ | Synchrotron CT |
 
-### ASTRA FDK Schritte (aus fdk.cu)
+### ASTRA FDK Steps (from fdk.cu)
 
 ```c++
 // 1. PRE-WEIGHTING
 float fW = fCentralRayLength * (M_PI / 2.0f) / n_angles;
 float weight = fW / fRayLength;  // cos(θ) / r
-
-// Parker weighting für short-scan (< 360°)
+ 
+// Parker weighting for short-scan (< 360°)
 if (fBeta <= 2.0f*(fCentralFanAngle + fGamma)) {
     weight = sin²(π/4 * β / (fan_angle + γ));
 }
 
-// 2. FILTER (FFT-basiert)
+// 2. FILTER (FFT-based)
 cufftPlan1d(planF, padded_det, CUFFT_R2C, n_angles);
 cufftExecR2C(forward FFT);
 apply_filter_in_frequency_domain();  // Ram-Lak, Shepp-Logan, etc.
@@ -196,7 +196,7 @@ cufftExecC2R(inverse FFT);
 ConeBP(volume, projections);
 ```
 
-### Filter-Typen (ASTRA)
+### Filter Types (ASTRA)
 
 - `ram-lak` (Ramp filter)
 - `shepp-logan`
@@ -204,76 +204,76 @@ ConeBP(volume, projections);
 - `hamming`
 - `hann`
 
-### Für Helix-FDK zusätzlich
+### Additional Items for Helical FDK
 
 - Tam-Danielsson windowing
-- z-Filtering für redundante Daten
+- z-filtering for redundant data
 
-## 12. Implementation-Planung
+## 12. Implementation Planning
 
-### Phase A: Grundlagen
+### Phase A: Fundamentals
 
-1. [ ] Projektionsdaten laden (DICOM, Raw)
-2. [ ] Geometrie-Modell definieren (Source, Detector, Winkel)
-3. [ ] Forward-Projection mit parallelproj/ASTRA testen
+1. [ ] Load projection data (DICOM, raw)
+2. [ ] Define the geometry model (source, detector, angles)
+3. [ ] Test forward projection with parallelproj/ASTRA
 
-### Phase B: FDK Implementierung
+### Phase B: FDK Implementation
 
-4. [ ] Pre-Weighting implementieren
-5. [ ] FFT-basierte Filter (Ram-Lak)
-6. [ ] Back-Projection (Cone-beam)
+4. [ ] Implement pre-weighting
+5. [ ] FFT-based filtering (Ram-Lak)
+6. [ ] Back-projection (cone-beam)
 7. [ ] Short-scan Parker weighting
 
-### Phase C: Geometrie-Kalibrierung
+### Phase C: Geometry Calibration
 
-8. [ ] Merkmalsextraktion (Kanten, Features)
-9. [ ] Feature-Tracking über Projektionen
-10. [ ] Bundle Adjustment: Geometrie + 3D-Punkte
-11. [ ] Optimierung mit scipy.optimize
+8. [ ] Feature extraction (edges, features)
+9. [ ] Feature tracking across projections
+10. [ ] Bundle adjustment: geometry + 3D points
+11. [ ] Optimization with scipy.optimize
 
-### Phase D: Validierung
+### Phase D: Validation
 
-12. [ ] Reprojektionsfehler messen
-13. [ ] Rekonstruktion mit geschätzter vs. nominaler Geometrie vergleichen
-14. [ ] Optional: iterative Refinement
+12. [ ] Measure reprojection error
+13. [ ] Compare reconstruction with estimated vs. nominal geometry
+14. [ ] Optional: iterative refinement
 - Mouchet et al. 2023: https://pubmed.ncbi.nlm.nih.gov/37053055/
 - Stayman et al. 2024: https://pmc.ncbi.nlm.nih.gov/articles/PMC11963847/
 - Phantom-Free Geometric Refinement 2026: https://pmc.ncbi.nlm.nih.gov/articles/PMC13517192/
 - Shim et al. 2026: https://eurekamag.com/research/104/262/104262982.php
 
-## 8. Forschungsansatz und mögliche Forschungslücke
+## 8. Research Approach and Possible Research Gap
 
-Die Literatur zeigt, dass phantomlose Geometriekalibrierung, Feature-basierte Geometrieschätzung und Projektionskonsistenz bereits untersucht wurden.
+The literature shows that phantomless geometry calibration, feature-based geometry estimation and projection consistency have already been investigated.
 
-Die Kombination der folgenden Eigenschaften erscheint jedoch als interessanter Ansatz:
+However, the combination of the following properties appears to be an interesting approach:
 
-- Helix-CBCT-Daten
-- automatisch extrahierte natürliche Kanten und Featuretracks statt dedizierter Metallmarker
-- ausschließlich statische Detektorpose als gesuchte Geometrie
-- gemeinsame Optimierung von Detektorpose und unbekannten 3D-Merkmalspunkten
-- keine vorherige vollständige 3D-Rekonstruktion
-- Verwendung der geschätzten Geometrie für iterative Rekonstruktion
+- helical CBCT data
+- automatically extracted natural edges and feature tracks instead of dedicated metal markers
+- static detector pose only as the geometry to be determined
+- joint optimization of detector pose and unknown 3D feature points
+- no prior full 3D reconstruction
+- use of the estimated geometry for iterative reconstruction
 
-Die Forschungslücke sollte nicht als gesichert oder vollständig neuartig dargestellt werden, bevor eine systematische Literaturrecherche erfolgt ist. Insbesondere Sawall et al. (2012) sind ein wichtiger Vorläufer, weil dort bereits eine Geometrieschätzung aus einer projizierten Featuretrajektorie durchgeführt wird.
+The research gap should not be presented as established or entirely novel before a systematic literature review has been performed. In particular, Sawall et al. (2012) are an important precursor, since geometry estimation from a projected feature trajectory is already carried out there.
 
-## 9. Möglicher Arbeitstitel und Forschungsfrage
+## 9. Possible Working Title and Research Question
 
-**Arbeitstitel:**
+**Working title:**
 
 Feature-Based Phantomless Detector Geometry Calibration for Helical Cone-Beam CT Without Full Volume Reconstruction
 
-**Zentrale Forschungsfrage:**
+**Central research question:**
 
-Kann die statische Detektorgeometrie eines Helix-CBCT-Systems allein anhand automatisch extrahierter Kanten und Featuretrajektorien im Projektionsraum zuverlässig geschätzt werden, ohne zuvor ein vollständiges 3D-Volumen zu rekonstruieren?
+Can the static detector geometry of a helical CBCT system be reliably estimated solely from automatically extracted edges and feature trajectories in projection space, without first reconstructing a full 3D volume?
 
-**Mögliche wissenschaftliche Beiträge:**
+**Possible scientific contributions:**
 
-1. Entwicklung einer automatischen Methode zur Extraktion und Verknüpfung natürlicher Bildmerkmale über Helixprojektionen.
-2. Entwicklung einer gemeinsamen Optimierung zur Schätzung der statischen Detektorpose und der unbekannten 3D-Merkmalspositionen.
-3. Untersuchung der Identifizierbarkeit der einzelnen Geometrieparameter und Vergleich mit DCC-basierten sowie vollständigen volumenbasierten Kalibrierungsverfahren.
+1. Development of an automatic method for extracting and linking natural image features across helical projections.
+2. Development of a joint optimization for estimating the static detector pose and the unknown 3D feature positions.
+3. Investigation of the identifiability of the individual geometry parameters and comparison with DCC-based and full volume-based calibration methods.
 
-## 10. Wichtigste Schlussfolgerung
+## 10. Main Conclusion
 
-Der vielversprechendste Ansatz ist eine projektionsbasierte, merkmalsgestützte Optimierung nach dem Prinzip des Bundle Adjustments, ergänzt durch Helix-DCC und physikalische Nebenbedingungen.
+The most promising approach is a projection-based, feature-supported optimization following the principle of bundle adjustment, supplemented by helical DCC and physical constraints.
 
-Damit könnte die statische Detektorgeometrie ohne vollständige Volumenrekonstruktion geschätzt werden. Der zentrale technische und wissenschaftliche Knackpunkt wird sein, natürliche Merkmale über die Projektionen zuzuordnen und nachzuweisen, welche statischen Geometrieparameter aus diesen Daten tatsächlich eindeutig bestimmbar sind.
+This could allow the static detector geometry to be estimated without a full volume reconstruction. The central technical and scientific sticking point will be assigning natural features across the projections and demonstrating which static geometry parameters can actually be determined uniquely from these data.

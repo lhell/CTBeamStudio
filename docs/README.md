@@ -20,7 +20,7 @@ only, so completion markers cannot drift here.
 | File | Purpose |
 |------|---------|
 | [`README.md`](README.md) | This index |
-| [`plan.md`](plan.md) | Implementation plan and task ledger (German) |
+| [`plan.md`](plan.md) | Implementation plan and task ledger (English) |
 | [`codebase-overview.md`](codebase-overview.md) | Module map: backend API, UI modules, test suite, local launchers |
 | [`actions.md`](actions.md) | Per-session FIFO queue for long-running UI actions |
 | [`data.md`](data.md) | AAPM Challenge data access and citation duties |

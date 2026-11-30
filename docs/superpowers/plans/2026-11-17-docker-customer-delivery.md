@@ -130,9 +130,9 @@ GHCR on `main` and on tags. Until then the customer path is the tarball.
 
 | Risk | Mitigation |
 |---|---|
-| micromamba URL oder conda-Solver ändert sich | `latest` ist ungepinnt; bei Bedarf auf feste Version pinnen |
-| torch-CPU-Wheel erwartet `libgomp1` | im `full`-Target installiert |
-| conda-Env-NumPy vs. Wheel-NumPy | absichtlich ein einziges Python im Image (kein `PYTHONPATH`-Mischen) |
-| Named volume `/app/data` root-owned | `/app/data` wird im Image angelegt und `appuser` gehört |
-| Windows-Dateifreigabe fehlt in Docker Desktop | Settings → Resources → File sharing |
-| Image > 1.6 GB per Tarball | alternativ GHCR (T-105) |
+| micromamba URL or conda solver changes | `latest` is unpinned; pin to a fixed version if needed |
+| torch CPU wheel expects `libgomp1` | installed in the `full` target |
+| conda-env NumPy vs. wheel NumPy | deliberately a single Python in the image (no `PYTHONPATH` mixing) |
+| Named volume `/app/data` root-owned | `/app/data` is created in the image and belongs to `appuser` |
+| Windows file sharing missing in Docker Desktop | Settings → Resources → File sharing |
+| Image > 1.6 GB as a tarball | GHCR as an alternative (T-105) |

@@ -72,13 +72,13 @@ tests/
 
 ## Installation
 
-**WICHTIG:** parallelproj kann NICHT mit pip installiert werden! Es muss über **conda-forge** installiert werden.
+**IMPORTANT:** parallelproj cannot be installed with pip! It must be installed via **conda-forge**.
 
-### Option 1: Conda/Mamba (empfohlen)
+### Option 1: Conda/Mamba (recommended)
 
 **CPU-only:**
 ```bash
-# Miniforge herunterladen: https://github.com/conda-forge/miniforge
+# Download Miniforge: https://github.com/conda-forge/miniforge
 mamba create -n ct-viewer python=3.12
 mamba activate ct-viewer
 mamba install -c conda-forge parallelproj "libparallelproj=*=cpu*"
@@ -92,19 +92,19 @@ mamba activate ct-viewer
 mamba install -c conda-forge parallelproj pytorch cuda-toolkit=12.1
 ```
 
-### Option 2: pip für PyTorch, conda für parallelproj
+### Option 2: pip for PyTorch, conda for parallelproj
 
 ```bash
-# PyTorch zuerst (pip)
+# PyTorch first (pip)
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 
-# Dann parallelproj via conda (in gleicher Umgebung)
+# Then parallelproj via conda (in the same environment)
 conda install -c conda-forge parallelproj
 ```
 
 ---
 
-**Fallback:** Wenn parallelproj nicht verfügbar ist, gibt das Modul Zeros zurück mit einer Warning. Dies ist nützlich für Testing ohne Conda-Umgebung.
+**Fallback:** If parallelproj is not available, the module returns zeros with a warning. This is useful for testing without a conda environment.
 - **All angles:** in degrees
 - **All distances:** in mm
 - **Source angle:** 0° = anterior (front of patient), positive = CCW (Z-axis rotation)

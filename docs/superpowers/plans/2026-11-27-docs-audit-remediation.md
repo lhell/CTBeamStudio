@@ -1,6 +1,6 @@
 # Docs Audit Remediation Plan — 2026-11-27
 
-**Status:** in progress — T-13-01 … T-13-07 done (Nov 30, 2026); T-13-08 deliberately deferred; live status in `docs/plan.md`
+**Status:** done — T-13-01 … T-13-08 (Nov 30, 2026); live status in `docs/plan.md`
 **Source:** docs-only audit of 2026-11-27 (F1–F12 / R1–R11, overall C+); local only, not part of the repo
 **Ledger:** `docs/plan.md`, Phase 13 (`T-13-01` … `T-13-08`)
 **Audience:** the external researcher landing on `github.com/lhell/CTBeamStudio`
@@ -34,7 +34,7 @@ T-13-04 because it automates the conventions those two establish.
 
 ## Task catalogue
 
-### T-13-01 — Installationspfad reparieren (P0)
+### T-13-01 — Fix the Installation Path (P0)
 
 - **Files:** `INSTALLATION.md`, `pyproject.toml`
 - **Steps:**
@@ -52,7 +52,7 @@ T-13-04 because it automates the conventions those two establish.
   another line declares broken; `grep -n "T-08-01" INSTALLATION.md` shows no
   pending/wait wording.
 
-### T-13-02 — Testzahl single-sourcen (P1)
+### T-13-02 — Single-Source the Test Count (P1)
 
 - **Files:** `README.md`, `INSTALLATION.md`, `docs/local-environment.md`,
   `AGENTS.md`, `docs/plan.md`
@@ -70,7 +70,7 @@ T-13-04 because it automates the conventions those two establish.
   AGENTS.md GPU sentence matches its CPU baseline; the hard rule exists; the
   header date matches the file's newest entry.
 
-### T-13-03 — Release-Zustand synchronisieren (P1)
+### T-13-03 — Synchronize the Release State (P1)
 
 - **Files:** `docs/versioning.md`, `docs/customer-docker-guide.md`, `README.md`
 - **Steps:**
@@ -84,7 +84,7 @@ T-13-04 because it automates the conventions those two establish.
 - **Acceptance:** no doc claims the release or publish job is missing; the state
   table and README tag agree with `docs/plan.md` T-106.
 
-### T-13-04 — Docs-Index neu bauen (P2)
+### T-13-04 — Rebuild the Docs Index (P2)
 
 - **Files:** `docs/README.md`
 - **Steps:**
@@ -100,7 +100,7 @@ T-13-04 because it automates the conventions those two establish.
 - **Acceptance:** every filename in the index exists on disk with exact spelling;
   every core doc under `docs/` appears; no progress marker contradicts the ledger.
 
-### T-13-05 — Kaputte Referenzen und alte Loader-Pfade (P2)
+### T-13-05 — Broken References and Old Loader Paths (P2)
 
 - **Files:** `docs/issues/4-streamlit-progress-bar.md`,
   `docs/audit-2026-11-13-findings.md`, `docs/issues/slow-dicom-scanning.md`,
@@ -116,7 +116,7 @@ T-13-04 because it automates the conventions those two establish.
   `grep -rn "src/visualization/loaders" docs/` returns nothing outside clearly
   dated historical notes.
 
-### T-13-06 — Orphans, mkdocs-Hinweis, Abdeckungslücken (P3)
+### T-13-06 — Orphans, mkdocs Note, Coverage Gaps (P3)
 
 - **Files:** `docs/README.md`, `INSTALLATION.md`, new overview page(s)
 - **Steps:**
@@ -131,7 +131,7 @@ T-13-04 because it automates the conventions those two establish.
 - **Acceptance:** no orphan docs; grep for mkdocs is consistent with reality;
   each F11 gap has a home.
 
-### T-13-07 — CI-Konsistenzcheck für Docs (P3)
+### T-13-07 — CI Consistency Check for Docs (P3)
 
 - **Files:** `.github/workflows/ci.yml`, new check under `scripts/`
 - **Depends on:** T-13-02, T-13-04
@@ -143,21 +143,22 @@ T-13-04 because it automates the conventions those two establish.
 - **Acceptance:** CI fails on a broken docs link and on a stale duplicate count;
   the next drift incident is caught by CI rather than by an audit.
 
-### T-13-08 — Deutsche Docs nach Englisch (vertagt)
+### T-13-08 — German Docs to English (done)
 
 - **Files:** `docs/plan.md`, `AGENTS.md`, `docs/data.md`,
   `docs/testing-setup-hint.md`, `docs/issues/`, `docs/progress/`, `docs/research/`
-- **Status:** deliberately not executed in the audit and not executed here.
-  Maintainer wants it eventually (R9), but it flips the AGENTS.md convention
-  ("plan.md is German and stays German"). Needs an explicit go-ahead.
-- **Acceptance when picked up:** no German remains in `docs/*.md`; AGENTS.md
+- **Status:** executed 2026-11-30 after the maintainer explicitly approved the
+  translation. The `docs/plan.md` ledger and all dated German docs are now
+  English; `AGENTS.md` conventions were updated. Live status in `docs/plan.md`.
+- **Acceptance:** no German remains in `docs/*.md`; AGENTS.md
   conventions updated; existing T-/D-numbers unchanged (they are permanent).
 
 ## Explicit non-goals
 
 - No code, tests, CI or release changes — this is docs remediation only.
 - No changes to the audit files (the ledger is the single status location).
-- No German→English translation in this round (T-13-08 stays deferred).
+- The German→English translation was a non-goal of the *original* round;
+  T-13-08 was executed separately on explicit maintainer approval (2026-11-30).
 - No commit: stage only files changed by this work, never `git add .` (D-27).
   The working tree already holds unrelated modified tests and untracked files.
 

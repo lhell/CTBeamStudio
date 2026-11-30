@@ -1,34 +1,34 @@
-# Plan Day 01 — Phase 0: Lizenz & Hygiene
+# Plan Day 01 — Phase 0: License & hygiene
 
-**Datum:** Mi, 14.10.2026  
+**Date:** Wed, 14.10.2026  
 **Tasks:** T-01, T-02, T-03, T-04
 
-## Übersicht
+## Overview
 
-| Task | Beschreibung | Abhängigkeiten | Geschätzte Zeit |
+| Task | Description | Dependencies | Estimated time |
 |------|--------------|----------------|-----------------|
-| T-01 | Lizenzdateien erstellen | – | 30 min |
-| T-02 | Git-Historie auf Patientendaten prüfen | – | 15 min |
-| T-03 | Daten-Guards implementieren | T-02 | 45 min |
-| T-04 | Datendokumentation | – | 30 min |
+| T-01 | Create license files | – | 30 min |
+| T-02 | Check Git history for patient data | – | 15 min |
+| T-03 | Implement data guards | T-02 | 45 min |
+| T-04 | Data documentation | – | 30 min |
 
 ---
 
-## T-01 — Lizenzdateien
+## T-01 — License files
 
-### Ziel
-Projekt ist rechtlich veröffentlichbar.
+### Goal
+The project is legally publishable.
 
-### Dateien
+### Files
 - `LICENSE` (MIT License)
 - `NOTICE`
 - `../SECURITY.md`
 
-### Akzeptanzkriterien
-- Alle drei Dateien im Root-Verzeichnis
-- `NOTICE` nennt Fremdlizenzen von: `pydicom`, `numpy`, `streamlit`, `pylibjpeg`
+### Acceptance criteria
+- All three files in the root directory
+- `NOTICE` names the third-party licenses of: `pydicom`, `numpy`, `streamlit`, `pylibjpeg`
 
-### Umsetzung
+### Implementation
 
 #### 1. LICENSE (MIT)
 ```
@@ -120,24 +120,24 @@ Please include the following information:
 
 ---
 
-## T-02 — Git-Historie prüfen
+## T-02 — Check Git history
 
-### Ziel
-Keine Patientendaten oder Secrets in der Git-Historie.
+### Goal
+No patient data or secrets in the Git history.
 
-### Akzeptanzkriterien
+### Acceptance criteria
 ```bash
 git log --all --diff-filter=A --name-only
 ```
-enthält keine:
-- `.dcm` Dateien
-- `.npy` Dateien
-- `.ckpt` Checkpoint-Dateien
-- `.env` Environment-Dateien
+contains no:
+- `.dcm` files
+- `.npy` files
+- `.ckpt` checkpoint files
+- `.env` environment files
 
-### Umsetzung
+### Implementation
 
-#### 1. Prüfen ob Dateien im Repo sind
+#### 1. Check whether files are in the repo
 ```bash
 # Check for binary data files in git history
 git log --all --diff-filter=A --name-only | grep -E '\.(dcm|npy|ckpt)$'
@@ -146,7 +146,7 @@ git log --all --diff-filter=A --name-only | grep -E '\.(dcm|npy|ckpt)$'
 git log --all --diff-filter=A --name-only | grep -E '\.env$'
 ```
 
-#### 2. Falls Dateien gefunden werden: History Rewrite
+#### 2. If files are found: history rewrite
 ```bash
 # Using git filter-branch (older) or git filter-repo (recommended)
 # Install git-filter-repo first: pip install git-filter-repo
@@ -158,35 +158,35 @@ git filter-repo --path '*.dcm' --invert-paths
 git filter-repo --path path/to/sensitive_file.dcm --invert-paths
 ```
 
-#### 3. Verifikation nach Rewrite
+#### 3. Verification after rewrite
 ```bash
-# Force push to update remote (nur nach Absprache!)
+# Force push to update remote (only after coordination!)
 git push --force --all
 git push --force --tags
 ```
 
 ---
 
-## T-03 — Daten-Guards
+## T-03 — Data guards
 
-### Ziel
-Daten können nicht versehentlich veröffentlicht werden.
+### Goal
+Data cannot be published accidentally.
 
-### Dateien
+### Files
 - `../.gitignore`
 - `../.dockerignore`
 - `../Dockerfile`
 - `.github/workflows/ci.yml`
 
-### Akzeptanzkriterien
-CI-Job schlägt fehl, wenn eine Testdatei `test.dcm` getrackt wird.
+### Acceptance criteria
+CI job fails when a test file `test.dcm` is tracked.
 
-### Abhängigkeiten
-- T-02 (Git-Historie muss sauber sein)
+### Dependencies
+- T-02 (Git history must be clean)
 
-### Umsetzung
+### Implementation
 
-#### 1. `../.gitignore` erweitern
+#### 1. Extend `../.gitignore`
 
 ```gitignore
 # CT Data - NEVER commit
@@ -237,7 +237,7 @@ venv/
 .streamlit/secrets.toml
 ```
 
-#### 2. `.dockerignore` erstellen
+#### 2. Create `.dockerignore`
 ```dockerignore
 # Git
 .git
@@ -268,7 +268,7 @@ venv
 Thumbs.db
 ```
 
-#### 3. Dockerfile — Data Guard Erweiterung
+#### 3. Dockerfile — data guard extension
 ```dockerfile
 # Build Guard: Fail if data files exist
 RUN find /app -type f \( -name "*.dcm" -o -name "*.npy" \) && \
@@ -276,7 +276,7 @@ RUN find /app -type f \( -name "*.dcm" -o -name "*.npy" \) && \
     echo "Data guard: OK"
 ```
 
-#### 4. CI Workflow — Data Guard Job
+#### 4. CI workflow — data guard job
 ```yaml
 name: CI
 
@@ -347,69 +347,69 @@ jobs:
 
 ---
 
-## T-04 — Datendokumentation
+## T-04 — Data documentation
 
-### Ziel
-Zugang und Zitierpflicht dokumentiert.
+### Goal
+Access and citation requirements documented.
 
-### Dateien
+### Files
 - `docs/data.md`
 - `CITATION.cff`
 - `configs/datasets/aapm_ldct2016.yaml`
 
-### Akzeptanzkriterien
-- `docs/data.md` beschreibt Registrierungsweg der AAPM-Challenge 2016
-- Enthält die wörtlichen Pflichtzitate
-- Enthält den Satz, dass das Repo keine Daten verteilt
+### Acceptance criteria
+- `docs/data.md` describes the registration process for the AAPM Challenge 2016
+- Contains the exact required citations
+- Contains the statement that the repo does not distribute data
 
-### Umsetzung
+### Implementation
 
-#### 1. `docs/data.md` erstellen
+#### 1. Create `docs/data.md`
 ```markdown
-# Daten-Dokumentation
+# Data documentation
 
 ## AAPM Low-Dose CT Challenge 2016
 
-Dieses Projekt ist für die Verwendung mit Daten der **AAPM Low-Dose CT 
-Challenge 2016** konzipiert. Die Challenge-Daten werden **NICHT** mit 
-diesem Repository verteilt.
+This project is designed for use with data from the **AAPM Low-Dose CT 
+Challenge 2016**. The challenge data is **NOT** distributed with 
+this repository.
 
-### Registrierung und Datenzugang
+### Registration and data access
 
-1. Besuchen Sie die Challenge-Website: https://www.aapm.org/grandchallenge/lowdosect/
-2. Registrieren Sie sich für ein Konto
-3. Akzeptieren Sie die Nutzungsbedingungen (Data Use Agreement)
-4. Laden Sie die Daten herunter
+1. Visit the challenge website: https://www.aapm.org/grandchallenge/lowdosect/
+2. Register for an account
+3. Accept the terms of use (Data Use Agreement)
+4. Download the data
 
-### Pflichtzitate
+### Required citations
 
-Wenn Sie die AAPM-Daten in Ihrer Forschung verwenden, zitieren Sie bitte:
+If you use the AAPM data in your research, please cite:
 
 > The AAPM TG-201 supplementary data on low-dose CT
 > 
 > "Low-dose CT: The phantom database testing a proton therapy treatment planning system"
 > - AAPM Task Group 201
 
-Bitte beachten Sie auch die offiziellen Zitierhinweise auf der Challenge-Website.
+Please also refer to the official citation guidelines on the challenge website.
 
-### Keine Datenweitergabe
+### No data redistribution
 
-**WICHTIG:** Dieses Repository enthält **KEINE** Patientendaten. Die 
-AAPM-Daten dürfen aufgrund des Data Use Agreements nicht weitergegeben werden.
+**IMPORTANT:** This repository contains **NO** patient data. The 
+AAPM data may not be redistributed due to the Data Use Agreement.
 
-Dieses Projekt bietet stattdessen:
-- Ein synthetisches Demo-Phantom für Tests
-- Werkzeuge zum Laden eigener (lizenzierter) DICOM-Daten
-- Unterstützung für selbst heruntergeladene AAPM-Daten
+This project instead offers:
+- A synthetic demo phantom for tests
+- Tools for loading your own (licensed) DICOM data
+- Support for self-downloaded AAPM data
 
-### Eigene DICOM-Daten
+### Your own DICOM data
 
-Sie können Ihre eigenen DICOM-Daten verwenden:
-1. Laden Sie eine DICOM-Serie in die App
-2. Die App erwartet DICOM-Dateien mit gültigen HU-Werten (RescaleSlope/Intercept)
+You can use your own DICOM data:
+1. Load a DICOM series into the app
+2. The app expects DICOM files with valid HU values (RescaleSlope/Intercept)
 ```
 
-#### 2. `CITATION.cff` erstellen
+#### 2. Create `CITATION.cff`
 ```yaml
 cff-version: "1.2.0"
 title: "CTBeamStudio"
@@ -437,7 +437,7 @@ references:
     url: "https://www.aapm.org/grandchallenge/lowdosect/"
 ```
 
-#### 3. `configs/datasets/aapm_ldct2016.yaml` erstellen
+#### 3. Create `configs/datasets/aapm_ldct2016.yaml`
 ```yaml
 # AAPM LDCT Challenge 2016 Dataset Configuration
 # This config documents the expected data format, NOT the data itself
@@ -485,10 +485,10 @@ spacing:
 
 ---
 
-## Zusammenfassung Day 01
+## Summary Day 01
 
-### Erstellte Dateien
-| Datei | Aktion |
+### Created files
+| File | Action |
 |-------|--------|
 | `LICENSE` | Create |
 | `NOTICE` | Create |
@@ -496,14 +496,14 @@ spacing:
 | `docs/data.md` | Create |
 | `CITATION.cff` | Create |
 | `configs/datasets/aapm_ldct2016.yaml` | Create |
-| `.gitignore` | Update (erweitern) |
+| `.gitignore` | Update (extend) |
 | `.dockerignore` | Create |
-| `Dockerfile` | Update (Build Guard hinzufügen) |
+| `Dockerfile` | Update (add build guard) |
 | `.github/workflows/ci.yml` | Create |
 
 ### Git Commands
 ```bash
-# Nach Änderungen
+# After changes
 git add LICENSE NOTICE SECURITY.md docs/data.md CITATION.cff
 git add configs/datasets/aapm_ldct2016.yaml
 git add .gitignore .dockerignore
@@ -511,7 +511,7 @@ git add .github/workflows/ci.yml
 git commit -m "Phase 0: Add license files and data guards (T01-T04)"
 ```
 
-### Nächste Schritte (Day 02)
-- T-10: Volume-Dataclass
+### Next steps (Day 02)
+- T-10: Volume dataclass
 - T-13: Windowing
-- T-11: DICOM-Loader
+- T-11: DICOM loader

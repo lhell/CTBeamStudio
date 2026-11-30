@@ -1,77 +1,77 @@
 # Day 03 Protocol — CTOrientationViewer
-**Datum:** Fr, 16.10.2026  
-**Phase:** Phase 1 — Kern (Tag 3)
+**Date:** Fri, 16.10.2026  
+**Phase:** Phase 1 — Core (day 3)
 
 ---
 
 ## 🎯 Goals
 
-| Task | Beschreibung | Status |
+| Task | Description | Status |
 |------|--------------|--------|
-| T-11 | DICOM-Loader | ✅ |
-| T-12 | NPY-Loader | ✅ |
-| T-20 | Streamlit-App | ✅ |
-| T-22 | Demo-Phantom | ✅ |
-| T-31 | Loader-Tests | ✅ |
+| T-11 | DICOM loader | ✅ |
+| T-12 | NPY loader | ✅ |
+| T-20 | Streamlit app | ✅ |
+| T-22 | Demo phantom | ✅ |
+| T-31 | Loader tests | ✅ |
 
 ---
 
 ## ✅ Completed Tasks
 
-### T-11 — DICOM-Loader
+### T-11 — DICOM loader
 
-**Dateien:**
+**Files:**
 - `src/visualization/loaders/dicom.py`
 - `tests/unit/test_dicom_loader.py`
 
 **Features:**
-- `scan_series(root)` → gruppiert nach SeriesInstanceUID
-- `load_dicom_series(files)` → Volume in HU
-- Sortierung über ImagePositionPatient + ImageOrientationPatient
-- HU-Konvertierung via RescaleSlope/RescaleIntercept
-- Inkonsistentes Spacing (>1%) → ValueError
-- Gantry-Tilt → Warning (kein Abbruch)
-- `classify_dose()` erkennt full/half/quarter dose
-- Auto-Detection: HU vs 1/mm basierend auf dtype und Wertbereich
+- `scan_series(root)` → groups by SeriesInstanceUID
+- `load_dicom_series(files)` → volume in HU
+- Sorting via ImagePositionPatient + ImageOrientationPatient
+- HU conversion via RescaleSlope/RescaleIntercept
+- Inconsistent spacing (>1%) → ValueError
+- Gantry tilt → warning (no abort)
+- `classify_dose()` detects full/half/quarter dose
+- Auto-detection: HU vs 1/mm based on dtype and value range
 
-### T-12 — NPY-Loader
+### T-12 — NPY loader
 
-**Dateien:**
+**Files:**
 - `src/visualization/loaders/npy.py`
-- `tests/unit/test_npy_loader.py` (22 Tests)
+- `tests/unit/test_npy_loader.py` (22 tests)
 
 **Features:**
-- `load_npy(path)` — lädt einzelne .npy (2D oder 3D)
-- `scan_npy_folder(root)` — findet .npy Dateien, sortiert numerisch
-- `load_npy_series(files)` — stackt mehrere 2D/3D Dateien
-- Auto-Detection: HU vs 1/mm basierend auf dtype und Wertbereich
-- dtype-Erhaltung für HU (slope=1, intercept=-1024) und Identity (slope=1, intercept=0)
-- Optionale `unit` und `spacing` Parameter
+- `load_npy(path)` — loads a single .npy (2D or 3D)
+- `scan_npy_folder(root)` — finds .npy files, sorts numerically
+- `load_npy_series(files)` — stacks multiple 2D/3D files
+- Auto-detection: HU vs 1/mm based on dtype and value range
+- dtype preservation for HU (slope=1, intercept=-1024) and identity (slope=1, intercept=0)
+- Optional `unit` and `spacing` parameters
 
 **Tests:**
-- 2D Array Support (wird als single slice behandelt)
-- Ordner-Scan mit numerischer Sortierung
-- Series-Loading für 2D und 3D Arrays
-- Unit-Detection und Force-Unit
-- Fehlerbehandlung (falsche Endung, falsche Dimensionen)
+- 2D array support (treated as a single slice)
+- Folder scan with numeric sorting
+- Series loading for 2D and 3D arrays
+- Unit detection and forced unit
+- Error handling (wrong extension, wrong dimensions)
 
-### pytest Import-Problem (Fix)
+### pytest import problem (fix)
 
-**Problem:** pytest konnte Module nicht importieren (`ModuleNotFoundError: No module named 'visualization.windowing'`)
+**Problem:** pytest could not import modules (`ModuleNotFoundError: No module named 'visualization.windowing'`)
 
-**Ursache:** pytest fügt automatisch `tests/` zum Python-Path hinzu, was `src/visualization/` shadowed.
+**Cause:** pytest automatically adds `tests/` to the Python path, which shadows `src/visualization/`.
 
-**Lösung in `tests/conftest.py`:**
+**Fix in `tests/conftest.py`:**
 ```python
 import sys
 from pathlib import Path
 
-# Entferne tests/ aus sys.path - es shadowed src/
+# Remove tests/ from sys.path — it shadows src/
 test_dir = str(Path(__file__).parent.resolve())
 if test_dir in sys.path:
     sys.path.remove(test_dir)
 
-# Fuege src/ hinzu
+# Add src/
 src_path = str((Path(__file__).parent.parent / "src").resolve())
 if src_path not in sys.path:
     sys.path.insert(0, src_path)
@@ -81,26 +81,26 @@ if src_path not in sys.path:
 
 ## 📋 Plan Updates
 
-| Änderung | Details |
-|----------|---------|
-| T-11 erweitert | Auto-Detection HU/1/mm hinzugefügt |
-| T-12 erstellt | Komplett neuer Loader mit 2D/3D Support |
-| T-31 erledigt | Tests für DICOM und NPY vorhanden |
-| pytest conftest | Import-Path Fix dokumentiert |
+| Change | Details |
+|--------|---------|
+| T-11 extended | Auto-detection HU/1/mm added |
+| T-12 created | Completely new loader with 2D/3D support |
+| T-31 done | Tests for DICOM and NPY present |
+| pytest conftest | Import path fix documented |
 
 ---
 
 ## 🚀 Next Steps (Day 04)
 
 1. **T-14** — Reslicing / MPR
-2. **T-21** — Serienauswahl
-3. **T-23** — 3D-Visualisierung
+2. **T-21** — Series selection
+3. **T-23** — 3D visualization
 
 ---
 
 ## Notes
 
-- Auto-Detection funktioniert via `_detect_unit()` aus dtype und Wertbereich
-- int16 mit Werten > 100 → HU
-- float32 mit Werten 0-10 → 1/mm
-- NPY-Loader unterstützt jetzt auch Ordner mit mehreren 2D-Slices (wie DICOM)
+- Auto-detection works via `_detect_unit()` from dtype and value range
+- int16 with values > 100 → HU
+- float32 with values 0-10 → 1/mm
+- NPY loader now also supports folders with multiple 2D slices (like DICOM)

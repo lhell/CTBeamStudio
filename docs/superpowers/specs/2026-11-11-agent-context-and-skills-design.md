@@ -4,6 +4,11 @@
 **Status:** Approved design (session §1–§6), pending implementation
 **Scope:** Agent-facing context only: `AGENTS.md`, four project skills under `.opencode/skills/`, docs index refresh, ledger integration. No application code, tests, or CI changes.
 
+> **Historical note (T-13-08, 2026-11-30):** this spec records the state as of
+> 2026-11-11, when `docs/plan.md` was German. The ledger was translated to
+> English on 2026-11-30; references to the German ledger below are kept as a
+> record of the original decision. `AGENTS.md` states the current convention.
+
 ---
 
 ## 1. Problem
@@ -151,7 +156,7 @@ Streamlit CT viewer with forward-projection comparison (repo dir: CTOrientationV
 
 ## Conventions
 - `docs/plan.md` is German and stays German; new ledger tasks use its format
-  (Ziel / Dateien / Abhängig von / Akzeptanz / Status).
+  (Goal / Files / Depends on / Acceptance / Status).
 - New documentation is English.
 - Specs: `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`.
   Plans: `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`.
@@ -163,7 +168,7 @@ Streamlit CT viewer with forward-projection comparison (repo dir: CTOrientationV
 - `INSTALLATION.md` — setup details
 - `docs/data.md` — data access and citation rules
 - `docs/geometry.md` — projection geometry definition
-- `docs/plan.md` — task ledger, Zeitplan, decision log
+- `docs/plan.md` — task ledger, Schedule, decision log
 ```
 
 ### 4.2 Skills — `.opencode/skills/`
@@ -179,9 +184,9 @@ the skill adds process, context, and house-style examples an agent can imitate.
 
 - **description:** `Use when starting work in this repository, or when adding, updating, or shelving tasks in the German task ledger docs/plan.md`
 - **Body covers:**
-  - Ledger anatomy: phase headers with dates; task blocks with Ziel / Dateien /
-    Abhängig von / Akzeptanz / Status; `[x]`/`[ ]` checkbox in the heading; Zeitplan
-    table; decision log; dated "Erledigt" blocks.
+  - Ledger anatomy: phase headers with dates; task blocks with Goal / Files /
+    Depends on / Acceptance / Status; `[x]`/`[ ]` checkbox in the heading; Schedule
+    table; decision log; dated "Done" blocks.
   - Numbering: next free T-number; never renumber; new work streams get a new
     `## Phase N` section.
   - Status vocabulary and what each requires: ✅ Done (date + commit + what was

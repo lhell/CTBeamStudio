@@ -26,7 +26,7 @@ gap.
 
 ### Non-goals
 
-- No rekonstruction (T-76), no new UI, no change to the pitch semantics
+- No reconstruction (T-76), no new UI, no change to the pitch semantics
   (D-12: `pitch = 0.0` default = circular scan).
 
 ## 2. Current state (what the tests must pin)
@@ -138,6 +138,6 @@ projection backend (CI installs a subset); in `ct-viewer` every test runs.
 - `docs/geometry.md`, section *Volume Placement in World Coordinates*:
   extend the rotation-axis bullet — with a helix the *scan* is centred on
   the volume's z centre and feeds `z_step` per projection.
-- `docs/plan.md`: T-104 status → Done; T-94 "Bekannte Grenze" note closes
-  (verification + doc sync done); "Noch offen" entry resolved.
+- `docs/plan.md`: T-104 status → Done; T-94 "Known limit" note closes
+  (verification + doc sync done); "Still open" entry resolved.
 - `AGENTS.md` test bar: baseline updated for the new tests.

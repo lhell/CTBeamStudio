@@ -1,48 +1,48 @@
-# Streamlit App - Progress Bar und Status-Anzeige funktioniert nicht vollständig
+# Streamlit app - progress bar and status display not fully functional
 
-> **Status:** ✅ Gelöst (Oct 26, 2026)
+> **Status:** ✅ Solved (Oct 26, 2026)
 
 ## Problem
 
-Die Streamlit-App zeigt die Progress-Anzeige (X/Y) unter dem Ladebalken nicht korrekt an. Streamlit aktualisiert die UI während blockierender Operationen nicht.
+The Streamlit app does not display the progress indicator (X/Y) below the loading bar correctly. Streamlit does not update the UI during blocking operations.
 
-### Betroffene Features
+### Affected features
 
-1. **Progress Bar X/Y**: Wird während des Ladens nicht korrekt angezeigt
-2. **Scan Progress**: Animierter Balken funktioniert, aber UI-Updates sind begrenzt
+1. **Progress Bar X/Y**: Is not displayed correctly during loading
+2. **Scan Progress**: Animated bar works, but UI updates are limited
 
-### Erwartetes Verhalten
+### Expected behaviour
 
-- Unter dem Progress-Balken sollte "aktuelle_Datei/560" angezeigt werden (z.B. "10/560")
-- Während des Ladens sollte der Fortschritt in Echtzeit aktualisiert werden
-- Fortschritt sollte von 0% auf 100% steigen während die Dateien geladen werden
+- Below the progress bar, "current_file/560" should be displayed (e.g. "10/560")
+- During loading, progress should be updated in real time
+- Progress should rise from 0% to 100% while the files are loaded
 
-### Aktuelles Verhalten
+### Current behaviour
 
-- Progress-Balken zeigt keinen Fortschritt während des Ladens
-- X/Y Text erscheint erst nach Abschluss des Ladens
+- Progress bar shows no progress during loading
+- X/Y text only appears after loading is complete
 
-### Lösungsmöglichkeiten
+### Possible fixes
 
-1. **threading + st.rerun()** - Nach jedem geladenen Slice neu rendern
-2. **st.empty() mit regelmäßigen Updates** - Alle N Slices ein Update
-3. **asyncio-basierte Lösung** - Non-blockierende Ladefunktion mit regelmäßigen UI-Updates
+1. **threading + st.rerun()** - Re-render after every loaded slice
+2. **st.empty() with regular updates** - One update every N slices
+3. **asyncio-based solution** - Non-blocking load function with regular UI updates
 
-### Siehe auch
+### See also
 
 - [Day 03 protocol (Oct 16, T-20 Streamlit app)](../progress/protocol_day03.md)
 
 ---
 
-## ✅ Lösung
+## ✅ Solution
 
-Das Problem wurde durch die Streamlit-Architektur gelöst: Die App lädt jetzt **schnell genug** (insbesondere mit dem NPY-Loader), sodass der Progress-Bar nicht mehr kritisch ist. 
+The problem was solved by the Streamlit architecture: the app now loads **fast enough** (especially with the NPY loader), so the progress bar is no longer critical. 
 
-- DICOM-Serien werden gescannt ohne alle Dateien zu lesen (nur Metadaten)
-- NPY-Dateien laden deutlich schneller als DICOM
-- Der Fokus wurde auf Performance-Optimierung statt auf Progress-Bar-Updates gelegt
+- DICOM series are scanned without reading all files (metadata only)
+- NPY files load significantly faster than DICOM
+- The focus was placed on performance optimization instead of progress bar updates
 
-**Alternative Lösungsansätze (für zukünftige Referenz):**
-1. `threading` + `st.rerun()` - Nach jedem N-ten Slice
-2. `st.empty()` mit regelmäßigen Updates  
-3. `asyncio` für non-blocking UI-Updates
+**Alternative approaches (for future reference):**
+1. `threading` + `st.rerun()` - After every Nth slice
+2. `st.empty()` with regular updates  
+3. `asyncio` for non-blocking UI updates

@@ -21,7 +21,7 @@
 3. **Doc sync**:
    - `docs/geometry.md`: Helix z feed in *Helical Scanning*; rotation-axis
      bullet in *Volume Placement in World Coordinates*.
-   - `docs/plan.md`: T-104 → Done; T-94 boundary note closed; "Noch offen"
+   - `docs/plan.md`: T-104 → Done; T-94 boundary note closed; "Still open"
      resolved.
    - `AGENTS.md`: test-bar numbers.
 4. **Verify**: full suite in `ct-viewer` (`python -m pytest -q -rs`),

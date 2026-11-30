@@ -1,59 +1,59 @@
 # T-63 Implementation — Cone-Beam Forward Projection via ListmodePETProjector
 
-**Datum:** 2026-11-04
-**Status:** In Arbeit (nach Freigaben)
-**Ziel:** Den TODO in `src/visualization/forward_project.py` (`_forward_project_parallelproj`) durch eine echte parallelproj-Implementierung ersetzen.
+**Date:** 2026-11-04
+**Status:** In progress (after approvals)
+**Goal:** Replace the TODO in `src/visualization/forward_project.py` (`_forward_project_parallelproj`) with a real parallelproj implementation.
 
-## Erkenntnisse (Recherche, verifiziert in parallelproj v2.0.2)
+## Findings (research, verified in parallelproj v2.0.2)
 
-- **`parallelproj.ConeBeamProjector` existiert NICHT** in keiner Version (v1.3–v2.0 geprüft). Der Plan referenziert eine nicht-existierende API.
-- parallelproj liefert **`ListmodePETProjector(start, end, img_shape, voxel_size, img_origin)`**, einen `LinearOperator` mit
-  - `in_shape = (n0, n1, n2)` (Voxel, parallelproj-Achsenordnung)
-  - `out_shape = (num_events,)` (flach)
-  - `_apply` / `_adjoint` rufen `parallelproj_core.joseph3d_fwd/back` auf.
-- Cone-Beam wird erreicht, indem **jeder LOR als Source→Detektor-Pixel-Paar** definiert wird (Start = Source-Position, Ende = Detektor-Pixel-Position), berechnet pro Projektionswinkel.
-- **Referenzlogik** aus `imtct/.../parallelproj_helper.py` (nur Logik, OHNE numba-CUDA und ohne imtct-Importe).
+- **`parallelproj.ConeBeamProjector` does NOT exist** in any version (v1.3–v2.0 checked). The plan references a non-existent API.
+- parallelproj provides **`ListmodePETProjector(start, end, img_shape, voxel_size, img_origin)`**, a `LinearOperator` with
+  - `in_shape = (n0, n1, n2)` (voxels, parallelproj axis order)
+  - `out_shape = (num_events,)` (flat)
+  - `_apply` / `_adjoint` call `parallelproj_core.joseph3d_fwd/back`.
+- Cone-beam is achieved by **defining each LOR as a source→detector-pixel pair** (start = source position, end = detector pixel position), computed per projection angle.
+- **Reference logic** from `imtct/.../parallelproj_helper.py` (logic only, WITHOUT numba-CUDA and without imtct imports).
 
-## Getroffene Architektur-Entscheidungen (User-Freigaben)
+## Architecture Decisions Made (User Approvals)
 
-- Struktur: **Unterordner** `src/backend/parallelproj/` (nach User-Freigabe aus `visualization/` nach `backend/` verschoben; Rechenbackend vs. UI).
-- Interne Aufteilung: `geometry.py` + `projector.py` + `layers.py` + `shape.py`.
-- Reshape-Helfer: `shape.py` mit `to_parallelproj_batch()` / `from_parallelproj_batch()`.
-- Achsen: parallelproj `(nx, ny, nz)` 1:1 zum imtct (`pixel_size_mm`, `slice_thickness_mm`, `pixel_size_mm`).
-- Positionsberechnung: **Torch, device-parametrisierbar** (`dev="cpu"|"cuda"`), Variablennamen im imtct-Stil (`pos_beam_start/end`, `pos_source`, `pos_detector`, `R_angle`, `angle_radians`, `idx_cols`, `idx_start/idx_end`, `did`).
-- Winkel: **spec-konform umgebaut** — Rotation um die **Z-Achse** (CCW von +Z), `0° = +X anterior`, `first_angle` wird respektiert. (NICHT die imtct-Y-Achsen-Konvention.)
-- **Projektions-Orientierung (empirisch verifiziert, 0°-Vier-Regionen-Test):**
-  - `col`-Achse = transaxial in-plane (**y**), horizontal im Bild; `col 0 = links (−y)`, steigend nach rechts (+y).
-  - `row`-Achse = axial (**z**), vertikal im Bild; row 0 = oben (niedriges z).
-  - Ergebnis: `(rows, cols)` zeigt Regionen von oben-links (kleinster Wert) nach unten-rechts (größter Wert).
+- Structure: **subfolder** `src/backend/parallelproj/` (moved from `visualization/` to `backend/` after user approval; compute backend vs. UI).
+- Internal split: `geometry.py` + `projector.py` + `layers.py` + `shape.py`.
+- Reshape helpers: `shape.py` with `to_parallelproj_batch()` / `from_parallelproj_batch()`.
+- Axes: parallelproj `(nx, ny, nz)` 1:1 with imtct (`pixel_size_mm`, `slice_thickness_mm`, `pixel_size_mm`).
+- Position calculation: **Torch, device-parameterizable** (`dev="cpu"|"cuda"`), variable names in imtct style (`pos_beam_start/end`, `pos_source`, `pos_detector`, `R_angle`, `angle_radians`, `idx_cols`, `idx_start/idx_end`, `did`).
+- Angles: **rebuilt to match the spec** — rotation about the **Z axis** (CCW from +Z), `0° = +X anterior`, `first_angle` is respected. (NOT the imtct Y-axis convention.)
+- **Projection orientation (empirically verified, 0° four-region test):**
+  - `col` axis = transaxial in-plane (**y**), horizontal in the image; `col 0 = left (−y)`, increasing to the right (+y).
+  - `row` axis = axial (**z**), vertical in the image; row 0 = top (low z).
+  - Result: `(rows, cols)` shows regions from top-left (smallest value) to bottom-right (largest value).
 
-## Datei-Struktur
+## File Structure
 
 ```
 src/backend/parallelproj/
-├── __init__.py          # Public Exporte (keine schweren Importe zur Laufzeit erzwingen)
-├── geometry.py          # ConeBeamGeometry dataclass + calculate_xray_beam_list (numpy/torch, keine numba)
-├── projector.py         # ConeBeamProjector(LinearOperator) — delegiert an ListmodePETProjector, wrapped Reshape
-├── layers.py            # LinearSingleChannelOperator, AdjointLinearSingleChannelOperator, ReshapeLayer (aus Docs)
-└── shape.py             # Shape-Konvention: to_parallelproj_batch / from_parallelproj_batch + Docstring-Konstante
+├── __init__.py          # Public exports (do not force heavy imports at runtime)
+├── geometry.py          # ConeBeamGeometry dataclass + calculate_xray_beam_list (numpy/torch, no numba)
+├── projector.py         # ConeBeamProjector(LinearOperator) — delegates to ListmodePETProjector, wraps Reshape
+├── layers.py            # LinearSingleChannelOperator, AdjointLinearSingleChannelOperator, ReshapeLayer (from the docs)
+└── shape.py             # Shape convention: to_parallelproj_batch / from_parallelproj_batch + docstring constant
 ```
 
-## Shape-Konvention (Kern — wird in shape.py + Spec dokumentiert)
+## Shape Convention (core — documented in shape.py + spec)
 
-- **Welt A (Projekt-Volume):** `(z, y, x)`, spacing `(dz, dy, dx)`, origin `(ox, oy, oz)`.
-- **Welt B (parallelproj):** Voxel `(nx, ny, nz)`, spacing `(dx, dy, dz)`, origin `(ox, oy, oz)` samt Slice-Dicke in `dz`.
-- **Batch-Eingang (Layer):** `(B, 1, nx, ny, nz)`.
-- **Projektion (Operator out_shape):** `(n_projs * n_rows * n_cols,)` flach (ListmodePETProjector), internal LOR-Reihenfolge `(proj, col, row)`; `ConeBeamProjector` liefert `(n_projs, n_rows, n_cols)`.
-- **Ergebnis aus forward_project:** batchfrei `(n_projs, n_rows, n_cols)`.
+- **World A (projection volume):** `(z, y, x)`, spacing `(dz, dy, dx)`, origin `(ox, oy, oz)`.
+- **World B (parallelproj):** Voxels `(nx, ny, nz)`, spacing `(dx, dy, dz)`, origin `(ox, oy, oz)` including slice thickness in `dz`.
+- **Batch input (layer):** `(B, 1, nx, ny, nz)`.
+- **Projection (operator out_shape):** `(n_projs * n_rows * n_cols,)` flat (ListmodePETProjector), internal LOR order `(proj, col, row)`; `ConeBeamProjector` returns `(n_projs, n_rows, n_cols)`.
+- **Result from forward_project:** batch-free `(n_projs, n_rows, n_cols)`.
 
-## Ablauf
+## Workflow
 
-1. `shape.py` anlegen — Achsen-/Batch-Helfer + Konventions-Konstante.
-2. `geometry.py` anlegen — `ConeBeamGeometry` + `calculate_xray_beam_list` (Torch, CPU/CUDA, Z-Achsen-Rotation spec-konform). ✅ DONE (verifiziert)
-3. `layers.py` anlegen — Docs-Layer (LinearSingleChannelOperator, Adjoint, ReshapeLayer). ✅ DONE
-4. `projector.py` anlegen — `ConeBeamProjector` (umwickelt ListmodePETProjector). ✅ DONE (joseph3d verifiziert)
-5. `__init__.py` anlegen. ✅ DONE
-6. `forward_project.py` erweitern — TODO ersetzen, `PARALLELPROJ_AVAILABLE`-Pfad nutzen, Helfer einbinden. ⏳ TODO
-7. Tests anlegen (Helfer-Roundtrip, Achsen-Inversion, ConeBeamProjector in_shape/out_shape, forward_project nicht-Null mit parallelproj). ⏳ Teilweise: `tests/unit/test_parallelproj.py` (4 Tests, grün)
-8. Dokumentation: Modul-Docstring (kurz) + Spec Section 4.1 (ausführlich).
-9. Verifikation: Tests im conda-Env `ct-viewer` (parallelproj 2.0.2) ausführen.
+1. Create `shape.py` — axis/batch helpers + convention constant.
+2. Create `geometry.py` — `ConeBeamGeometry` + `calculate_xray_beam_list` (Torch, CPU/CUDA, Z-axis rotation per spec). ✅ DONE (verified)
+3. Create `layers.py` — docs layers (LinearSingleChannelOperator, Adjoint, ReshapeLayer). ✅ DONE
+4. Create `projector.py` — `ConeBeamProjector` (wraps ListmodePETProjector). ✅ DONE (joseph3d verified)
+5. Create `__init__.py`. ✅ DONE
+6. Extend `forward_project.py` — replace TODO, use the `PARALLELPROJ_AVAILABLE` path, wire in helpers. ⏳ TODO
+7. Add tests (helper roundtrip, axis inversion, ConeBeamProjector in_shape/out_shape, forward_project non-zero with parallelproj). ⏳ Partially: `tests/unit/test_parallelproj.py` (4 tests, green)
+8. Documentation: module docstring (short) + spec section 4.1 (detailed).
+9. Verification: run tests in the conda env `ct-viewer` (parallelproj 2.0.2).

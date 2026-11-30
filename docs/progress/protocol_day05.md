@@ -1,12 +1,12 @@
 # Day 05 Protocol — CTOrientationViewer
-**Datum:** Mo, 26.10.2026  
+**Date:** Mon, 26.10.2026  
 **Phase:** Projection Geometry Implementation
 
 ---
 
 ## 🎯 Goals
 
-| Task | Beschreibung | Status |
+| Task | Description | Status |
 |------|--------------|--------|
 | ProjectionGeometry dataclass | Geometry model for cone-beam CT | ✅ |
 | YAML/TXT loaders | Load geometry from files | ✅ |
@@ -20,68 +20,68 @@
 
 ### ProjectionGeometry Dataclass
 
-**Datei:** `src/visualization/geometry.py`
+**File:** `src/visualization/geometry.py`
 
 **Features:**
-- Dataclass mit allen Geometry-Parametern
-- Winkel: source_angle, detector_in_plane_angle, detector_out_of_plane_angle, detector_tilt_angle
-- Distanzen: sdd (Source-to-Detector), sid (Source-to-Isocenter)
+- Dataclass with all geometry parameters
+- Angles: source_angle, detector_in_plane_angle, detector_out_of_plane_angle, detector_tilt_angle
+- Distances: sdd (Source-to-Detector), sid (Source-to-Isocenter)
 - Detector: n_det_cols, n_det_rows, det_col_spacing_mm, det_row_spacing_mm, detector_shape
 - Helical: pitch
 - Offsets: source_offset_x/y/z, detector_offset_x/y
-- Validierung in __post_init__
-- Computed Properties: collimation_width, fan_angle, cone_angle
+- Validation in __post_init__
+- Computed properties: collimation_width, fan_angle, cone_angle
 
 ### YAML Loader
 
-**Datei:** `src/visualization/geometry.py`
+**File:** `src/visualization/geometry.py`
 
 **Features:**
 - load_geometry_from_yaml()
-- Liest YAML-Dateien mit allen Projektions-Parametern
+- Reads YAML files with all projection parameters
 
 ### TXT Loader
 
-**Datei:** `src/visualization/geometry.py`
+**File:** `src/visualization/geometry.py`
 
 **Features:**
 - load_geometry_from_txt()
-- Unterstützt Mayo Clinic Format
-- Parst Key-Value Paare wie "Anode-to-detector Distance (mm) 1085.6"
-- Erkennt detector_shape (flat/curved) und geometry_type (cone_beam/fan_beam/parallel)
+- Supports Mayo Clinic format
+- Parses key-value pairs such as "Anode-to-detector Distance (mm) 1085.6"
+- Detects detector_shape (flat/curved) and geometry_type (cone_beam/fan_beam/parallel)
 
 ### Auto-Detect Format
 
-**Datei:** `src/visualization/geometry.py`
+**File:** `src/visualization/geometry.py`
 
 **Features:**
-- load_geometry() erkennt automatisch Format aus Dateiendung
-- .yaml/.yml → YAML Loader
-- .txt → TXT Loader
-- Wirft ValueError bei unsupported Formaten
+- load_geometry() automatically detects the format from the file extension
+- .yaml/.yml → YAML loader
+- .txt → TXT loader
+- Raises ValueError for unsupported formats
 
 ### Projection Geometry Loader
 
-**Datei:** `src/visualization/loaders/projection.py`
+**File:** `src/visualization/loaders/projection.py`
 
 **Features:**
-- load_projection_geometry() als komfortable Wrapper-Funktion
-- Nutzt load_geometry_from_txt intern
+- load_projection_geometry() as a convenient wrapper function
+- Uses load_geometry_from_txt internally
 
 ### Trajectory Functions
 
-**Datei:** `src/visualization/volume3d.py`
+**File:** `src/visualization/volume3d.py`
 
 **Features:**
-- get_source_position(geometry, source_angle): Berechnet Source-Position aus Geometry
-- get_detector_position(geometry, source_angle): Berechnet Detector-Position
-- get_trajectory_positions(geometry, n_projections): Generiert alle Trajektorien-Positionen
+- get_source_position(geometry, source_angle): computes the source position from geometry
+- get_detector_position(geometry, source_angle): computes the detector position
+- get_trajectory_positions(geometry, n_projections): generates all trajectory positions
 
 ### Unit Tests
 
-**Dateien:**
-- `tests/unit/test_geometry.py` - 15 Tests für ProjectionGeometry
-- `tests/unit/test_geometry_trajectory.py` - 5 Tests für Trajektorien-Funktionen
+**Files:**
+- `tests/unit/test_geometry.py` - 15 tests for ProjectionGeometry
+- `tests/unit/test_geometry_trajectory.py` - 5 tests for trajectory functions
 
 **Tests:**
 - Default values
@@ -100,8 +100,8 @@
 ## 📋 Remaining Tasks
 
 ### From Original Plan (plan.md)
-- T-23.8: Tests für volume3d.py
-- Mouse-Wheel-Scrolling über Bilder
+- T-23.8: Tests for volume3d.py
+- Mouse-wheel scrolling over images
 - T-40: Dockerfile
 - T-41: CI
 - T-42: README
@@ -109,23 +109,23 @@
 - T-44: Deployment
 
 ### From Superpowers Plans
-- Docker Self-Deployment Plan (nicht begonnen)
-- Projection Geometry 3D Visualization: Task 3 (UI für Geometry in App) - nicht begonnen
+- Docker Self-Deployment Plan (not started)
+- Projection Geometry 3D Visualization: Task 3 (UI for geometry in the app) - not started
 
 ---
 
 ## 🚀 Next Steps
 
-1. **Docker Self-Deployment** - Dockerfile erstellen/aktualisieren
+1. **Docker Self-Deployment** - create/update Dockerfile
 2. **Phase 4 Deployment** - CI, README, Requirements
-3. **T-23.8** - Tests für volume3d.py
-4. **Projection Geometry UI** - Geometry-Datei-Upload in 3D-View
+3. **T-23.8** - Tests for volume3d.py
+4. **Projection Geometry UI** - geometry file upload in 3D view
 
 ---
 
 ## Notes
 
-- Heute wurde die ProjectionGeometry-Infrastruktur vollständig implementiert
-- Alle Tests bestehen (20/20 passed)
-- Die Funktionen sind bereit für die 3D-Visualisierung mit echten Projektionsdaten
-- Nächste Schritte fokussieren auf Deployment und UI-Integration
+- The ProjectionGeometry infrastructure was fully implemented today
+- All tests pass (20/20 passed)
+- The functions are ready for 3D visualization with real projection data
+- Next steps focus on deployment and UI integration

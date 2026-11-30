@@ -1,62 +1,62 @@
-# Daten-Dokumentation
+# Data Documentation
 
 ## AAPM Low-Dose CT Challenge 2016
 
-Dieses Projekt ist für die Verwendung mit Daten der **AAPM Low-Dose CT 
-Challenge 2016** konzipiert. Die Challenge-Daten werden **NICHT** mit 
-diesem Repository verteilt.
+This project is designed for use with data from the **AAPM Low-Dose CT 
+Challenge 2016**. The challenge data are **NOT** distributed with 
+this repository.
 
-### Registrierung und Datenzugang
+### Registration and Data Access
 
-1. Besuchen Sie die Challenge-Website: https://www.aapm.org/grandchallenge/lowdosect/
-2. Registrieren Sie sich für ein Konto
-3. Akzeptieren Sie die Nutzungsbedingungen (Data Use Agreement)
-4. Laden Sie die Daten herunter
+1. Visit the challenge website: https://www.aapm.org/grandchallenge/lowdosect/
+2. Register for an account
+3. Accept the terms of use (Data Use Agreement)
+4. Download the data
 
-### Pflichtzitate
+### Required Citations
 
-Wenn Sie die AAPM-Daten in Ihrer Forschung verwenden, zitieren Sie bitte:
+If you use the AAPM data in your research, please cite:
 
 > The AAPM TG-201 supplementary data on low-dose CT
 > 
 > "Low-dose CT: The phantom database testing a proton therapy treatment planning system"
 > - AAPM Task Group 201
 
-Bitte beachten Sie auch die offiziellen Zitierhinweise auf der Challenge-Website.
+Please also observe the official citation guidelines on the challenge website.
 
-### Keine Datenweitergabe
+### No Redistribution of Data
 
-**WICHTIG:** Dieses Repository enthält **KEINE** Patientendaten. Die 
-AAPM-Daten dürfen aufgrund des Data Use Agreements nicht weitergegeben werden.
+**IMPORTANT:** This repository contains **NO** patient data. The 
+AAPM data may not be redistributed under the Data Use Agreement.
 
-Dieses Projekt bietet stattdessen:
-- Ein synthetisches Demo-Phantom für Tests
-- Werkzeuge zum Laden eigener (lizenzierter) DICOM-Daten
-- Unterstützung für selbst heruntergeladene AAPM-Daten
+This project offers instead:
+- A synthetic demo phantom for tests
+- Tools for loading your own (licensed) DICOM data
+- Support for AAPM data you have downloaded yourself
 
-### Eigene DICOM-Daten
+### Your Own DICOM Data
 
-Sie können Ihre eigenen DICOM-Daten verwenden:
-1. Laden Sie eine DICOM-Serie in die App
-2. Die App erwartet DICOM-Dateien mit gültigen HU-Werten (RescaleSlope/Intercept)
+You can use your own DICOM data:
+1. Load a DICOM series into the app
+2. The app expects DICOM files with valid HU values (RescaleSlope/Intercept)
 
-### Andere Datensätze
+### Other Datasets
 
-Das Projekt funktioniert mit **jedem** CT-Datensatz, der folgende Struktur hat:
+The project works with **any** CT dataset that has the following structure:
 
 **DICOM:**
-- Gültige HU-Werte (RescaleSlope/Intercept)
-- CT-Bilder (nicht andere Modalitäten)
-- Unterstützte Endungen: `.dcm`, `.ima`, `.dicom`
+- Valid HU values (RescaleSlope/Intercept)
+- CT images (not other modalities)
+- Supported extensions: `.dcm`, `.ima`, `.dicom`
 
 **NumPy:**
 - Shape: `(z, y, x)` (Slice-First)
 - dtype: `int16`
 
-**Unterstützte Challenge-Daten:**
+**Supported challenge datasets:**
 - AAPM Low-Dose CT Challenge 2016
 - LIDC-IDRI
 - NSCLC-Radiomics
-- Eigene DICOM-Serien
+- Your own DICOM series
 
-Das Projekt verteilt keine Daten — Nutzer laden ihre eigenen.
+The project distributes no data — users load their own.

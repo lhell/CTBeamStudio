@@ -523,8 +523,15 @@ def create_dummy_measured_sinogram(
     Geometry-check phantoms (``kugelwald``, ``single-voxel``) skip steps 2
     and 3 entirely: their measured sinogram is the pure, noise-free line
     integral, so the measured-vs-simulated comparison is exact by
-    construction. Their ``spr``/``scatter_sigma_mm``/``i0`` arguments are
-    ignored.
+    construction (on the same device path: CPU vs CUDA float ordering may
+    differ at ~1e-6, which is physically meaningless). Their
+    ``spr``/``scatter_sigma_mm``/``i0`` arguments are ignored.
+
+    Demo-grade physics: the scatter model is a qualitative Gaussian blur and
+    the noise is pure Poisson — real flat panels add electronic noise, gain
+    non-uniformity and lag, and real beams are polyenergetic with beam
+    hardening. Demo agreement values are therefore NOT a quantitative
+    validation of the projector; they validate the geometric pipeline.
 
     Parameters
     ----------

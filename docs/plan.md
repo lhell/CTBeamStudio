@@ -2,7 +2,7 @@
 # CTBeamStudio — Implementierungsplan
 
 **Projekt:** `Res_Indep_CTO` / `src/visualization/`
-**Stand:** 2026-11-19
+**Stand:** 2026-11-30
 **Start:** Mi, 2026-10-14
 
 ## Leitprinzipien
@@ -41,8 +41,9 @@ Unstrukturierte neue Nummern ab `T-111` werden nicht mehr vergeben.
 | 8 | Forward Projection & Attenuation | T-61 – T-63, T-79, T-80, T-108, T-08-01, T-08-02 |
 | 9 | Sinogram & Messdaten | T-64 – T-66, T-90, T-92, T-93, T-98, T-102 |
 | 10 | Vergleich simuliert vs. gemessen | T-67 – T-69 |
-| 11 | App & Viewer (Integration, Layout, 3D) | T-70, T-82 – T-89, T-94 – T-97, T-99 – T-101, T-103, T-109, T-110, T-11-01 – T-11-13 |
+| 11 | App & Viewer (Integration, Layout, 3D) | T-70, T-82 – T-89, T-94 – T-97, T-99 – T-101, T-103, T-109, T-110, T-11-01 – T-11-15 |
 | 12 | Release Readiness | T-104 – T-107 |
+| 13 | Dokumentation (Public Docs & CI-Konsistenz) | T-13-01 – T-13-08 |
 | – | Research-Backlog | T-75 – T-77 |
 
 **Neue Aufgabe:** `T-<Phase>-<NN>` nach der Regel oben, Eintrag unter der Phase
@@ -926,6 +927,22 @@ vorgefunden, wandert der Eintrag, nie die Nummer.
 - **Akzeptanz:** Auswahl im Sidebar-Selectbox; Kugelwald/Single-Voxel-Messung = reine Linienintegrale (bit-identisch zur FP, „spr" 0 / „i0" None in den Params); pro Phantom eigener Cache (`dummy_fp_kugelwald.npz`, `dummy_fp_single_voxel.npz`, Shepp-Logan unverändert `dummy_fp_standard.npz`); unbekanntes Phantom → ValueError; Shepp-Logan-Verhalten unverändert (spr/i0/Seed wie zuvor); Suite grün, 0 Skips; Lint sauber.
 - **Status:** ✅ Done (Nov 27, 2026) — 5 neue Tests (Registry-Sync, 8-View-Geometrien, Clean-Linienintegral bit-identisch für beide Check-Phantome, Cache-Roundtrip, unbekanntes Phantom); Geometrie-Tests nutzen die geteilten Builder; Suite 436 / 0 skipped; Lint sauber. **Browser-Verifikation (Port 8501):** „Demo phantom" = Kugelwald → 🎲 Generate → Run Forward Projection → Sinogram Inspection: **MAE 0 · RMSE 0 · SSIM 1.0000**, Measured/Simulated (8, 64, 512) — deckungsgleich. Hinweis: der Fingerprint trägt jetzt den Phantom-Namen — der bestehende Shepp-Logan-Cache wird einmalig neu gerechnet (~13-23 s).
 
+### `[x]` T-11-14 — Test-wissenschaftliche Nachschärfung (Grilling-Ergebnisse)
+- **Ziel:** Die Geometrie-Tests auf wissenschaftlich vertretbarem Stand: Toleranzen in mm mit gemessenen Baselines, ein unabhängiger Brute-Force-Orakel-Test, dichte Winkelabdeckung (72 Views), ein Sanity-Test für die Streu-/Rauschstufe und die Dokumentation der Geltungsgrenzen („Demo-Physik", geräteabhängige Bit-Identität).
+- **Hintergrund:** Grilling-Runde „are my tests scientifically good?". Gemessene Fakten: die bisherige 1-px-Toleranz war 25-2000× weiter als der beobachtete Fehler (Kugelwald worst 0,041 mm, Single Voxel 0,0005 mm); die 8 Views deckten 0,35 % der Rotation ab; die Streu-/Rauschstufe war ungetestet (kann still stumm werden); eine Frameweiten-Metrik verwässert Blob-Verschiebungen (Blobs bedecken nur ~1,4 % des Frames — daher signalmaskierte Metrik). Grenzen dokumentiert: die Tests pinnen die Konvention (interne Konsistenz), nicht die physikalische Gültigkeit gegen echte Scanner; Projektions-Kreuzungen zweier Kugeln sind physikalisch unvermeidlich und werden übersprungen.
+- **Dateien:** `tests/unit/test_kugelwald_projection.py` (72-View-Sweep, `_brute_force_view`-Orakel, Sensitivitäts-Test, zweistufige mm-Toleranz), `tests/unit/test_single_voxel_projection.py` (0,01-mm-Toleranz, Geräte-Hinweis), `tests/unit/test_phantom_choice.py` (+1 Streu-/Rausch-Sanity), `src/visualization/phantom.py` (Demo-Physik-Hinweis), `AGENTS.md`, `docs/plan.md`
+- **Abhängig von:** T-11-10, T-11-13
+- **Akzeptanz:** Kugelwald-Centroids in 72 Views (5°-Schritte) innerhalb der zweistufigen Toleranz (0,15 mm isoliert / 2,5 mm nahe Kreuzung, Blend-Skip); Brute-Force-Orakel (2 Views, 9 Kugeln) binnen 50 % des lokalen Signals / max 0,1; Sensitivität: gespiegelt / SID halbiert / Spacing verdoppelt → signalmaskierte Differenz > 0,02; Shepp-Logan-Demo: measured ≠ FP mit Streu-/Rausch-Signatur; Suite grün, 0 Skips; Lint sauber.
+- **Status:** ✅ Done (Nov 27, 2026) — alle Akzeptanzkriterien erfüllt und gemessen: Kugelwald-Sweep 72 Views (größter Teil der 648 Sphere-Views messbar, Kreuzungen übersprungen), Orakel-Agreement 26 % des lokalen Signals (Grenze 50 %), Sensitivitäten 0,056/0,066/0,061 (Grenze 0,02), Streu-Signatur bestätigt (mean < 0, std > 0,001). Test-Bar 436 → 439; Lint sauber.
+
+### `[x]` T-11-15 — Demo neu aufnehmen: GIF + Vertonter Video-Update (neue Features, kürzere Wartezeiten)
+- **Ziel:** `ctbeam_demo.gif` und der vertonte `media/demo/ctbeam_demo_voiceover.mp4` zeigen den Stand nach T-11-01 bis T-11-13: Demo-Phantom-Auswahl mit Kugelwald-Geometrie-Check, Queue-Fenster mit laufendem Eintrag, Sinogramm-Zeile (Row Sinogramm), Level-/Window-Expander, quadratische Vergleichsansichten. Wartezeiten im Video verkürzt (Trim der Spinner-Phasen, dichteres Skript, schneller Kugelwald-Run als zweiter Akt). Der Aufnahmeprozess wird dauerhaft dokumentiert (`docs/demo-recording.md`) und das Rekorder-Werkzeug liegt getrackt im Repo statt in `%TEMP%`.
+- **Hintergrund:** Nutzerwunsch „update the demo video, looking at previous demo versions and scripts, include newest features, shorten waiting times" + „there should be a doc how to do this". Die CDP-Rekorder der ersten Generation (PowerShell, 2026-11-17) lagen in `%TEMP%` und sind verloren; der Prozess war nicht reproduzierbar. Beim Aufzeichnen wurde Audit-Findling #15 gefunden (schnelle Queue-Items werden ohne nächstes Widget-Event nie angewendet) — das Storyboard umgeht ihn mit einem harmlosen Rerun-Poke.
+- **Dateien:** `media/demo/record_screen.py` (neu, CDP-Rekorder + GIF-Ladder), `media/demo/storyboard.py` (neu, Choreografie S1-S9), `media/demo/scenes.json` (neue Szene map + Skript), `ctbeam_demo.gif` (neu aufgenommen), `docs/demo-recording.md` (neu), `docs/audit-2026-11-13-findings.md` (#15), `docs/superpowers/plans/2026-11-17-demo-*.md` (Verweise auf den verlorenen Rekorder korrigiert), `README.md` (GIF-Alt-Text), `docs/plan.md`
+- **Abhängig von:** T-11-13
+- **Akzeptanz:** GIF 1280×720, ≤ 32 MB, zeigt die neuen Features legibel; MP4 mit VO + gebrannten Subtitles, jede Szene mit Mark verifiziert; Wartezeiten getrimmt (FP-Spinner via `trim`, Kugelwald-Run dauert im Video Sekunden); Suite unverändert grün (kein Produktionscode berührt), Lint sauber; Commit nur der geänderten Dateien (D-27).
+- **Status:** ✅ Done (Nov 27, 2026) — Aufnahme headless Edge 1440×810 (CDP-Screenshot-Polling, ~6,5 fps effektiv), GIF-Ladder-Stufe 1 (7 fps / 1280 / 256 Farben) blieb unter dem Budget; VO en-US-MichelleNeural, 10 Szenen, Timing aus `meta.json`-Marks gepinnt. Wartezeiten: FP-Spinner per `trim` auf ~6 s sichtbare Queue-Zeit komprimiert; Kugelwald-Geometrie-Check (8 Projektionen, gecacht) zeigt einen Lauf, der in Sekunden fertig ist. Kein Produktionscode geändert; Test-Bar unverändert 439 / 0 skipped.
+
 ## Phase 12 — Release Readiness (Nov 13, 2026)
 
 Nächster Meilenstein (Grilling-Round vom 13.11.2026): Deploy/Env-lose Enden schließen (T-73 CI-Route), Plan-Hygiene und Helix-FP-Verifikation. Nutzerentscheidung: Helix-FP gehört **in** den Meilenstein, nicht danach.
@@ -966,6 +983,100 @@ Nächster Meilenstein (Grilling-Round vom 13.11.2026): Deploy/Env-lose Enden sch
   - Keine Zusage, die die UI nicht einlöst (NumPy-Volumes), keine Links auf nicht getrackte Dateien.
   - Test-Bar in `AGENTS.md` stimmt mit dem Lauf überein.
 - **Status:** ✅ Done (Nov 18, 2026) — README neu geordnet: Kernfunktion (simuliert vs. gemessen) zuerst, Features nach Workflow (Vergleich / Forward Projection / Geometrie / Viewer / Engineering), Roadmap → knapper Status-Abschnitt, Usage auf die drei Tabs umgestellt, Development-Abschnitt ergänzt, NumPy-Volume-Versprechen entfernt (kein UI-Pfad). `AGENTS.md`: erfundener `slow`-Marker und „7 slow Tests deselected" entfernt, `bash`-Voraussetzung von `test_release_push.py` dokumentiert. Lauf: `362 passed`; die 4 Fehler in `test_release_push.py` sind lokal (kein `bash` auf `PATH`), nicht durch diese Änderung verursacht.
+
+## Phase 13 — Dokumentation (Nov 27, 2026)
+
+Aus dem Docs-Audit vom 27.11.2026 (`docs/audit-2026-11-27-docs-findings.md`,
+F1–F12 / R1–R11). Detailplan mit Aufwandsreihenfolge und Prüfkommandos:
+`docs/superpowers/plans/2026-11-27-docs-audit-remediation.md`. Das Audit selbst
+bleibt unverändert — der Ledger ist die einzige Statusstelle.
+
+### `[ ]` T-13-01 — Installationspfad: Clone-URL, Pinning, T-08-01-Status
+- **Ziel:** Ein externer Nutzer kann der Installation folgen, ohne an einer falschen Clone-URL oder widersprüchlichen Hinweisen zu scheitern.
+- **Hintergrund:** Audit F1–F3 / R1–R3 (P0): `INSTALLATION.md:89,505` nennt eine nicht existierende Clone-URL; `:381` empfiehlt einen Pin, den `:235` als kaputt beschreibt; `:226,:398` melden T-08-01 als offen, `:244-259` als behoben.
+- **Dateien:** `INSTALLATION.md`, `pyproject.toml`
+- **Abhängig von:** –
+- **Umsetzung:**
+  1. Clone-URL auf `https://github.com/lhell/CTBeamStudio.git` setzen, inkl. `cd`-Ziele (`:90`, `:403`, `:506`).
+  2. `pyproject.toml:60-62`: `your-org/CTOrientationViewer` → `lhell/CTBeamStudio`.
+  3. Troubleshooting-Pin `:381` entfernen; alle Pins mit `environment.yml` abgleichen (`parallelproj=1.10.*`, Python 3.11).
+  4. `:226` und `:388-399` auf den bereits in `:244-259` stehenden Fix-und-verifiziert-Text umstellen.
+- **Akzeptanz:** `grep -ri "CTOrientationViewer" *.md docs/*.md` zeigt keine aktiven Anweisungszeilen (historische Notizen ausgenommen); frischer Clone aus einem Temp-Verzeichnis erfolgreich; kein Pin wird anderswo als kaputt erklärt; `grep -n "T-08-01" INSTALLATION.md` zeigt kein „pending"/„wait".
+- **Status:** ✅ Done (Nov 27, 2026) — Clone-URL und `cd`-Ziele in `INSTALLATION.md` (2 Blöcke) auf `CTBeamStudio`; `pyproject.toml`-URLs auf `lhell/CTBeamStudio`; Troubleshooting-Pin auf `parallelproj=1.10.*` plus `environment.yml` umgestellt (1.3.* nur noch als „don't"-Falle); alle T-08-01-Stellen auf fixed umgestellt (kein „until"/„wait"). Verifikation: `git ls-remote` und frischer `git clone --depth 1` der dokumentierten URL in ein Temp-Verzeichnis erfolgreich (danach entfernt); verbleibende `CTOrientationViewer`-Fundstellen sind lokale Pfade, historische Notizen oder Audit-/Ledger-Zitate. Keine Code-/Teständerung — Suite nicht erneut gelaufen.
+
+### `[ ]` T-13-02 — Testzahl single-sourcen
+- **Ziel:** Es gibt genau eine autoritative aktuelle Testzahl; alle anderen Docs verweisen dorthin.
+- **Hintergrund:** Audit F5 / R4 (P1): 362 (`README.md:63`), 398 (`INSTALLATION.md`, 5 Stellen), 301 (`docs/local-environment.md:31`), 436 (`AGENTS.md:91`) — dazu `AGENTS.md:117` „the same 398" gegen die eigene CPU-Baseline. F12: Header `Stand: 2026-11-19` gegen Einträge vom 26./27.11.
+- **Dateien:** `README.md`, `INSTALLATION.md`, `docs/local-environment.md`, `AGENTS.md`, `docs/plan.md`
+- **Abhängig von:** –
+- **Umsetzung:**
+  1. Konkrete Zahlen in `README.md`, `INSTALLATION.md` und `docs/local-environment.md` durch Verweis auf die Baseline in `AGENTS.md` ersetzen („full suite, zero skips — current count in AGENTS.md").
+  2. `AGENTS.md:117` an die CPU-Baseline angleichen (436 oder Verweis auf die Baseline-Sektion).
+  3. Harte Regel in `AGENTS.md`: aktuelle Testzahlen stehen nur dort.
+  4. `Stand:`-Header von `docs/plan.md` im selben Commit aktualisieren, der den Plan editiert.
+- **Akzeptanz:** Keine zwei `.md`-Dateien nennen unterschiedliche aktuelle Testzahlen; der GPU-Satz in `AGENTS.md` stimmt mit der CPU-Baseline überein; die Harte Regel existiert; der Header entspricht dem neuesten Eintrag.
+- **Status:** ✅ Done (Nov 27, 2026) — `README.md`, `INSTALLATION.md` (6 Stellen) und `docs/local-environment.md` auf „zero skipped + Verweis auf AGENTS.md" umgestellt; GPU-Satz in `AGENTS.md` ohne feste Zahl (Verweis auf die Baseline oben), Harte Regel „aktuelle Testzahlen nur in AGENTS.md" ergänzt. `Stand:`-Header bereits 2026-11-27 (aus T-13-01). Verifikation: `grep` über die vier Dateien zeigt nur noch 436 als aktuelle Zahl und 301 als historische „over the 301 baseline"-Notiz. Keine Code-/Teständerung — Suite nicht erneut gelaufen.
+
+### `[ ]` T-13-03 — Release-Zustand synchronisieren
+- **Ziel:** Die öffentliche Doku beschreibt den tatsächlich veröffentlichten Release, nicht den Vor-Release-Zustand.
+- **Hintergrund:** Audit F4 / R5 (P1): `docs/versioning.md:204-215` „keine Tags / keine Images", während T-106 den Release am 17.11.2026 dokumentiert; `docs/customer-docker-guide.md:30` hält den Publish-Job für nicht existent; das README zieht bereits `:1.0.0`.
+- **Dateien:** `docs/versioning.md`, `docs/customer-docker-guide.md`, `README.md`
+- **Abhängig von:** T-106
+- **Umsetzung:**
+  1. §9-State-Tabelle: `v1.0.0`, `ghcr.io/lhell/ctbeamstudio:1.0.0`, Digest `sha256:c62b760c…` (aus T-106).
+  2. §10 (`:244`): „first real run; until then" entfernen.
+  3. `docs/customer-docker-guide.md:30`: Publish-Job existiert (T-105/T-106 gelaufen).
+  4. README-Pull-Tag gegen das jüngste Release-Tag prüfen.
+- **Akzeptanz:** Keine Datei behauptet, Release oder Publish-Job fehlten; State-Tabelle und README-Tag stimmen mit T-106 überein.
+- **Status:** ✅ Done (Nov 27, 2026) — `versioning.md` §9 auf Ist-Zustand umgestellt (`v1.0.0` vom 17.11., Image + Aliase, voller Digest `sha256:c62b760c…` aus den Release-Notes, 735-MB-Asset, `release.yml`); §10 beschreibt den ersten echten Lauf statt „until then"; Follow-ups: immutable Tags manuell, T-105 offen, alte lokale Images. `customer-docker-guide.md`: Registry-Hinweis auf T-106 korrigiert, Tarball-Name auf `.tar.gz` (entspricht dem Release-Asset). Verifikation: `git tag --list` enthält `v1.0.0`, GitHub-Release `v1.0.0` und README-Pull-Tag `1.0.0` stimmen überein. Keine Code-/Teständerung — Suite nicht erneut gelaufen.
+
+### `[ ]` T-13-04 — Docs-Index neu bauen
+- **Ziel:** `docs/README.md` ist ein verlässlicher Wegweiser, kein veraltetes Verzeichnis mit erfundenen Dateinamen.
+- **Hintergrund:** Audit F6 / R6 (P2): Task-Spanne „T-01 bis T-107", Unterstrich-Namen statt Bindestrich-Dateien, 1 von 15 Specs und 8 von 20 Plänen, fünf Kerndokumente fehlen, Parallelproj-Plan als „In Progress" markiert obwohl T-63 fertig ist.
+- **Dateien:** `docs/README.md`
+- **Abhängig von:** –
+- **Umsetzung:**
+  1. Task-Spanne durch Verweis auf `plan.md` ersetzen (stoppt die Drift).
+  2. Alle Dateinamen exakt auf Platte abgleichen (Unterstriche → Bindestriche).
+  3. Fehlende Kerndokumente ergänzen: `actions.md`, beide Audits, `customer-docker-guide.md`, `public-release-cleanup.md`, `issues/slow-dicom-scanning.md`.
+  4. Spec-/Plan-Liste vervollständigen; alle Statusmarker gegen den Ledger prüfen.
+- **Akzeptanz:** Jeder Index-Dateiname existiert exakt; jedes Kerndokument unter `docs/` erscheint; kein Statusmarker widerspricht dem Ledger.
+- **Status:** ✅ Done (Nov 30, 2026) — `docs/README.md` komplett neu gebaut: 13 Kerndokumente, 2 Issues, 7 Protokolle, 1 Research-Note, 13 Specs und 20 Pläne mit exakten Dateinamen und Links; Task-Spanne und Statusmarker durch Verweis auf `plan.md` ersetzt (keine Driftquelle mehr). Verifikation: alle relativen Links im Index per PowerShell-Test aufgelöst — 0 fehlende Ziele. `Stand:`-Header auf 2026-11-30 angehoben (Regel aus T-13-02). Keine Code-/Teständerung — Suite nicht erneut gelaufen.
+
+### `[ ]` T-13-05 — Kaputte Referenzen und alte Loader-Pfade
+- **Ziel:** Relative Links führen ins Repo, nicht ins Leere; Pfade entsprechen der D-9-Struktur.
+- **Hintergrund:** Audit F7/F8, R7/R8 (P2): `docs/issues/4-streamlit-progress-bar.md:33` verweist auf eine nicht existierende Datei; `docs/audit-2026-11-13-findings.md:42-43` auf zwei Artefakte außerhalb des Repos; `docs/issues/slow-dicom-scanning.md:19` und `docs/public-release-cleanup.md:11-12` auf `src/visualization/loaders/` (seit 04.11.2026 `src/backend/loaders/`).
+- **Dateien:** `docs/issues/4-streamlit-progress-bar.md`, `docs/audit-2026-11-13-findings.md`, `docs/issues/slow-dicom-scanning.md`, `docs/public-release-cleanup.md`
+- **Abhängig von:** –
+- **Umsetzung:** Fehlende Ziele entweder auf reale Dateien umlenken oder als entfernt/extern markieren; Loader-Pfade auf `src/backend/loaders/` umstellen.
+- **Akzeptanz:** Alle relativen Links zwischen Repo-`.md`-Dateien auflösbar; `grep -rn "src/visualization/loaders" docs/` liefert nichts außer klar datierten historischen Notizen.
+- **Status:** ✅ Done (Nov 30, 2026) — `issues/4-streamlit-progress-bar.md` verweist jetzt auf `../progress/protocol_day03.md` (Tag 03, T-20); die zwei GPU-Artefakte in `audit-2026-11-13-findings.md` sind als extern (nicht im Repo) markiert; Loader-Pfade in `issues/slow-dicom-scanning.md` und `public-release-cleanup.md` auf `src/backend/loaders/` korrigiert. Verifikation: alle relativen `.md`-Links im Repo per PowerShell aufgelöst — 0 fehlende Ziele; `src/visualization/loaders` kommt nur noch in Audit-Zitaten, historischen Ledger-Einträgen und datierten Protokollen vor. Keine Code-/Teständerung — Suite nicht erneut gelaufen.
+
+### `[ ]` T-13-06 — Orphans, mkdocs-Hinweis, Abdeckungslücken
+- **Ziel:** Auch die verwaisten Docs sind auffindbar und die Doku beschreibt, was tatsächlich existiert.
+- **Hintergrund:** Audit F9–F11 / R10 (P3): acht verwaiste Docs; `INSTALLATION.md:494` empfiehlt `pip install mkdocs`, obwohl es kein `mkdocs.yml` gibt; keine Übersicht für neun Visualisierungs-Module, die Backend-API, die 37-Datei-Testsuite oder den CI-Lint-Scope-Unterschied.
+- **Dateien:** `docs/README.md`, `INSTALLATION.md`, neue Übersichtsseite(n)
+- **Abhängig von:** T-13-04
+- **Umsetzung:** Orphans verlinken oder nach `archive/` verschieben; mkdocs-Hinweis entfernen; kurze Modul-/Testsuite-Übersicht ergänzen; CI-Scope (`--select=E9,F63,F7,F82`) vs. lokal (`--ignore=…`) dokumentieren; `scripts/run-local.*` referenzieren.
+- **Akzeptanz:** Keine verwaisten Docs; mkdocs-Erwähnung konsistent mit der Realität; jede Lücke aus F11 hat einen Platz.
+- **Status:** ⚠️ Open (Nov 27, 2026)
+
+### `[ ]` T-13-07 — CI-Konsistenzcheck für Docs
+- **Ziel:** Die nächste Drift wird von CI gefunden, nicht vom nächsten Audit.
+- **Hintergrund:** Audit R11 (P3): F5/F6/F12 zeigen ein Muster — `plan.md` aktuell, alles Nutzerfacing stale.
+- **Dateien:** `.github/workflows/ci.yml`, neues Skript unter `scripts/`
+- **Abhängig von:** T-13-02, T-13-04
+- **Umsetzung:** (1) Alle relativen `.md`-Links auflösen; (2) widersprüchliche aktuelle Testzahlen erkennen; (3) im bestehenden Lint/Test-Job laufen lassen, 0 Skips.
+- **Akzeptanz:** CI scheitert an einem kaputten Docs-Link und an einer doppelten, veralteten Testzahl.
+- **Status:** ⚠️ Open (Nov 27, 2026)
+
+### `[ ]` T-13-08 — Deutsche Docs nach Englisch (vertagt)
+- **Ziel:** Einheitliche Sprache im öffentlichen Repo.
+- **Hintergrund:** Audit R9 (P2) — vom Maintainer ausdrücklich gewünscht, im Audit bewusst **nicht** ausgeführt. Bis zur Entscheidung bleiben neue Ledger-Einträge deutsch (AGENTS.md-Konvention); bestehende T-/D-Nummern sind unveränderlich.
+- **Dateien:** `docs/plan.md`, `AGENTS.md`, `docs/data.md`, `docs/testing-setup-hint.md`, `docs/issues/`, `docs/progress/`, `docs/research/`
+- **Abhängig von:** Maintainer-Entscheidung
+- **Akzeptanz:** Kein Deutsch in `docs/*.md`; AGENTS.md-Konventionen angepasst; T-/D-Nummern unverändert.
+- **Status:** ⚠️ Vertagt (Nov 27, 2026) — keine Umsetzung ohne ausdrückliche Freigabe.
 
 ## Zeitplan (Tag 1–16)
 
@@ -1064,6 +1175,8 @@ brainstorm → spec → plan).
 | D-25 | 2026-11-12 | Demo-Phantom-Origin zentriert auf die Rotationsachse (T-95); die Dummy-Messung wird automatisch beim Laden des Demo-Bildes erzeugt statt nur per Button (T-96) | Bei Origin (0,0,0) parkte der Demo-Kopf im `+`-Oktanten — seit T-94 zeigten FP und 3D-Ansicht ihn gewollt off-center; zentriert stimmen FP, 3D-Ansicht und MPR-Readout überein. Die Messung gehört zum Demo-Erlebnis: wer das Demo-Bild lädt, will den kompletten Vergleich ohne extra Klick (FP-Puffer macht den Auto-Pfad ~3,5 s) |
 | D-26 | 2026-11-18 | Der Plan sortiert Aufgaben nach **Thema**; T-Nummern werden nie neu vergeben und nie umsortiert | Die Nummern stehen in Code, Tests, CI, Specs und Commit-Messages (knapp 800 Fundstellen); ein thematisches Renumbering würde Historie und Referenzen brechen, ohne dem Leser zu helfen. Die Phase trägt das Thema, die Nummer bleibt stabil — Aufgaben wandern beim Umsortieren, Nummern nicht |
 | D-27 | 2026-11-26 | Ein Commit enthält **nur** die Dateien der eigenen Session (`git add <Datei>`); `git add .` / `git add -A` / `git commit -a` sind tabu | Der Baum kann fremde oder halb fertige Änderungen des Nutzers halten — ein pauschales Staging schleift sie unkontrolliert mit ein. `git status --short` vor dem Stagen gehört zum Done |
+| D-28 | 2026-11-27 | Öffentliche Doku bekommt eine eigene Phase 13 (`T-13-xx`) statt über bestehende Phasen verteilt zu werden | Keine bestehende Phase trägt Docs als Thema; T-104/T-107 waren Einzelfälle, keine Heimat für systematische Docs-Hygiene |
+| D-29 | 2026-11-27 | Audit R9 (DE → EN) bleibt vertagt; neue Ledger-Einträge bleiben vorerst deutsch | Der Maintainer will die Übersetzung irgendwann, das Audit hat sie bewusst nicht ausgeführt; die AGENTS.md-Konvention gilt bis zur ausdrücklichen Umstellung |
 
 ## Offene Fragen
 

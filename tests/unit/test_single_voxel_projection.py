@@ -125,7 +125,11 @@ def test_single_voxel_projects_to_detector_center(loaded_volume, dicom_dir):
     """With the default geometry the voxel must project onto the detector
     center at every gantry angle: column center exactly (the voxel sits on
     the rotation axis), row center shifted only by the scan-plane z offset
-    (z_center = -0.5 mm for an even number of slices)."""
+    (z_center = -0.5 mm for an even number of slices).
+
+    Tolerance 0.01 mm at the detector plane: ~20x the measured baseline
+    (worst 0.0005 mm across all 8 views) — a half-pixel (0.5 mm) indexing
+    regression fails loudly."""
     vol = loaded_volume
     geom = ProjectionGeometry()  # app defaults: sdd 1000, sid 500, 512 x 64
 
@@ -166,13 +170,18 @@ def test_single_voxel_projects_to_detector_center(loaded_volume, dicom_dir):
         )
 
     for i, (crow, ccol) in enumerate(centroids):
-        assert abs(crow - expected_row) <= 1.0, (
-            f"view {i} (angle {i * 45} deg): row centroid {crow:.2f}, "
-            f"expected {expected_row:.2f}"
+        # Deviation in mm at the detector plane: centroid offset in px times
+        # the element spacing (1.0 mm here). Tolerance 0.01 mm = ~20x the
+        # measured baseline (worst 0.0005 mm across all 8 views).
+        dev_row_mm = abs(crow - expected_row) * geom.det_row_spacing_mm
+        dev_col_mm = abs(ccol - expected_col) * geom.det_col_spacing_mm
+        assert dev_row_mm <= 0.01, (
+            f"view {i} (angle {i * 45} deg): row centroid off by "
+            f"{dev_row_mm:.4f} mm ({crow:.3f} px vs expected {expected_row:.3f} px)"
         )
-        assert abs(ccol - expected_col) <= 1.0, (
-            f"view {i} (angle {i * 45} deg): col centroid {ccol:.2f}, "
-            f"expected {expected_col:.2f}"
+        assert dev_col_mm <= 0.01, (
+            f"view {i} (angle {i * 45} deg): col centroid off by "
+            f"{dev_col_mm:.4f} mm ({ccol:.3f} px vs expected {expected_col:.3f} px)"
         )
 
     _write_artifacts(dicom_dir, p, proj_indices, centroids, expected_row, expected_col)
@@ -214,7 +223,9 @@ def _write_artifacts(dicom_dir, p, proj_indices, centroids, expected_row, expect
         np.save(out_dir / "projections.npy", p)
         # The same array as an app-loadable *measured* sinogram: pure line
         # integrals — no scatter, no noise — so loading it in the app's
-        # Measurements section and running the FP must reproduce it exactly.
+        # Measurements section and running the FP must reproduce it exactly
+        # (on the same device path: CPU vs CUDA float ordering may differ at
+        # ~1e-6, which is physically meaningless).
         np.save(out_dir / "measured_sinogram.npy", p)
         (out_dir / "projections_meta.json").write_text(
             json.dumps(

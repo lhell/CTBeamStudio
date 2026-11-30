@@ -14,6 +14,7 @@ from visualization.phantom import (
     GEOMETRY_CHECK_PHANTOMS,
     create_dummy_geometry,
     create_dummy_measured_sinogram,
+    create_kugelwald_hu,
 )
 
 
@@ -84,3 +85,34 @@ def test_unknown_phantom_rejected():
         create_dummy_measured_sinogram(phantom="nope")
     with pytest.raises(ValueError, match="unknown phantom"):
         create_dummy_geometry("nope")
+
+
+def test_scatter_and_noise_path_actually_fires(tmp_path):
+    """The Shepp-Logan demo's measured sinogram goes through Gaussian-blur
+    scatter + Poisson noise — assert that path actually fires with the right
+    signature, so it cannot silently break into a clean (== FP) sinogram.
+
+    Uses the small Kugelwald volume as the projected object (fast) with the
+    Shepp-Logan phantom mode: the clean bypass keys off the phantom, so the
+    scatter/noise stage still runs."""
+    vol = create_kugelwald_hu()
+    geom = create_dummy_geometry("kugelwald")
+    dummy = create_dummy_measured_sinogram(
+        volume=vol,
+        geometry=geom,
+        phantom="shepp-logan",
+        spr=0.3,
+        cache_path=tmp_path / "scatter.npz",
+    )
+    fp = forward_project(
+        volume_for_projection(vol, 70.0), geom, use_cuda=False
+    ).projections
+    measured = dummy.sinogram.data
+    assert measured.shape == fp.shape
+    assert not np.array_equal(measured, fp), "scatter/noise stage did not fire"
+    diff = measured - fp
+    # Scatter adds intensity -> the measured line integral is LOWER than the
+    # ideal one (the contrast-loss direction), systematically.
+    assert float(diff.mean()) < 0, f"scatter signature missing: mean {diff.mean():.4f}"
+    # Quantum noise: the residual fluctuates (Poisson, i0 = 1e5 -> ~0.003+).
+    assert float(diff.std()) > 0.001, f"noise signature missing: std {diff.std():.5f}"

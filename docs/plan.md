@@ -1052,14 +1052,14 @@ bleibt unverändert — der Ledger ist die einzige Statusstelle.
 - **Akzeptanz:** Alle relativen Links zwischen Repo-`.md`-Dateien auflösbar; `grep -rn "src/visualization/loaders" docs/` liefert nichts außer klar datierten historischen Notizen.
 - **Status:** ✅ Done (Nov 30, 2026) — `issues/4-streamlit-progress-bar.md` verweist jetzt auf `../progress/protocol_day03.md` (Tag 03, T-20); die zwei GPU-Artefakte in `audit-2026-11-13-findings.md` sind als extern (nicht im Repo) markiert; Loader-Pfade in `issues/slow-dicom-scanning.md` und `public-release-cleanup.md` auf `src/backend/loaders/` korrigiert. Verifikation: alle relativen `.md`-Links im Repo per PowerShell aufgelöst — 0 fehlende Ziele; `src/visualization/loaders` kommt nur noch in Audit-Zitaten, historischen Ledger-Einträgen und datierten Protokollen vor. Keine Code-/Teständerung — Suite nicht erneut gelaufen.
 
-### `[ ]` T-13-06 — Orphans, mkdocs-Hinweis, Abdeckungslücken
+### `[x]` T-13-06 — Orphans, mkdocs-Hinweis, Abdeckungslücken
 - **Ziel:** Auch die verwaisten Docs sind auffindbar und die Doku beschreibt, was tatsächlich existiert.
 - **Hintergrund:** Audit F9–F11 / R10 (P3): acht verwaiste Docs; `INSTALLATION.md:494` empfiehlt `pip install mkdocs`, obwohl es kein `mkdocs.yml` gibt; keine Übersicht für neun Visualisierungs-Module, die Backend-API, die 37-Datei-Testsuite oder den CI-Lint-Scope-Unterschied.
 - **Dateien:** `docs/README.md`, `INSTALLATION.md`, neue Übersichtsseite(n)
 - **Abhängig von:** T-13-04
 - **Umsetzung:** Orphans verlinken oder nach `archive/` verschieben; mkdocs-Hinweis entfernen; kurze Modul-/Testsuite-Übersicht ergänzen; CI-Scope (`--select=E9,F63,F7,F82`) vs. lokal (`--ignore=…`) dokumentieren; `scripts/run-local.*` referenzieren.
 - **Akzeptanz:** Keine verwaisten Docs; mkdocs-Erwähnung konsistent mit der Realität; jede Lücke aus F11 hat einen Platz.
-- **Status:** ⚠️ Open (Nov 27, 2026)
+- **Status:** ✅ Done (Nov 30, 2026) — `INSTALLATION.md`: `pip install mkdocs`-Block entfernt (kein Site-Generator im Repo; mkdocs kommt nur noch in Audit-Zitaten und Ledger-Historie vor). Neue Seite `docs/codebase-overview.md` deckt die 12 Backend-Module, 16 Visualisierungs-Module/einschließlich `views/`, die 37-Datei-Testsuite (32 unit / 2 integration / 2 Root + `conftest.py`) und die drei Launcher ab; Hinweis, dass `scripts/run-local.*` nacktes `python` nutzen und `run_app.cmd` die conda-Env aktiviert. `LINTING.md` § CI/CD Checks dokumentiert jetzt CI `--select=E9,F63,F7,F82` + `black --check` / `isort --check-only` gegen lokales `--ignore=…`, inkl. Auto-Format vs. Check. `docs/README.md` verlinkt die neue Seite; Orphans sind durch den Index aus T-13-04 bereits alle abgedeckt. Verifikation: alle relativen `.md`-Links im Repo aufgelöst (0 fehlende Ziele), 0 verwaiste Docs unter `docs/`. Keine Code-/Teständerung — Suite nicht erneut gelaufen."
 
 ### `[ ]` T-13-07 — CI-Konsistenzcheck für Docs
 - **Ziel:** Die nächste Drift wird von CI gefunden, nicht vom nächsten Audit.

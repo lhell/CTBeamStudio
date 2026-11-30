@@ -39,9 +39,10 @@ Status values: `open` / `in progress` / `fixed` / `wontfix`.
     12.9.2; commit `14917ea`): the install and imports are clean
     (`projectors`, `operators`, `backend.parallelproj`), 8 CUDA devices, then
     **370 passed / 20 failed / 0 skipped**. Same traceback:
-    `projector.py:83` receives a CUDA LOR tensor. Details: `ctbeam_handoff.json`,
-    `ctbeam_gpu_install_report.md`, and
+    `projector.py:83` receives a CUDA LOR tensor. Details:
     `docs/superpowers/specs/2026-11-19-gpu-forward-projection-design.md`.
+    `ctbeam_handoff.json` and `ctbeam_gpu_install_report.md` were external
+    GPU-session artifacts on the maintainer's workstation, not part of this repo.
 - **Verified 2026-11-19 on the same 8× RTX A6000** (`d184122`): the suite is
   **398 passed / 0 skipped** in the GPU env and stays 398 / 0 with
   `CUDA_VISIBLE_DEVICES=""`, which confirms the OpenMP fallback for 1.10.2

@@ -28,7 +28,7 @@ No NVIDIA GPU on this machine (`nvidia-smi` absent), so CUDA is unavailable and
 ## Running anything (activate first)
 
 ```powershell
-# Tests — expect "301 passed, 0 skipped"
+# Tests — expect zero skipped; current count in AGENTS.md
 cmd /c "call C:\Users\hellwege\miniforge3\Scripts\activate.bat ct-viewer && python -m pytest -q -rs"
 
 # Lint (order matters: flake8, black, isort)

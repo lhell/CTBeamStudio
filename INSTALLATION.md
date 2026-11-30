@@ -7,7 +7,7 @@ This guide covers all installation options for CTBeamStudio.
 **Recommendation: the conda env from `environment.yml` (Option 3a).** It is the
 only route that is validated end to end here: Python 3.11, conda-forge's
 `parallelproj` 1.10.x with CPU kernels, working forward projection, and the full
-suite green (398 passed, 0 skipped). Forward projection is the point of this
+suite green (zero skipped; current count in [AGENTS.md](AGENTS.md)). Forward projection is the point of this
 tool, so a pip-only install gives you most of the UI but not its core feature.
 
 | Situation | Pick |
@@ -86,8 +86,8 @@ bulk, see the Dockerfile header).
 
 ```bash
 # Clone the repository
-git clone https://github.com/lhell/CTOrientationViewer.git
-cd CTOrientationViewer
+git clone https://github.com/lhell/CTBeamStudio.git
+cd CTBeamStudio
 
 # Create and activate virtual environment
 python -m venv venv
@@ -111,7 +111,8 @@ be installed from conda-forge. Without it the app still runs, but
 
 > **Start with the CPU env.** `environment.yml` pins Python 3.11,
 > `parallelproj`/`libparallelproj` **1.10.x** CPU builds and CPU PyTorch. That
-> is the combination the test suite is validated on (398 passed, 0 skipped). If
+> is the combination the test suite is validated on (zero skipped; current count
+> in [AGENTS.md](AGENTS.md)). If
 > you have an NVIDIA GPU, read
 > [GPU setup](#gpu-setup-nvidia-read-before-you-start) *before* running an
 > unpinned `conda install ... pytorch cuda-toolkit`: the solver can pick
@@ -222,8 +223,8 @@ env instead of layering GPU packages onto the CPU one:
 **Verified GPU combo** (2026-11-19, 8× RTX A6000, driver CUDA 13.4): Python
 3.11.18, `parallelproj 1.10.2` (`pyha770c72_203`), `libparallelproj 1.10.2`
 (`cuda129`), `pytorch 2.9.1` (`cuda129`), `cuda-toolkit 12.9.2`. It installs
-and imports cleanly and sees all 8 devices; forward projection still fails on
-the projector bug until **T-08-01** is implemented.
+and imports cleanly, sees all 8 devices, and forward projection works with the
+**T-08-01** device-boundary fix (see the GPU status note below).
 
 Four install traps seen in a real GPU setup:
 
@@ -243,7 +244,8 @@ Four install traps seen in a real GPU setup:
 
 > **GPU status (2026-11-19): verified on 8× RTX A6000.** A fresh 1.10.2 /
 > `libparallelproj 1.10.2=cuda129` env installs and imports cleanly, sees all 8
-> devices, and the suite is **398 passed / 0 skipped** there. The projector crash
+> devices, and the suite is green with zero skipped there (current count in
+> [AGENTS.md](AGENTS.md)). The projector crash
 > from audit finding #1 (`np.asarray` on CUDA LOR tensors) is fixed in
 > **T-08-01**: every tensor crosses one explicit `.detach().cpu().numpy()`
 > boundary, and host numpy selects parallelproj's hybrid route, which runs the
@@ -251,9 +253,10 @@ Four install traps seen in a real GPU setup:
 > `(60, 192, 512)` projection peaks at 36.8 MB by
 > `torch.cuda.max_memory_allocated` (386 MB by `nvidia-smi`), and
 > `use_cuda=True`/`False` give bit-identical non-zero projections. With
-> `CUDA_VISIBLE_DEVICES=""` the same suite still passes 398 / 0, confirming the
+> `CUDA_VISIBLE_DEVICES=""` the same suite still passes with zero skips, confirming the
 > OpenMP fallback for 1.10.2. Both the CPU env from `environment.yml` and this
-> GPU env are now validated baselines (398 passed, 0 skipped). Before the fix
+> GPU env are now validated baselines (zero skipped; current count in
+> [AGENTS.md](AGENTS.md)). Before the fix
 > the GPU suite was 370 passed / 20 failed; in the earlier 2.0.2/cuda130 env it
 > was 340 / 19, and hiding CUDA made it worse (336 / 23). See **T-08-01** and
 > `docs/superpowers/specs/2026-11-19-gpu-forward-projection-design.md`.
@@ -341,7 +344,7 @@ python -c "import streamlit; import pydicom; import plotly; print('OK')"
 ```
 
 For a source checkout, the full check is `python -m pytest -q -rs` from the
-activated env: expect zero skips (398 passed on the CPU env).
+activated env: expect zero skips (current count in [AGENTS.md](AGENTS.md)).
 
 ---
 
@@ -377,8 +380,9 @@ activated env — a bare interpreter will not see it.
 The solver installed `parallelproj` 2.x (it requires Python 3.12). The
 `projectors` submodule it still provides, but `cuda_present` and
 `lib_parallelproj_c_fname` are gone; use `torch.cuda.is_available()` instead.
-For the validated 1.x baseline, recreate the env on Python 3.11 with
-`parallelproj=1.3.*=*py311*` instead of upgrading Python to make 2.x install.
+For the validated 1.x baseline, recreate the env from `environment.yml` on
+Python 3.11 with `parallelproj=1.10.*` and a matching `libparallelproj=1.10.*`
+instead of upgrading Python to make 2.x install.
 
 ### `ModuleNotFoundError: No module named 'parallelproj.projectors'`
 The Python bindings are missing — most likely a C-library-only `parallelproj`
@@ -386,22 +390,23 @@ build (see above). `parallelproj` 2.x does provide `projectors`, so this is not
 a version-2 symptom.
 
 ### `TypeError: can't convert cuda:0 device type tensor to numpy`
-Forward projection on a GPU env hits the known bug in
-`docs/audit-2026-11-13-findings.md` (finding 1). Two options today: use the
-validated CPU env from `environment.yml`, or untick **Use CUDA if available**
-and install a CPU-capable `libparallelproj` in that env. Unticking alone is not
-enough with a GPU-only parallelproj build.
+This was the GPU device-boundary bug in
+`docs/audit-2026-11-13-findings.md` (finding 1); it is fixed in **T-08-01**
+(current code converts every tensor through `.detach().cpu().numpy()` before it
+reaches parallelproj). If you still see it, your checkout predates that fix —
+update to the current code. To force the CPU route, use the validated env from
+`environment.yml`; on a GPU build, unticking **Use CUDA if available** alone is
+not enough — you also need a CPU-capable `libparallelproj`.
 
 ### `RuntimeError: cudaSetDevice failed: no CUDA-capable device is detected`
 The installed `libparallelproj` is a GPU-only build and cannot run CPU input —
-even with `CUDA_VISIBLE_DEVICES=""`. Rebuild the env with CPU kernels
-(`environment.yml`) or wait for T-08-01, which makes the device handling and
-the unsupported combination explicit.
+even with `CUDA_VISIBLE_DEVICES=""`. Rebuild the env with CPU kernels from
+`environment.yml`; T-08-01 makes the device boundary explicit, but it cannot
+make a GPU-only library accept CPU input.
 
 ### `pip install -e ./CTBeamStudio[dev]` says "does not appear to be a Python project"
-`pyproject.toml` lives in the repository root. Run `cd CTBeamStudio` (or
-`cd CTOrientationViewer`, depending on the clone name) before pip install;
-the parent folder has no project metadata.
+`pyproject.toml` lives in the repository root. Run `cd CTBeamStudio` before
+pip install; the parent folder has no project metadata.
 
 ### `curl: (23) Failure writing output to destination` downloading Miniforge
 The chosen temp directory is not writable. Download the installer into a
@@ -488,12 +493,6 @@ conda install -c conda-forge \
 command in [Verification](#verification); a successful top-level import alone
 does not prove the app can project.
 
-### For documentation
-
-```bash
-pip install mkdocs
-```
-
 ---
 
 ## Running Without Installation
@@ -502,8 +501,8 @@ You can run Streamlit directly without installing:
 
 ```bash
 # Clone and navigate
-git clone https://github.com/lhell/CTOrientationViewer.git
-cd CTOrientationViewer
+git clone https://github.com/lhell/CTBeamStudio.git
+cd CTBeamStudio
 
 # Run without installing
 python -m streamlit run src/visualization/app.py

@@ -16,7 +16,7 @@ Scanning DICOM directories is significantly slower than the original version tha
 
 ## Relevant Files
 - `src/visualization/sidebar.py` - Contains the scanning logic and Enter-to-scan
-- `src/visualization/loaders/dicom.py` - Contains scan_series() function
+- `src/backend/loaders/dicom.py` - Contains scan_series() function (loaders now live under `src/backend/` after the D-9 restructure)
 
 ## Possible Causes
 1. Something in the sidebar rendering is slow before scanning starts

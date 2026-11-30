@@ -201,25 +201,26 @@ can always retag.
 
 ---
 
-## 9. State of this repository (2026-11-17)
+## 9. State of this repository (2026-11-27)
 
 | Item | State |
 |------|-------|
 | `pyproject.toml` version | `1.0.0` |
-| Git release tags | none (`archive/MPR` exists and is a **tag**, not a branch) |
+| Git release tags | `v1.0.0` (published 2026-11-17, T-106); `archive/MPR` is also a **tag**, not a branch |
 | Local image tags | `ctbeamstudio:slim` (retagged 2026-11-17, T-73/T-106); stale `ct-viewer:latest`, `ct-viewer:v1.0.0` from pre-split builds still on disk |
 | Docker tag convention | use `1.0.0` (no `v`); `v1.0.0` is a git-style spelling |
 | Dockerfile targets | `full` (customer, published) and `slim` (local only) |
-| Published images | none — no Docker job in CI, see T-73/T-105 in `docs/plan.md` |
-| CI | `.github/workflows/ci.yml` - data guard, flake8/black/isort, pytest |
-| Container release | not automated |
+| Published images | `ghcr.io/lhell/ctbeamstudio:1.0.0` (aliases `1.0`, `latest`, all `full`); digest `sha256:c62b760ce38f385199ec0c91be1fd43daecd43eb1441a1a0d62e37d0fa696ee8`; offline asset `ctbeamstudio-1.0.0-full.tar.gz` (735 MB) |
+| CI | `.github/workflows/ci.yml` — data guard, flake8/black/isort, pytest; `.github/workflows/release.yml` — tag build/push + GitHub Release |
+| Container release | automated for `v*.*.*` tags (T-106, first real run 2026-11-17); push on every `main`/PR still open (T-105) |
 
 Known follow-ups:
 
+- Enable immutable tags in the GHCR package settings (manual step, T-106).
+- Close T-105: GHCR push on `main`/PR is still not configured; releases are
+  tag-triggered only.
 - Remove or retag the stale local images `ct-viewer:latest` / `ct-viewer:v1.0.0`
   (pre-dates the two-target split; `docker rmi` when no longer needed).
-- Create annotated git tag `v1.0.0` when the release commit is ready — the
-  first `v*.*.*` push exercises `release.yml`.
 
 ---
 
@@ -241,8 +242,9 @@ Known follow-ups:
    it fits GitHub's 2 GiB release-asset cap (v1.0.0 actual: **735 MB** gz —
    the 3.05 GiB image compresses well; the cap skip is a fallback only).
 
-The first `v*.*.*` tag push is the workflow's first real run; until then the
-manual procedure in section 5 is the contract (and the fallback).
+The workflow's first real run was `v1.0.0` on 2026-11-17 (T-106): lockstep
+check, image build/push, digest in the release notes, gzip tarball asset.
+The manual procedure in section 5 remains the fallback.
 
 ---
 

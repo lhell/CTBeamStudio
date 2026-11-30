@@ -57,9 +57,9 @@ dev = [
 # For CI: use mamba/conda to install parallelproj from conda-forge
 
 [project.urls]
-Homepage = "https://github.com/your-org/CTOrientationViewer"
-Repository = "https://github.com/your-org/CTOrientationViewer"
-Issues = "https://github.com/your-org/CTOrientationViewer/issues"
+Homepage = "https://github.com/lhell/CTBeamStudio"
+Repository = "https://github.com/lhell/CTBeamStudio"
+Issues = "https://github.com/lhell/CTBeamStudio/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

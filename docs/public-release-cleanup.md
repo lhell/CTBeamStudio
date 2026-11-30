@@ -8,8 +8,11 @@ Removed debug prints from the loader code paths:
 
 | File | Removed | Note |
 |------|---------|------|
-| `src/visualization/loaders/npy.py` | 5 | `load_npy`, `load_npy_series` |
-| `src/visualization/loaders/dicom.py` | 3 | `load_dicom_series` |
+| `src/backend/loaders/npy.py` | 5 | `load_npy`, `load_npy_series` |
+| `src/backend/loaders/dicom.py` | 3 | `load_dicom_series` |
+
+Paths use the current `src/backend/loaders/` layout (D-9, Nov 4 2026); this is a
+historical cleanup record, not the present loader implementation.
 
 The `print()` calls in `src/visualization/phantom.py` were **kept**: they live in
 the `if __name__ == "__main__":` demo block and are intentional CLI output, not

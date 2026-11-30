@@ -78,4 +78,24 @@ dead import, undefined names, real logic errors), fix it.
 
 ## CI/CD Checks
 
-See `.github/workflows/ci.yml` (if present).
+CI and local linting use **different flake8 scopes on purpose**; a local clean
+run does not imply the CI step passed, and vice versa.
+
+| Context | Command | What it catches |
+|---------|---------|-----------------|
+| Local (this repo's canonical command) | `python -m flake8 . --ignore=F841,E501,E402,F541,F401,W503,E203` | All flake8 rules except the known-acceptable findings listed above |
+| CI (`.github/workflows/ci.yml`, `lint` job) | `flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics` | Only syntax errors (`E9`) and undefined-name / fatal pyflakes errors (`F63`, `F7`, `F82`) |
+
+CI installs plain `flake8`, `black`, `isort` from PyPI and then runs
+`black --check .` and `isort --check-only .` — those are **checks**, not the
+auto-formatting steps from the run order above. Run the formatters locally
+before pushing, or the CI job will fail on formatting alone.
+
+The narrow CI `--select` is a deliberate safety net, not the project style
+gate: style disagreements are left to black, and the local `--ignore` set is
+where ordinary lint findings are judged. If CI reports an `E9`/`F63`/`F7`/`F82`
+error, fix it — those are real errors regardless of the local ignore set.
+
+The `test` job in the same workflow sets up Miniforge and installs the project
+from `environment.yml` so that `parallelproj` is available; see `AGENTS.md` for
+why a plain Python interpreter silently skips the projection tests.

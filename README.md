@@ -60,7 +60,7 @@ measured sinograms with MAE/RMSE/SSIM:
 
 ### Engineering
 
-- **362 tests, zero skipped** — no silent gaps in the suite
+- **Full test suite, zero skipped** — no silent gaps; current count in [AGENTS.md](AGENTS.md)
 - **CI** — lint, full test run, and a data guard that fails the build if a DICOM/NPY
   file is ever tracked
 - **Docker** — `slim` (viewer only, ~1.43 GiB) and `full` (viewer + parallelproj +

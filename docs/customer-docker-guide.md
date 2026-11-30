@@ -24,10 +24,10 @@ No internet connection is needed after the image has been loaded once.
 **From a tarball** (works offline, no registry account):
 
 ```bash
-docker load -i ctbeamstudio-1.0.0-full.tar
+docker load -i ctbeamstudio-1.0.0-full.tar.gz
 ```
 
-**From the registry** (once the publish job exists, see `docs/plan.md` T-105):
+**From the registry** (published on release by `.github/workflows/release.yml`, T-106):
 
 ```bash
 docker pull ghcr.io/lhell/ctbeamstudio:1.0.0

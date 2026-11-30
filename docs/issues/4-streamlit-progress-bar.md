@@ -30,7 +30,7 @@ Die Streamlit-App zeigt die Progress-Anzeige (X/Y) unter dem Ladebalken nicht ko
 
 ### Siehe auch
 
-- docs/progress/2026-10-16-streamlit-app.md
+- [Day 03 protocol (Oct 16, T-20 Streamlit app)](../progress/protocol_day03.md)
 
 ---
 

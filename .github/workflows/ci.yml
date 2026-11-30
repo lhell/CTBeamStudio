@@ -47,6 +47,9 @@ jobs:
       - name: Run isort
         run: |
           isort --check-only .
+      - name: Check docs consistency (T-13-07)
+        run: |
+          python scripts/check_docs.py
 
   test:
     name: Tests

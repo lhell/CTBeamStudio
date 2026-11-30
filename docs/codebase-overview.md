@@ -74,6 +74,10 @@ AppTest instances are module-scoped on purpose: a starter takes several seconds,
 so do not add per-test `run_every` fragments or interactive modebar checks to
 the suite; verify those in the browser instead.
 
+`tests/unit/test_docs_check.py` covers `scripts/check_docs.py`, the CI docs
+consistency check: broken relative Markdown links and conflicting current test
+counts fail the build (T-13-07).
+
 ## Running the app locally
 
 | Entry point | What it does |

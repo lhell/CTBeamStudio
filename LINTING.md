@@ -96,6 +96,12 @@ gate: style disagreements are left to black, and the local `--ignore` set is
 where ordinary lint findings are judged. If CI reports an `E9`/`F63`/`F7`/`F82`
 error, fix it — those are real errors regardless of the local ignore set.
 
+The `lint` job also runs `python scripts/check_docs.py` (T-13-07): it resolves
+every relative Markdown link and enforces the single-source test-count rule
+(current counts belong in `AGENTS.md` only). Dated records — the ledger, audits,
+protocols, superpowers docs and issue notes — may quote historical counts.
+Run it locally before pushing; it is stdlib-only, so it needs no extra install.
+
 The `test` job in the same workflow sets up Miniforge and installs the project
 from `environment.yml` so that `parallelproj` is available; see `AGENTS.md` for
 why a plain Python interpreter silently skips the projection tests.

@@ -1,6 +1,6 @@
 # Docs Audit Remediation Plan — 2026-11-27
 
-**Status:** in progress — T-13-01 … T-13-06 done (Nov 30, 2026); live status in `docs/plan.md`
+**Status:** in progress — T-13-01 … T-13-07 done (Nov 30, 2026); T-13-08 deliberately deferred; live status in `docs/plan.md`
 **Source:** `docs/audit-2026-11-27-docs-findings.md` (docs-only audit, overall C+)
 **Ledger:** `docs/plan.md`, Phase 13 (`T-13-01` … `T-13-08`)
 **Audience:** the external researcher landing on `github.com/lhell/CTBeamStudio`
@@ -170,7 +170,7 @@ Run from the repository root in the mandatory conda env:
 cmd /c "call C:\Users\hellwege\miniforge3\Scripts\activate.bat ct-viewer && python -m pytest -q -rs"
 ```
 
-Expected: 436 passed, 0 skipped (or the then-current AGENTS.md baseline), and the
+Expected: 447 passed, 0 skipped (or the then-current AGENTS.md baseline), and the
 same number quoted in AGENTS.md only. Then the canonical lint order:
 
 ```powershell

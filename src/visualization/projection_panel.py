@@ -251,18 +251,20 @@ def difference_scale(measured, simulated) -> float:
     return scale
 
 
-def difference_image(delta: np.ndarray, scale: float) -> np.ndarray:
-    """Map a signed difference to gray with zero at mid-gray.
+def difference_image(delta: np.ndarray, window: tuple[float, float]) -> np.ndarray:
+    """Map a signed difference through its own ``(lo, hi)`` window.
 
-    ``scale`` comes from :func:`difference_scale`, so all difference views and
-    slices share one brightness mapping; ``scale <= 0`` means no difference at
-    all and gives an even mid-gray.
+    The default window is symmetric around zero (``(-scale, scale)`` from
+    :func:`difference_scale`), which puts zero at mid-gray and keeps every
+    difference view on one brightness mapping. A degenerate window (no
+    simulated data, ``hi <= lo``) is a flat mid-gray rather than the black a
+    plain image window would give: "no difference" must not look like
+    "maximal negative difference".
     """
-    delta = np.asarray(delta, dtype=np.float32)
-    if scale <= 0:
-        return np.full(delta.shape, 0.5, dtype=np.float32)
-    image = delta / (2.0 * scale) + 0.5
-    return np.clip(image, 0.0, 1.0).astype(np.float32)
+    lo, hi = window
+    if hi <= lo:
+        return np.full(np.shape(delta), 0.5, dtype=np.float32)
+    return window_image(delta, (lo, hi))
 
 
 def comparison_scales(measured, simulated):
@@ -318,32 +320,44 @@ def row_sinogram(array: np.ndarray, row_index: int) -> np.ndarray:
     return np.asarray(array[:, row_index, :]).T
 
 
-def clamp_index_state(key: str, max_index: int) -> None:
-    """Keep a sliders' session-state value inside ``[0, max_index]``."""
+def clamp_index_state(key: str, max_index: int, default: int = 0) -> None:
+    """Keep a slider's session-state value inside ``[0, max_index]``.
+
+    A value that is still in range is kept as the user left it. A value from a
+    *previous* stack that is now out of range falls back to ``default`` instead
+    of being clamped to the nearest bound: clamping a 192-row centre (96) onto
+    a 64-row stack parks the slider on the last row (63), which reads like the
+    view ignoring its own centre default.
+    """
     import streamlit as st
 
+    fallback = int(max(0, min(default, max_index)))
     if key in st.session_state:
-        st.session_state[key] = int(max(0, min(st.session_state[key], max_index)))
+        value = int(st.session_state[key])
+        st.session_state[key] = value if 0 <= value <= max_index else fallback
     else:
-        st.session_state[key] = 0
+        st.session_state[key] = fallback
 
 
-def resolve_view_index(key: str, n_items: int) -> int:
+def resolve_view_index(key: str, n_items: int, default: int = 0) -> int:
     """Return a valid index for a view with ``n_items`` frames.
 
-    Clamps ``st.session_state[key]`` into ``[0, n_items - 1]`` (seeding it
-    with 0 when absent). For ``n_items <= 0`` there is nothing to index:
+    Keeps ``st.session_state[key]`` when it is inside ``[0, n_items - 1]`` and
+    seeds it with ``default`` when absent or out of range (see
+    :func:`clamp_index_state`). For ``n_items <= 0`` there is nothing to index:
     returns 0 without touching session state.
     """
     import streamlit as st
 
     if n_items <= 0:
         return 0
-    clamp_index_state(key, n_items - 1)
+    clamp_index_state(key, n_items - 1, default=default)
     return int(st.session_state[key])
 
 
-def index_slider(container, label: str, key: str, n_items: int) -> int:
+def index_slider(
+    container, label: str, key: str, n_items: int, default: int = 0
+) -> int:
     """Render a projection-index slider, or nothing for tiny ranges.
 
     Streamlit rejects sliders with ``min_value == max_value``, so a
@@ -355,7 +369,7 @@ def index_slider(container, label: str, key: str, n_items: int) -> int:
     """
     if n_items <= 1:
         return 0
-    resolve_view_index(key, n_items)
+    resolve_view_index(key, n_items, default=default)
     return int(
         container.slider(
             label,
@@ -978,7 +992,12 @@ def png_data_uri(image: np.ndarray, max_side: int = 2048) -> str:
     return f"data:image/png;base64,{encoded}"
 
 
-def build_zoomable_image_html(data_uri: str, view_id: str) -> str:
+def build_zoomable_image_html(
+    data_uri: str,
+    view_id: str,
+    x_label: Optional[str] = None,
+    y_label: Optional[str] = None,
+) -> str:
     """Self-contained viewer: scrolls, and zooms with Ctrl + mouse wheel.
 
     ``st.image`` fills the column width and offers no zoom, so a tall
@@ -993,7 +1012,27 @@ def build_zoomable_image_html(data_uri: str, view_id: str) -> str:
     reset the zoom. ``view_id`` names the view slot, and zoom plus scroll
     position are persisted under it in ``localStorage`` and restored on
     load, so inspecting one region across a slider sweep keeps the zoom.
+
+    ``x_label`` / ``y_label`` name the array axes the image shows (``cols``,
+    ``rows``, ``proj``). They sit outside the scroll box, so they stay put
+    while the image is scrolled or zoomed.
     """
+    axes = ""
+    if x_label or y_label:
+        axes = f"""
+  body {{ display: grid; grid-template-columns: auto 1fr;
+          grid-template-rows: 1fr auto; gap: 2px; }}
+  .axis {{ font: 10px/1.2 system-ui, sans-serif; letter-spacing: 0.04em;
+           color: rgba(150, 150, 150, 0.95); user-select: none; }}
+  #ylabel {{ grid-area: 1 / 1; writing-mode: vertical-rl;
+             transform: rotate(180deg); display: flex; align-items: center;
+             justify-content: center; }}
+  #xlabel {{ grid-area: 2 / 2; display: flex; justify-content: center; }}
+  #box {{ grid-area: 1 / 2; min-height: 0; }}"""
+
+    x_div = f'<div id="xlabel" class="axis">{x_label}</div>' if x_label else ""
+    y_div = f'<div id="ylabel" class="axis">{y_label}</div>' if y_label else ""
+
     return f"""
 <style>
   html, body {{ margin: 0; padding: 0; height: 100%; background: transparent; overflow: hidden; }}
@@ -1005,9 +1044,9 @@ def build_zoomable_image_html(data_uri: str, view_id: str) -> str:
   #box::-webkit-scrollbar-track {{ background: rgba(0, 0, 0, 0.35); }}
   #box::-webkit-scrollbar-thumb {{ background: #4a4a4a; border-radius: 5px; }}
   #box::-webkit-scrollbar-thumb:hover {{ background: #666666; }}
-  #img {{ display: block; width: 100%; align-self: safe center; }}
+  #img {{ display: block; width: 100%; align-self: safe center; }}{axes}
 </style>
-<div id="box"><img id="img" src="{data_uri}" alt=""></div>
+{y_div}<div id="box"><img id="img" src="{data_uri}" alt=""></div>{x_div}
 <script>
 (function () {{
   const box = document.getElementById("box");
@@ -1069,18 +1108,28 @@ def build_zoomable_image_html(data_uri: str, view_id: str) -> str:
 """
 
 
-def _render_comparison_view(image: np.ndarray, height: int, view_id: str) -> None:
+def _render_comparison_view(
+    image: np.ndarray,
+    height: int,
+    view_id: str,
+    x_label: Optional[str] = None,
+    y_label: Optional[str] = None,
+) -> None:
     """Render one already-normalized image as a capped, zoomable view.
 
     ``view_id`` keeps the zoom across Streamlit reruns (see
     :func:`build_zoomable_image_html`): each of the six comparison slots has
     its own stable id, so a slider tick rebuilds the iframe but restores the
-    zoom the slot had.
+    zoom the slot had. ``x_label`` / ``y_label`` name the array axes on
+    screen: a projection frame is ``rows`` × ``cols``, a row sinogram is
+    ``cols`` × ``proj``.
     """
     from streamlit.components.v1 import html as component_html
 
     component_html(
-        build_zoomable_image_html(png_data_uri(image), view_id),
+        build_zoomable_image_html(
+            png_data_uri(image), view_id, x_label=x_label, y_label=y_label
+        ),
         height=height,
         scrolling=False,
     )
@@ -1104,11 +1153,14 @@ def _render_placeholder(message: str) -> None:
 
 SINO_LEVEL_PCT_KEY = "sino_level_pct"
 SINO_WIDTH_PCT_KEY = "sino_width_pct"
+SINO_DIFF_LEVEL_PCT_KEY = "sino_diff_level_pct"
+SINO_DIFF_WIDTH_PCT_KEY = "sino_diff_width_pct"
 
 
 def render_level_window_options(
     auto_window: tuple[float, float],
-) -> tuple[float, float]:
+    diff_scale: float,
+) -> tuple[tuple[float, float], tuple[float, float]]:
     """Collapsed level/window expander above the comparison views.
 
     The sinogram tab shows detector readings rather than HU, so the options
@@ -1119,6 +1171,14 @@ def render_level_window_options(
     the expander changes nothing until the user moves a slider. The sliders
     have fixed 0..100 limits, so a new dataset can never push a stored
     widget value out of range.
+
+    The difference views get their own pair of sliders: a difference is
+    usually a fraction of the detector signal, so the window that suits the
+    projections crushes it. Their auto range is the symmetric
+    ``(-diff_scale, diff_scale)``; level 50 / width 100 reproduces it with
+    zero at mid-gray, a smaller width zooms into the small errors.
+
+    Returns ``(window, diff_window)``.
     """
     import streamlit as st
 
@@ -1130,7 +1190,20 @@ def render_level_window_options(
         )
         level_pct = st.slider("Level", 0, 100, 50, key=SINO_LEVEL_PCT_KEY)
         width_pct = st.slider("Width", 1, 100, 100, key=SINO_WIDTH_PCT_KEY)
-    return relative_window(auto_window, level_pct, width_pct)
+        st.caption(
+            f"Difference auto range: ±{diff_scale:.4g}. 50 / 100 reproduces "
+            "it with zero at mid-gray; a smaller width zooms into the errors."
+        )
+        diff_level_pct = st.slider(
+            "Difference level", 0, 100, 50, key=SINO_DIFF_LEVEL_PCT_KEY
+        )
+        diff_width_pct = st.slider(
+            "Difference width", 1, 100, 100, key=SINO_DIFF_WIDTH_PCT_KEY
+        )
+    return (
+        relative_window(auto_window, level_pct, width_pct),
+        relative_window((-diff_scale, diff_scale), diff_level_pct, diff_width_pct),
+    )
 
 
 def render_comparison_tab() -> None:
@@ -1182,14 +1255,13 @@ def render_comparison_tab() -> None:
         and measured.shape == simulated.shape
     )
 
-    # One level/window for every view and every slice: a detector value maps to
-    # the same gray in both rows and in both sources, so the brightness no
-    # longer follows the slider and measured vs simulated stays comparable.
-    # Same for the difference: one symmetric scale, zero pinned to mid-gray.
-    # The level/window expander (collapsed by default, above the views) lets
-    # the user pick a sub-window in percent of that auto range.
+    # One level/window for every projection view and every slice: a detector
+    # value maps to the same gray in both rows and in both sources, so the
+    # brightness no longer follows the slider and measured vs simulated stays
+    # comparable. The difference views get their own window (default: one
+    # symmetric scale with zero at mid-gray) — see render_level_window_options.
     auto_window, diff_scale = cached_comparison_scales(measured, simulated)
-    window = render_level_window_options(auto_window)
+    window, diff_window = render_level_window_options(auto_window, diff_scale)
 
     # Both rows are capped at the largest side of a projection frame, so the
     # sinogram row below never grows past the images here and the two rows
@@ -1218,6 +1290,8 @@ def render_comparison_tab() -> None:
                 projection_display_image(measured[meas_index], window, meas_spacing),
                 height=view_height,
                 view_id="sino-proj-meas",
+                x_label="cols",
+                y_label="rows",
             )
         else:
             _render_placeholder(
@@ -1231,6 +1305,8 @@ def render_comparison_tab() -> None:
                 projection_display_image(simulated[sim_index], window, sim_spacing),
                 height=view_height,
                 view_id="sino-proj-sim",
+                x_label="cols",
+                y_label="rows",
             )
         else:
             _render_placeholder(
@@ -1239,7 +1315,7 @@ def render_comparison_tab() -> None:
     with col_diff:
         if shapes_match:
             diff = difference_image(
-                measured[meas_index] - simulated[sim_index], diff_scale
+                measured[meas_index] - simulated[sim_index], diff_window
             )
             if meas_spacing is not None:
                 from visualization.app import to_isotropic
@@ -1249,7 +1325,13 @@ def render_comparison_tab() -> None:
             # above, then the image — otherwise the difference image starts
             # one caption-line higher than its neighbours.
             st.caption("Difference (measured − simulated)")
-            _render_comparison_view(diff, height=view_height, view_id="sino-proj-diff")
+            _render_comparison_view(
+                diff,
+                height=view_height,
+                view_id="sino-proj-diff",
+                x_label="cols",
+                y_label="rows",
+            )
         elif n_meas and n_sim:
             _render_placeholder(
                 f"Shapes differ ({measured.shape} vs {simulated.shape}) — preset "
@@ -1274,7 +1356,9 @@ def render_comparison_tab() -> None:
     n_rows_sim = simulated.shape[1] if simulated is not None else 0
     n_rows_total = max(n_rows_meas, n_rows_sim)
 
-    row = resolve_view_index("sino_row_index", n_rows_total)
+    # Default to the centre detector row: the interesting anatomy is usually
+    # there, row 0 is the edge of the detector.
+    row = resolve_view_index("sino_row_index", n_rows_total, default=n_rows_total // 2)
     meas_row = min(row, n_rows_meas - 1) if n_rows_meas else 0
     sim_row = min(row, n_rows_sim - 1) if n_rows_sim else 0
 
@@ -1290,6 +1374,8 @@ def render_comparison_tab() -> None:
                 window_image(row_sinogram(measured, meas_row), window),
                 height=view_height,
                 view_id="sino-row-meas",
+                x_label="proj",
+                y_label="cols",
             )
         else:
             _render_placeholder("No measured data for a row sinogram.")
@@ -1301,6 +1387,8 @@ def render_comparison_tab() -> None:
                 window_image(row_sinogram(simulated, sim_row), window),
                 height=view_height,
                 view_id="sino-row-sim",
+                x_label="proj",
+                y_label="cols",
             )
         else:
             _render_placeholder("Run the forward projection to fill this row.")
@@ -1308,10 +1396,16 @@ def render_comparison_tab() -> None:
         if shapes_match:
             diff = difference_image(
                 row_sinogram(measured, meas_row) - row_sinogram(simulated, sim_row),
-                diff_scale,
+                diff_window,
             )
             st.caption("Difference sinogram (measured − simulated)")
-            _render_comparison_view(diff, height=view_height, view_id="sino-row-diff")
+            _render_comparison_view(
+                diff,
+                height=view_height,
+                view_id="sino-row-diff",
+                x_label="proj",
+                y_label="cols",
+            )
         elif n_rows_meas and n_rows_sim:
             _render_placeholder("Shapes differ — see the projection row above.")
         else:
@@ -1327,7 +1421,9 @@ def render_comparison_tab() -> None:
     )
 
     # Own slider for the row, below the second row.
-    index_slider(st, "Row index", "sino_row_index", n_rows_total)
+    index_slider(
+        st, "Row index", "sino_row_index", n_rows_total, default=n_rows_total // 2
+    )
 
     if sinogram is not None:
         st.caption(

@@ -126,9 +126,26 @@ def test_difference_scale_takes_the_largest_error_of_all_slices():
 
     assert difference_scale(measured, simulated) == 4.0
 
-    small = difference_image(measured[0] - simulated[0], 4.0)
-    large = difference_image(measured[1] - simulated[1], 4.0)
+    small = difference_image(measured[0] - simulated[0], (-4.0, 4.0))
+    large = difference_image(measured[1] - simulated[1], (-4.0, 4.0))
     assert small[0, 0] < large[0, 0]
+
+
+def test_difference_image_uses_its_own_window():
+    """The difference views take a window of their own: the same delta maps
+    bright in a tight window and dim in a wide one, so the projection window
+    is not the only contrast control."""
+    delta = np.array([[0.0, 1.0]], dtype=np.float32)
+
+    tight = difference_image(delta, (-1.0, 1.0))
+    wide = difference_image(delta, (-10.0, 10.0))
+
+    assert tight[0, 1] == pytest.approx(1.0)
+    assert wide[0, 1] == pytest.approx(0.55)
+    # The level places zero: a window shifted up darkens the positive delta.
+    shifted = difference_image(delta, (-1.0, 3.0))
+    assert shifted[0, 0] == pytest.approx(0.25)
+    assert shifted[0, 1] == pytest.approx(0.5)
 
 
 def test_difference_scale_needs_matching_shapes():
@@ -139,7 +156,7 @@ def test_difference_scale_needs_matching_shapes():
 def test_difference_image_maps_zero_to_mid_gray():
     diff = np.array([[-2.0, 0.0], [2.0, 1.0]], dtype=np.float32)
 
-    out = difference_image(diff, 2.0)
+    out = difference_image(diff, (-2.0, 2.0))
 
     assert out.dtype == np.float32
     assert out.min() == pytest.approx(0.0)
@@ -148,7 +165,7 @@ def test_difference_image_maps_zero_to_mid_gray():
 
 
 def test_difference_image_without_error_is_even_mid_gray():
-    out = difference_image(np.zeros((3, 3), dtype=np.float32), 0.0)
+    out = difference_image(np.zeros((3, 3), dtype=np.float32), (0.0, 0.0))
 
     np.testing.assert_allclose(out, np.full((3, 3), 0.5, dtype=np.float32))
 
@@ -274,6 +291,30 @@ def test_zoomable_html_persists_zoom_per_view_id():
     assert "sinoViewZoom:sino-row-diff" in other
 
 
+def test_zoomable_html_labels_the_image_axes():
+    """The sinogram tab names the array axes on screen: the projection row is
+    rows × cols, the row sinogram is cols × proj. The labels sit outside the
+    scroll box so they stay put while the image is scrolled or zoomed."""
+    html = build_zoomable_image_html(
+        "data:image/png;base64,AAAA",
+        "sino-row-meas",
+        x_label="proj",
+        y_label="cols",
+    )
+
+    assert '<div id="xlabel" class="axis">proj</div>' in html
+    assert '<div id="ylabel" class="axis">cols</div>' in html
+    # The y label reads bottom-to-top, the conventional image-axis direction.
+    assert "writing-mode: vertical-rl" in html
+    assert "rotate(180deg)" in html
+    # Labels live in the grid, not inside the scrolling box.
+    assert html.index('id="ylabel"') < html.index('id="box"')
+
+    unlabelled = build_zoomable_image_html("data:image/png;base64,AAAA", "x")
+    assert 'id="xlabel"' not in unlabelled
+    assert "grid-template-columns" not in unlabelled
+
+
 def test_build_selection_config_maps_all_axes():
     cfg = build_selection_config(
         proj_mode="downsample",
@@ -340,12 +381,22 @@ def test_apply_geometry_updates_rejects_invalid_geometry():
         apply_geometry_updates(geometry, {"sid": 2000.0, "sdd": 1000.0})
 
 
-def test_clamp_index_state_above_max():
+def test_clamp_index_state_above_max_falls_back_to_default():
+    """A stale index from a bigger stack (192-row centre 96 on a 64-row stack)
+    must land on the default, not on the nearest bound (the last row)."""
     import streamlit as st
 
     st.session_state["panel_index"] = 50
-    clamp_index_state("panel_index", 10)
-    assert st.session_state["panel_index"] == 10
+    clamp_index_state("panel_index", 10, default=5)
+    assert st.session_state["panel_index"] == 5
+
+
+def test_clamp_index_state_keeps_an_in_range_value():
+    import streamlit as st
+
+    st.session_state["panel_index_in_range"] = 4
+    clamp_index_state("panel_index_in_range", 10, default=5)
+    assert st.session_state["panel_index_in_range"] == 4
 
 
 def test_clamp_index_state_below_zero():
@@ -364,12 +415,38 @@ def test_clamp_index_state_missing_defaults_to_zero():
     assert st.session_state["panel_index"] == 0
 
 
-def test_resolve_view_index_clamps_within_range():
+def test_clamp_index_state_missing_uses_given_default():
     import streamlit as st
 
-    st.session_state["view_index"] = 99
-    assert resolve_view_index("view_index", 5) == 4
-    assert st.session_state["view_index"] == 4
+    st.session_state.pop("panel_index_default", None)
+    clamp_index_state("panel_index_default", 10, default=7)
+    assert st.session_state["panel_index_default"] == 7
+
+
+def test_clamp_index_state_default_is_clamped():
+    import streamlit as st
+
+    st.session_state.pop("panel_index_default_high", None)
+    clamp_index_state("panel_index_default_high", 3, default=99)
+    assert st.session_state["panel_index_default_high"] == 3
+
+
+def test_resolve_view_index_stale_value_falls_back_to_default():
+    """192-row centre 96 on a 64-row stack: the row view must show the new
+    centre (default), not the last row it got clamped to."""
+    import streamlit as st
+
+    st.session_state["view_index_stale"] = 96
+    assert resolve_view_index("view_index_stale", 64, default=32) == 32
+    assert st.session_state["view_index_stale"] == 32
+
+
+def test_resolve_view_index_keeps_an_in_range_value():
+    import streamlit as st
+
+    st.session_state["view_index_kept"] = 3
+    assert resolve_view_index("view_index_kept", 5) == 3
+    assert st.session_state["view_index_kept"] == 3
 
 
 def test_resolve_view_index_single_item_returns_zero():
@@ -378,6 +455,14 @@ def test_resolve_view_index_single_item_returns_zero():
     st.session_state.pop("view_index_single", None)
     assert resolve_view_index("view_index_single", 1) == 0
     assert st.session_state["view_index_single"] == 0
+
+
+def test_resolve_view_index_seeds_centre_default():
+    import streamlit as st
+
+    st.session_state.pop("view_index_centre", None)
+    assert resolve_view_index("view_index_centre", 4, default=2) == 2
+    assert st.session_state["view_index_centre"] == 2
 
 
 def test_resolve_view_index_non_positive_returns_zero():

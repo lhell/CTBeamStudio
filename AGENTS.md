@@ -92,7 +92,7 @@ Create it from `environment.yml` (`conda env create -f environment.yml`), or use
   (`docs/plan.md`) stay as they are — they document past baselines.
 
 ## Test bar
-- Baseline in `ctbeamstudio`: **447 passed, 0 skipped**, ~25–90 s depending on disk
+- Baseline in `ctbeamstudio`: **454 passed, 0 skipped**, ~25–90 s depending on disk
   cache (T-92 + T-93 added 29 tests, T-94 to T-97 added 10, T-101 + T-102
   added 2, over the 301 baseline; 1 removed by dropping the correlation
   metric; 2 added for the scan z-offset; T-104 added 5; T-106 added 6
@@ -122,7 +122,9 @@ Create it from `environment.yml` (`conda env create -f environment.yml`), or use
   geometry-error sensitivity for Kugelwald, scatter/noise-path sanity,
   two-tier mm tolerances); T-13-07 added 8 (docs check: clean tree, broken
   link, stale/duplicate count, historical exemptions, escaped links, missing
-  baseline, failing-run pattern)).
+  baseline, failing-run pattern); T-11-01 follow-up 3 added 3 (row sinogram
+  default: centre row seeding in the index helpers); T-11-01 follow-up 4 added
+  7 (stale-index fallback, difference level/window, axis labels)).
   The suite has also run with zero skips on the 8× RTX A6000 GPU env, including
   with `CUDA_VISIBLE_DEVICES=""`; the current count is the baseline above. When
   your task changes the suite profile, update the numbers here as part of done.

@@ -829,12 +829,12 @@ def gif_subs(args: argparse.Namespace) -> None:
     """Write an .srt timed to the GIF's cut timeline.
 
     The GIF is silent, so the cues pace the reader through the same script
-    the narration uses: each scene's text is wrapped into <=44-char cues
-    (same splitting as the video subtitles) and distributed proportionally
-    across the scene's span in the cut GIF.
+    the narration uses: one cue per sentence, wrapped for display (same cueing
+    as the video subtitles) and distributed across the scene's span in the cut
+    GIF.
     """
     sys.path.insert(0, str(ROOT))
-    from build_video import _sentences, _wrap
+    from build_video import _cue, _sentences
 
     cfg = json.loads((ROOT / "scenes.json").read_text(encoding="utf-8"))
     durs = json.loads((ROOT / "work" / "durations.json").read_text(encoding="utf-8"))
@@ -888,7 +888,7 @@ def gif_subs(args: argparse.Namespace) -> None:
         t_cursor = c0
         for sent, weight in zip(sents, weights):
             d = (c1 - c0) * weight / total
-            for piece, pa, pb in _wrap(sent, t_cursor, t_cursor + d):
+            for piece, pa, pb in _cue(sent, t_cursor, t_cursor + d):
                 cues.append((pa, max(pb, pa + 0.9), piece))
             t_cursor += d
     out = Path(args.frames) / args.out

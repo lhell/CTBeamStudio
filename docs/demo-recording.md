@@ -117,7 +117,13 @@ python media\demo\record_screen.py encode --frames media\demo\work\rec-final\fra
 KEEP); `gif-subs` writes `list_cut.srt` with the same cues the narration
 uses, timed onto the cut timeline (the GIF is silent — the cues pace the
 reader); `encode --subs` burns them in with libass, the same style as the
-video's `burn`. `encode` walks the quality ladder (fps 7/1280/256 colors
+video's `burn`. If the `--keep` ranges are no longer at hand, derive them
+from the cut list: the cut keeps whole frames, so the kept raw ranges are the
+merged raw spans of the frames named in `list_cut.txt` (match occurrences in
+order — deduplicated frames repeat a name). Cue alignment is then off by at
+most one frame.
+
+`encode` walks the quality ladder (fps 7/1280/256 colors
 first, size budget 32 MB, never below 960 px width or 192 colors) with
 `palettegen/paletteuse + sierra2_4a + diff_mode=rectangle` — delta
 compression on the mostly static dark UI is cheap, so the first step
@@ -176,7 +182,9 @@ python media\demo\build_video.py burn        # hardsub copy (browsers ignore sof
    boundary (extract with ffmpeg, read them).
 2. Audio: `volumedetect` mean around −16 to −20 dB, no clipping.
 3. `.srt` cue boundaries land on the right sentences (they are aligned
-   sentence-by-sentence from the TTS word counts of `spoken`).
+   sentence-by-sentence from the TTS word counts of `spoken`), and every cue
+   holds a complete sentence — wrapped to <=60-char lines inside the cue, never
+   cut into a fragment of one.
 4. Burned copy shows subtitles without player toggles.
 5. README still renders the GIF at `width="960"`.
 

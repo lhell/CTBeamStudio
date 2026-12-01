@@ -24,6 +24,7 @@ import json
 import re
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 import imageio_ffmpeg
@@ -258,8 +259,6 @@ def render_frames(scenes: list[dict], out: Path) -> None:
 
 def render_cards(scenes: list[dict], out: Path, cfg: dict) -> None:
     """Animatic: one caption card per scene, timed to its VO clip."""
-    import textwrap
-
     from PIL import ImageFont
 
     font_path = "C:/Windows/Fonts/segoeui.ttf"
@@ -334,31 +333,20 @@ def render_audio(scenes: list[dict], out: Path) -> None:
 
 
 def _sentences(text: str) -> list[str]:
-    return [p for p in re.split(r"(?<=[.!?:])\s+", text.strip()) if p]
+    """Split into sentences. A colon does not end one: "Results: A, B, C"
+    stays a single sentence, because cutting it there leaves a one-word bit."""
+    return [p for p in re.split(r"(?<=[.!?])\s+", text.strip()) if p]
 
 
-def _wrap(text: str, a: float, b: float) -> list[tuple[str, float, float]]:
-    """Split a long line into <=44 char cues, sharing the time by characters."""
-    words = text.split()
-    lines, cur = [], ""
-    for w in words:
-        if cur and len(cur) + 1 + len(w) > 44:
-            lines.append(cur)
-            cur = w
-        else:
-            cur = f"{cur} {w}".strip()
-    if cur:
-        lines.append(cur)
-    if len(lines) == 1:
-        return [(text, a, b)]
-    span = b - a
-    total = sum(len(x) for x in lines) or 1
-    out, t = [], a
-    for line in lines:
-        d = span * len(line) / total
-        out.append((line, t, t + d))
-        t += d
-    return out
+def _cue(text: str, a: float, b: float) -> list[tuple[str, float, float]]:
+    """One cue per sentence, never a piece of one.
+
+    The sentence is wrapped into display lines (<=60 chars) that the player
+    and libass show as-is, and stays on screen for its whole span: the reader
+    gets a complete thought, not the tail of one.
+    """
+    lines = textwrap.wrap(" ".join(text.split()), width=60) or [text]
+    return [("\n".join(lines), a, b)]
 
 
 def subtitles(scenes: list[dict], out: Path) -> None:
@@ -401,7 +389,7 @@ def subtitles(scenes: list[dict], out: Path) -> None:
                 t += d
 
         for sent, (a, b) in zip(sents, spans):
-            for piece, pa, pb in _wrap(sent, a, b):
+            for piece, pa, pb in _cue(sent, a, b):
                 cues.append((pa + s["audio_at"], pb + s["audio_at"], piece))
 
     with out.open("w", encoding="utf-8") as f:

@@ -4,38 +4,37 @@ This guide covers all installation options for CTBeamStudio.
 
 ## Which option should I choose?
 
-**Recommendation: the conda env from `environment.yml` (Option 3a).** It is the
+**Recommendation: the conda env from `environment.yml` (Option 2a).** It is the
 only route that is validated end to end here: Python 3.11, conda-forge's
 `parallelproj` 1.10.x with CPU kernels, working forward projection, and the full
-suite green (zero skipped; current count in [AGENTS.md](AGENTS.md)). Forward projection is the point of this
-tool, so a pip-only install gives you most of the UI but not its core feature.
+suite green (zero skipped; current count in [AGENTS.md](../AGENTS.md)). Forward projection is the point of this
+tool, so install through conda rather than a viewer-only setup.
 
 | Situation | Pick |
 |---|---|
-| Developing this repo, or need working forward projection | **Option 3a** (Miniforge + `environment.yml`) |
+| Developing this repo, or need working forward projection | **Option 2a** (Miniforge + `environment.yml`) |
 | Want a GPU | [GPU setup](#gpu-setup-nvidia-read-before-you-start) below — GPU projection is **not** in the tested baseline yet; use the CPU env for a green suite |
 | No Python tooling, just want to look at the app | Option 1, Docker `full` (`slim` is viewer-only) |
-| Viewer only, no projection | Option 2, pip/venv |
 
-If you do not have conda yet, install Miniforge (Option 3a) rather than
+If you do not have conda yet, install Miniforge (Option 2a) rather than
 Miniconda: it defaults to conda-forge, which is where `parallelproj` lives, and
 it works on networks where `repo.anaconda.com` is unreachable. Docker is a
 good delivery format, but it is not required on the machine running the app
 if you can build with conda directly.
 
 > **Working on this repo? Use the conda env.** All development commands — the
-> app, the test suite, and the lint tools — run inside the conda env `ct-viewer`.
-> See [AGENTS.md](AGENTS.md) for the agent-facing rules and
-> [docs/local-environment.md](docs/local-environment.md) for this workstation's
-> exact paths. The pip/venv option below is for running the viewer only; it
-> cannot run the parallelproj forward projection or the full test suite.
+> app, the test suite, and the lint tools — run inside the conda env `ctbeamstudio`.
+> See [AGENTS.md](../AGENTS.md) for the agent-facing rules and
+> [docs/local-environment.md](local-environment.md) for this workstation's
+> exact paths. There is deliberately no pip-only option in this guide: without
+> parallelproj the forward projection silently returns zeros.
 
 ## Prerequisites
 
 - **Python 3.11 for the validated conda env.** The validated dependency is
   `parallelproj` **1.10.x** (the app imports `parallelproj.projectors`), paired
-  with `libparallelproj` 1.10.x. Python 3.12+ is fine for the pip viewer-only
-  route; `parallelproj` 2.x requires Python >= 3.12, but 2.x needs a different
+  with `libparallelproj` 1.10.x. Python 3.12+ is fine if you skip forward
+  projection; `parallelproj` 2.x requires Python >= 3.12, but 2.x needs a different
   library generation (`parallelproj-core`/`libparallelproj` 2.0.x) and is not
   the tested baseline — see
   [GPU setup](#gpu-setup-nvidia-read-before-you-start). Pinning **1.3.x** does
@@ -48,9 +47,9 @@ if you can build with conda directly.
 
 ### Option 1: Docker (Recommended for quick setup)
 
-> Release tagging and registry conventions: see [docs/versioning.md](docs/versioning.md).
+> Release tagging and registry conventions: see [docs/versioning.md](versioning.md).
 > Handing the image to someone who does not develop this project? Use
-> [docs/customer-docker-guide.md](docs/customer-docker-guide.md) instead — it
+> [docs/customer-docker-guide.md](customer-docker-guide.md) instead — it
 > covers loading the image, mounting data, and troubleshooting without any
 > Python or conda.
 
@@ -82,28 +81,7 @@ bulk, see the Dockerfile header).
 
 ---
 
-### Option 2: pip (Local installation)
-
-```bash
-# Clone the repository
-git clone https://github.com/lhell/CTBeamStudio.git
-cd CTBeamStudio
-
-# Create and activate virtual environment
-python -m venv venv
-venv\Scripts\activate  # Windows
-# or: source venv/bin/activate  # Linux/Mac
-
-# Install in development mode
-pip install -e .
-
-# Run the app
-streamlit run src/visualization/app.py
-```
-
----
-
-### Option 3: Conda (Required for parallelproj forward projection)
+### Option 2: Conda (Required for parallelproj forward projection)
 
 parallelproj is **not available on PyPI** — it ships compiled kernels and must
 be installed from conda-forge. Without it the app still runs, but
@@ -112,14 +90,14 @@ be installed from conda-forge. Without it the app still runs, but
 > **Start with the CPU env.** `environment.yml` pins Python 3.11,
 > `parallelproj`/`libparallelproj` **1.10.x** CPU builds and CPU PyTorch. That
 > is the combination the test suite is validated on (zero skipped; current count
-> in [AGENTS.md](AGENTS.md)). If
+> in [AGENTS.md](../AGENTS.md)). If
 > you have an NVIDIA GPU, read
 > [GPU setup](#gpu-setup-nvidia-read-before-you-start) *before* running an
 > unpinned `conda install ... pytorch cuda-toolkit`: the solver can pick
 > `parallelproj` 2.x, which is a different, untested dependency combination
 > here.
 
-#### Option 3a: Miniforge (recommended — conda-forge by default)
+#### Option 2a: Miniforge (recommended — conda-forge by default)
 
 [Miniforge](https://github.com/conda-forge/miniforge) is a minimal conda
 distribution hosted on GitHub that defaults to the conda-forge channel. Prefer
@@ -139,7 +117,7 @@ bash Miniforge3-Linux-x86_64.sh -b -p "$HOME/miniforge3"
 #    Installs the app with the dev extra, which includes nibabel, so the whole
 #    suite runs with zero skips.
 conda env create -f environment.yml
-conda activate ct-viewer
+conda activate ctbeamstudio
 
 # 4. Run the app
 streamlit run src/visualization/app.py
@@ -148,7 +126,7 @@ streamlit run src/visualization/app.py
 python -m pytest -q -rs
 ```
 
-#### Option 3b: Using environment.yml with Miniconda
+#### Option 2b: Using environment.yml with Miniconda
 
 ```bash
 # Install Miniconda if not present:
@@ -156,17 +134,17 @@ python -m pytest -q -rs
 
 # Create environment from yml
 conda env create -f environment.yml
-conda activate ct-viewer
+conda activate ctbeamstudio
 ```
 
-#### Option 3c: Manual conda install
+#### Option 2c: Manual conda install
 
 Run the `pip install` from the **repository root** (the directory containing
 `pyproject.toml`), not from its parent:
 
 ```bash
-conda create -n ct-viewer python=3.11 -y
-conda activate ct-viewer
+conda create -n ctbeamstudio python=3.11 -y
+conda activate ctbeamstudio
 
 # CPU-only (no NVIDIA GPU). Pin the 1.10.x pair: the app imports
 # parallelproj.projectors, which older 1.3.x builds do not provide. Plain
@@ -203,8 +181,8 @@ env instead of layering GPU packages onto the CPU one:
    then the app from the repo root:
 
    ```bash
-   conda create -n ct-viewer python=3.11 -y
-   conda activate ct-viewer
+   conda create -n ctbeamstudio python=3.11 -y
+   conda activate ctbeamstudio
    conda install -c conda-forge python=3.11 \
      "parallelproj=1.10.2" "libparallelproj=1.10.2=cuda130*" \
      pytorch cuda-toolkit -y
@@ -245,7 +223,7 @@ Four install traps seen in a real GPU setup:
 > **GPU status (2026-11-19): verified on 8× RTX A6000.** A fresh 1.10.2 /
 > `libparallelproj 1.10.2=cuda129` env installs and imports cleanly, sees all 8
 > devices, and the suite is green with zero skipped there (current count in
-> [AGENTS.md](AGENTS.md)). The projector crash
+> [AGENTS.md](../AGENTS.md)). The projector crash
 > from audit finding #1 (`np.asarray` on CUDA LOR tensors) is fixed in
 > **T-08-01**: every tensor crosses one explicit `.detach().cpu().numpy()`
 > boundary, and host numpy selects parallelproj's hybrid route, which runs the
@@ -256,7 +234,7 @@ Four install traps seen in a real GPU setup:
 > `CUDA_VISIBLE_DEVICES=""` the same suite still passes with zero skips, confirming the
 > OpenMP fallback for 1.10.2. Both the CPU env from `environment.yml` and this
 > GPU env are now validated baselines (zero skipped; current count in
-> [AGENTS.md](AGENTS.md)). Before the fix
+> [AGENTS.md](../AGENTS.md)). Before the fix
 > the GPU suite was 370 passed / 20 failed; in the earlier 2.0.2/cuda130 env it
 > was 340 / 19, and hiding CUDA made it worse (336 / 23). See **T-08-01** and
 > `docs/superpowers/specs/2026-11-19-gpu-forward-projection-design.md`.
@@ -293,8 +271,8 @@ setup for the conda env:
 powershell -ExecutionPolicy Bypass -File scripts\install_desktop_shortcut.ps1
 ```
 
-It creates `CTBeamStudio.lnk` on your desktop, pointing at `run_app.cmd` with
-`--server.headless false`, so a double-click activates `ct-viewer`, starts the
+It creates `CTBeamStudio.lnk` on your desktop, pointing at `scripts\run_app.cmd` with
+`--server.headless false`, so a double-click activates `ctbeamstudio`, starts the
 server on port 8501 and opens `http://localhost:8501` in your default browser.
 It also writes `%USERPROFILE%\.streamlit\credentials.toml` if that file is
 missing: with `headless = false` Streamlit otherwise stops at its first-run
@@ -344,7 +322,7 @@ python -c "import streamlit; import pydicom; import plotly; print('OK')"
 ```
 
 For a source checkout, the full check is `python -m pytest -q -rs` from the
-activated env: expect zero skips (current count in [AGENTS.md](AGENTS.md)).
+activated env: expect zero skips (current count in [AGENTS.md](../AGENTS.md)).
 
 ---
 
@@ -360,10 +338,10 @@ GitHub instead — it is conda-compatible and defaults to conda-forge.
 
 ### "parallelproj is not installed in this environment"
 The app is running on a plain pip/venv interpreter. parallelproj only exists on
-conda-forge, so create and activate the `ct-viewer` env (Option 3) and start
+conda-forge, so create and activate the `ctbeamstudio` env (Option 2) and start
 Streamlit from it:
 ```bash
-conda activate ct-viewer
+conda activate ctbeamstudio
 python -c "from parallelproj.projectors import ListmodePETProjector; print('OK')"
 streamlit run src/visualization/app.py
 ```
@@ -373,7 +351,7 @@ Check the build string: `conda list parallelproj libparallelproj`. Builds such
 as `1.3.2=cuda11.1h1234567*` ship C libs only and have no Python module; the
 1.3.x Python-binding builds also lack `parallelproj.projectors`. Rebuild the
 env with the **1.10.x** pair and a matching `libparallelproj` (see
-[Option 3c](#option-3c-manual-conda-install)). Also make sure you are in the
+[Option 2c](#option-2c-manual-conda-install)). Also make sure you are in the
 activated env — a bare interpreter will not see it.
 
 ### `AttributeError: module 'parallelproj' has no attribute 'cuda_present'`
@@ -468,7 +446,7 @@ without any warning, so it looks like it worked. Use conda:
 
 **CPU-only (no GPU required):**
 ```bash
-conda activate ct-viewer
+conda activate ctbeamstudio
 conda install -c conda-forge \
   "parallelproj=1.10.*" "libparallelproj=1.10.*=*cpu*" "pytorch=*=cpu*"
 ```
@@ -537,7 +515,7 @@ docker save ctbeamstudio:1.0.0 -o ctbeamstudio-1.0.0-full.tar   # on your machin
 docker load -i ctbeamstudio-1.0.0-full.tar                     # on the target machine
 ```
 
-Full instructions: [docs/customer-docker-guide.md](docs/customer-docker-guide.md).
+Full instructions: [docs/customer-docker-guide.md](customer-docker-guide.md).
 
 ### Check container logs
 

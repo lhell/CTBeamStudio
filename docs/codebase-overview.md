@@ -66,7 +66,7 @@ The conceptual coordinate-frame definition lives in
 | `tests/` (root) | 2 + `conftest.py` | Dummy measurement and phantom tests; shared `sys.path` setup |
 
 Run the **whole** suite with `python -m pytest -q -rs` inside the conda env
-`ct-viewer`. The `-rs` flag makes skips visible; a skipped test is treated as a
+`ctbeamstudio`. The `-rs` flag makes skips visible; a skipped test is treated as a
 defect in this repo. Current pass counts are kept in a single place — see the
 Test bar in `AGENTS.md` — not duplicated here.
 
@@ -82,14 +82,14 @@ counts fail the build (T-13-07).
 
 | Entry point | What it does |
 |-------------|--------------|
-| `run_app.cmd` (repo root) | Activates the `ct-viewer` conda env, then starts Streamlit — the recommended way, because `parallelproj` lives only on conda-forge |
+| `scripts/run_app.cmd` | Activates the `ctbeamstudio` conda env, then starts Streamlit — the recommended way, because `parallelproj` lives only on conda-forge |
 | `scripts/run-local.ps1` | Starts Streamlit in a background PowerShell job and opens `http://localhost:8501` |
 | `scripts/run-local.bat` | Same convenience launcher for `cmd`: starts Streamlit and opens the browser |
 
-The `scripts/run-local.*` launchers call bare `python`; activate `ct-viewer`
-first (or use `run_app.cmd`) or forward projection will silently return zeros.
+The `scripts/run-local.*` launchers call bare `python`; activate `ctbeamstudio`
+first (or use `scripts/run_app.cmd`) or forward projection will silently return zeros.
 
 Lint scope differs between local runs and CI — see the
-[CI/CD Checks section](../LINTING.md#cicd-checks) before pushing. Installation
+[CI/CD Checks section](LINTING.md#cicd-checks) before pushing. Installation
 variants and the Docker image are described in
-[`INSTALLATION.md`](../INSTALLATION.md).
+[`INSTALLATION.md`](INSTALLATION.md).

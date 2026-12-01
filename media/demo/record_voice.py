@@ -4,7 +4,7 @@ Reads scenes.json, writes one MP3 per scene plus word-boundary timing, then
 prints the measured durations. Audio is the pacing clock for the video build,
 so this runs before any frame is touched.
 
-Run inside the ct-viewer env:
+Run inside the ctbeamstudio env:
     python media/demo/record_voice.py
 """
 

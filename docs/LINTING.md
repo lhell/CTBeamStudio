@@ -5,12 +5,12 @@ exactly** — it matches the project's tooling and avoids reformat churn.
 
 ## Run order (MUST follow)
 
-Run **inside the conda env `ct-viewer`**. Every tool below is installed there via
+Run **inside the conda env `ctbeamstudio`**. Every tool below is installed there via
 the `dev` extra, so there is one interpreter for lint and one for tests — no
 system/conda split.
 
 ```powershell
-cmd /c "call C:\Users\hellwege\miniforge3\Scripts\activate.bat ct-viewer && python -m flake8 . --ignore=F841,E501,E402,F541,F401,W503,E203 && python -m black . && python -m isort ."
+cmd /c "call C:\Users\hellwege\miniforge3\Scripts\activate.bat ctbeamstudio && python -m flake8 . --ignore=F841,E501,E402,F541,F401,W503,E203 && python -m black . && python -m isort ."
 ```
 
 > **Windows/UTF-8:** this repo contains emoji and `→` in source and tests. With the
@@ -57,7 +57,7 @@ python -m isort .
 
 ## Tool availability
 
-`flake8`, `black`, and `isort` are installed **inside the conda env `ct-viewer`**
+`flake8`, `black`, and `isort` are installed **inside the conda env `ctbeamstudio`**
 (they come from the `dev` extra that `environment.yml` pip-installs). Use that env
 for linting as well as for tests; do not reach for a separate system interpreter.
 

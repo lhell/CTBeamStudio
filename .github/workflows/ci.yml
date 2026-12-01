@@ -63,7 +63,7 @@ jobs:
           python-version: '3.11'
           channels: conda-forge
           channel-priority: strict
-          activate-environment: ct-viewer
+          activate-environment: ctbeamstudio
           use-mamba: true
       - name: Install parallelproj and torch (CPU-only)
         shell: bash -el {0}

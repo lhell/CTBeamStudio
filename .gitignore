@@ -29,6 +29,7 @@ Thumbs.db
 
 # Python
 __pycache__/
+.pytest_cache/
 *$py.class
 *.so
 .Python
@@ -42,8 +43,11 @@ venv/
 *.swp
 *.swo
 
-# Streamlit
-.streamlit/secrets.toml
+# Streamlit local config (untracked: per-machine, not part of the project)
+.streamlit/
+
+# Agent configuration (untracked: machine-local skills/settings)
+.opencode/
 
 # Logs
 *.log
@@ -54,7 +58,7 @@ venv/
 # Generated voiceover artifacts (TTS clips, frame timelines, silent renders)
 media/demo/work/
 
-# Voiceover build outputs: regenerable from scenes.json + ctbeam_demo.gif, and
+# Voiceover build outputs: regenerable from scenes.json + media/demo/ctbeam_demo.gif, and
 # rewriting a 5 MB blob on every re-render would bloat history
 media/demo/*.mp4
 media/demo/*.srt

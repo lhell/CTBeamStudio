@@ -1,6 +1,6 @@
 """End-to-end workflow: measured sinogram -> forward projection -> metrics.
 
-Requires ``parallelproj`` (run inside the ``ct-viewer`` conda environment).
+Requires ``parallelproj`` (run inside the ``ctbeamstudio`` conda environment).
 The test is skipped automatically when parallelproj is not installed.
 """
 

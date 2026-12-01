@@ -11,15 +11,15 @@ only, so completion markers cannot drift here.
 |------|---------|
 | [`README.md`](../README.md) | Public entry point: purpose, quick start, workflow |
 | [`AGENTS.md`](../AGENTS.md) | Agent rules: mandatory conda env, commands, hard rules, test bar |
-| [`LINTING.md`](../LINTING.md) | Lint order (flake8 → black → isort) and project ignore set |
-| [`INSTALLATION.md`](../INSTALLATION.md) | Docker, pip viewer-only and conda installation (parallelproj) |
-| [`SECURITY.md`](../SECURITY.md) | Security policy |
 
 ## Core docs
 
 | File | Purpose |
 |------|---------|
 | [`README.md`](README.md) | This index |
+| [`INSTALLATION.md`](INSTALLATION.md) | Docker and conda installation (parallelproj) |
+| [`LINTING.md`](LINTING.md) | Lint order (flake8 → black → isort) and project ignore set |
+| [`SECURITY.md`](SECURITY.md) | Security policy |
 | [`plan.md`](plan.md) | Implementation plan and task ledger (English) |
 | [`codebase-overview.md`](codebase-overview.md) | Module map: backend API, UI modules, test suite, local launchers |
 | [`actions.md`](actions.md) | Per-session FIFO queue for long-running UI actions |

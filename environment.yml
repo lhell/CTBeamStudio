@@ -5,7 +5,7 @@
 #
 # Usage (Miniforge or Miniconda, CPU-only):
 #   conda env create -f environment.yml
-#   conda activate ct-viewer
+#   conda activate ctbeamstudio
 #
 # NVIDIA GPU variant (after creating the env above):
 #   conda install -c conda-forge parallelproj pytorch cuda-toolkit -y
@@ -14,7 +14,7 @@
 # no NVIDIA GPU. On a GPU machine the last line can be swapped for the GPU
 # variant; the app detects either at runtime.
 
-name: ct-viewer
+name: ctbeamstudio
 channels:
   - conda-forge
   - nodefaults

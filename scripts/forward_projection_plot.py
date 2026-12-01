@@ -1,6 +1,6 @@
 """Visual test for forward_project: volume + 0° projection in world orientation.
 
-Run this from PyCharm with the ``ct-viewer`` conda environment, which has
+Run this from PyCharm with the ``ctbeamstudio`` conda environment, which has
 parallelproj installed. It builds a small 4-region test volume,
 forward-projects it at 0°, and displays both with matplotlib using correct
 *world* axes (x / y / z), plus the source and detector positions of the beam.
@@ -21,7 +21,7 @@ is the detector image seen with:
     - horizontal axis = ``y`` (transaxial, ``-y`` on the left, ``+y`` right),
     - vertical axis   = ``z`` (axial, ``-z`` at the bottom, ``+z`` at top).
 
-Requires: numpy, matplotlib, parallelproj (in ct-viewer env).
+Requires: numpy, matplotlib, parallelproj (in ctbeamstudio env).
 """
 
 import argparse
@@ -87,7 +87,7 @@ def main() -> None:
     print(f"LOR geometry device: {'cuda' if use_cuda else 'cpu'}")
     if not PARALLELPROJ_AVAILABLE:
         print(
-            "WARNING: parallelproj not installed. Use the ct-viewer conda "
+            "WARNING: parallelproj not installed. Use the ctbeamstudio conda "
             "environment to see a real projection."
         )
 

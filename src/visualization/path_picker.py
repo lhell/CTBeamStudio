@@ -1,6 +1,6 @@
 """Native folder/file picker dialogs for the locally-run app.
 
-The app is started with ``run_app.cmd`` on the user's machine, so a
+The app is started with ``scripts/run_app.cmd`` on the user's machine, so a
 server-side dialog opens on the user's screen. Every call creates and
 destroys its own hidden Tk root: Streamlit runs scripts in a non-main
 thread, and a fresh root per call is the pattern that stays stable there.

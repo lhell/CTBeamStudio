@@ -1,6 +1,6 @@
 # Updating the demo GIF and the narrated demo video
 
-How to re-record `ctbeam_demo.gif` and rebuild the narrated
+How to re-record `media/demo/ctbeam_demo.gif` and rebuild the narrated
 `media/demo/ctbeam_demo_voiceover.mp4` when the UI has grown new features.
 This is the operational guide; the two 2026-11-17 plan documents
 (`docs/superpowers/plans/2026-11-17-demo-gif-generation.md` and
@@ -26,7 +26,7 @@ Pipeline order:
 storyboard change?  ->  record_screen.py record   ->  frames + list.txt + meta.json (marks)
                     ->  record_screen.py cut      ->  frames/list_cut.txt (waits dropped)
                     ->  record_screen.py gif-subs ->  frames/list_cut.srt (cues on the cut timeline)
-                    ->  record_screen.py encode   ->  ctbeam_demo.gif  (repo root)
+                    ->  record_screen.py encode   ->  media/demo/ctbeam_demo.gif
                     ->  pin rec_t0/t1 in scenes.json (from meta.json marks + sheets)
                     ->  record_voice.py           ->  work/voice/*.mp3 + words.json
                     ->  build_video.py preview    ->  animatic check (cards, no screencast)
@@ -36,17 +36,17 @@ storyboard change?  ->  record_screen.py record   ->  frames + list.txt + meta.j
 
 ## Prerequisites
 
-- Everything runs **inside the conda env `ct-viewer`** (same activation rule
+- Everything runs **inside the conda env `ctbeamstudio`** (same activation rule
   as tests: `cmd /c "call C:\Users\hellwege\miniforge3\Scripts\activate.bat
-  ct-viewer && ..."`).
-- Tooling deps, installed into `ct-viewer` but **not** in `pyproject.toml`
+  ctbeamstudio && ..."`).
+- Tooling deps, installed into `ctbeamstudio` but **not** in `pyproject.toml`
   (they are demo tooling, not project dependencies):
   `pip install edge-tts imageio-ffmpeg websocket-client`.
   `imageio_ffmpeg`'s bundled ffmpeg does all encoding — no system ffmpeg
   needed.
 - Microsoft Edge at the well-known install path (or `--edge-path`).
 - The app running: `python -m streamlit run src/visualization/app.py
-  --server.headless true --server.port 8501` (or `run_app.cmd`).
+  --server.headless true --server.port 8501` (or `scripts/run_app.cmd`).
 - **Warm demo caches**: the first demo-phantom load forward-projects the
   whole phantom (~13-23 s for the head). Pre-warm once so the recording
   shows the fast path users get afterwards:
@@ -110,7 +110,7 @@ queue poll). The GIF should loop the workflow, not the waiting:
 ```powershell
 python media\demo\record_screen.py cut --frames media\demo\work\rec-final\frames --keep "0-46.5,70.9-94.5,103.5-110.5,116.6-118.49"
 python media\demo\record_screen.py gif-subs --frames media\demo\work\rec-final\frames --keep "0-46.5,70.9-94.5,103.5-110.5,116.6-118.49"
-python media\demo\record_screen.py encode --frames media\demo\work\rec-final\frames --list list_cut.txt --subs list_cut.srt --out ctbeam_demo.gif
+python media\demo\record_screen.py encode --frames media\demo\work\rec-final\frames --list list_cut.txt --subs list_cut.srt --out media\demo\ctbeam_demo.gif
 ```
 
 `cut` writes `list_cut.txt` (seconds ranges of the recording timeline to
@@ -124,7 +124,7 @@ compression on the mostly static dark UI is cheap, so the first step
 normally wins (~4-8 MB). The narrated video applies its own, finer trims
 via scenes.json.
 
-QA the GIF before replacing the repo-root file: width ≥ 960, 16:9-ish,
+QA the GIF before replacing the tracked file: width ≥ 960, 16:9-ish,
 frame count plausible for the tour, and 5 spot-checked frames (start, 2D,
 3D overlay, sinogram, results) legible and untranslated.
 
@@ -182,8 +182,8 @@ python media\demo\build_video.py burn        # hardsub copy (browsers ignore sof
 
 ## Git rules
 
-- Tracked: `media/demo/*.py`, `media/demo/scenes.json`, `ctbeam_demo.gif`
-  (repo root), this doc.
+- Tracked: `media/demo/*.py`, `media/demo/scenes.json`,
+  `media/demo/ctbeam_demo.gif`, this doc.
 - Gitignored: `media/demo/work/`, `media/demo/*.mp4`, `media/demo/*.srt` —
   regenerable build outputs; README cannot link the MP4 (publish as a
   release asset if it should ship to users).

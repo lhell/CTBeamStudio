@@ -9,14 +9,14 @@ docs/demo-recording.md.
 Pipeline position::
 
     record_screen.py record   ->  work/rec-<ts>/frames + list.txt (+ marks)
-    record_screen.py encode   ->  ctbeam_demo.gif
+    record_screen.py encode   ->  ctbeam_demo.gif (in this directory)
     record_voice.py + build_video.py  ->  the narrated MP4
 
-Usage (inside the ct-viewer env, app running on localhost:8501):
+Usage (inside the ctbeamstudio env, app running on localhost:8501):
 
     python media/demo/record_screen.py record                 # demo storyboard
     python media/demo/record_screen.py record --storyboard smoke
-    python media/demo/record_screen.py encode --frames media/demo/work/rec-<ts> --out ctbeam_demo.gif
+    python media/demo/record_screen.py encode --frames media/demo/work/rec-<ts> --out media/demo/ctbeam_demo.gif
 
 How it works: the recorder drives a headless Edge via the DevTools protocol.
 One websocket carries the choreography (main thread), a second one feeds the
@@ -1006,7 +1006,7 @@ def main() -> int:
         default=None,
         help="srt to burn into the GIF (e.g. list_cut.srt, next to the list)",
     )
-    enc_p.add_argument("--out", default=str(ROOT.parent.parent / "ctbeam_demo.gif"))
+    enc_p.add_argument("--out", default=str(ROOT / "ctbeam_demo.gif"))
 
     args = ap.parse_args()
     if args.cmd == "record":

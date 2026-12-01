@@ -1,6 +1,6 @@
 """End-to-end check: a real forward projection must produce non-zero data.
 
-Run inside the activated ct-viewer conda env (parallelproj_c.dll only
+Run inside the activated ctbeamstudio conda env (parallelproj_c.dll only
 resolves there). Not part of the pytest suite: it needs the compiled
 parallelproj backend, which CI installs but a bare checkout does not.
 

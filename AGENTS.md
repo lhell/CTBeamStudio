@@ -22,13 +22,13 @@ Streamlit CT viewer with forward-projection comparison (repo dir: CTOrientationV
 
 ## Environments — the conda env is mandatory
 
-**Every command that imports this project runs inside the conda env `ct-viewer`.**
+**Every command that imports this project runs inside the conda env `ctbeamstudio`.**
 Do not run project code, pytest, or the lint tools with a bare system interpreter.
 
 | Command | Where it runs |
 |---|---|
-| pytest, streamlit, any `import backend.*` / `import visualization.*` | conda env `ct-viewer` |
-| flake8, black, isort | conda env `ct-viewer` (installed via `.[dev]`) |
+| pytest, streamlit, any `import backend.*` / `import visualization.*` | conda env `ctbeamstudio` |
+| flake8, black, isort | conda env `ctbeamstudio` (installed via `.[dev]`) |
 
 `.[dev]` is the only extra needed to run the suite: it includes `nibabel`, so the
 NIfTI tests run instead of skipping. Never install a non-existent extra — pip
@@ -43,34 +43,35 @@ Activate first — every command in this repo assumes it:
 
 ```powershell
 # this machine (see docs/local-environment.md)
-cmd /c "call C:\Users\hellwege\miniforge3\Scripts\activate.bat ct-viewer && python -m pytest -q -rs"
+cmd /c "call C:\Users\hellwege\miniforge3\Scripts\activate.bat ctbeamstudio && python -m pytest -q -rs"
 ```
 
 ```bash
 # POSIX / CI
-conda activate ct-viewer
+conda activate ctbeamstudio
 python -m pytest -q -rs
 ```
 
 Create it from `environment.yml` (`conda env create -f environment.yml`), or use
-`run_app.cmd`, which activates the env and warns if `parallelproj`/`torch` are
-missing. Details: `docs/local-environment.md`, `INSTALLATION.md`.
+`scripts/run_app.cmd`, which activates the env and warns if
+`parallelproj`/`torch` are missing. Details: `docs/local-environment.md`,
+`docs/INSTALLATION.md`.
 
 ## Commands
 - App: `python -m streamlit run src/visualization/app.py --server.headless true --server.port 8501`
-  (or simply `run_app.cmd`)
+  (or simply `scripts/run_app.cmd`)
 - Tests: `python -m pytest -q -rs` — the `-rs` flag is deliberate: it names any
   skip, so a skip is a visible decision rather than silent lost coverage.
-- Lint (this exact order; canonical source `LINTING.md`):
+- Lint (this exact order; canonical source `docs/LINTING.md`):
   1. `python -m flake8 . --ignore=F841,E501,E402,F541,F401,W503,E203`
   2. `python -m black .`
   3. `python -m isort .`
 
 ## Hard rules
-- **Never run project code or tests outside `ct-viewer`.** A system interpreter
+- **Never run project code or tests outside `ctbeamstudio`.** A system interpreter
   silently skips the parallelproj tests instead of running them.
 - **A skipped test is a defect.** The suite must report zero skips, so every test
-  actually runs. If a dependency is missing, install it into `ct-viewer` (or the
+  actually runs. If a dependency is missing, install it into `ctbeamstudio` (or the
   declared extras in `environment.yml`) — do not leave the skip in place. Skip
   guards exist only for environments outside this repo's control (CI installing
   a subset).
@@ -91,7 +92,7 @@ missing. Details: `docs/local-environment.md`, `INSTALLATION.md`.
   (`docs/plan.md`) stay as they are — they document past baselines.
 
 ## Test bar
-- Baseline in `ct-viewer`: **447 passed, 0 skipped**, ~25–90 s depending on disk
+- Baseline in `ctbeamstudio`: **447 passed, 0 skipped**, ~25–90 s depending on disk
   cache (T-92 + T-93 added 29 tests, T-94 to T-97 added 10, T-101 + T-102
   added 2, over the 301 baseline; 1 removed by dropping the correlation
   metric; 2 added for the scan z-offset; T-104 added 5; T-106 added 6
@@ -149,8 +150,8 @@ missing. Details: `docs/local-environment.md`, `INSTALLATION.md`.
   plugin already active in sessions.
 
 ## Pointers
-- `LINTING.md` — lint order, ignore set, known-acceptable findings
-- `INSTALLATION.md` — setup details for all platforms
+- `docs/LINTING.md` — lint order, ignore set, known-acceptable findings
+- `docs/INSTALLATION.md` — setup details for all platforms
 - `docs/local-environment.md` — this workstation's exact paths (Miniforge, env)
 - `docs/data.md` — data access and citation rules
 - `docs/geometry.md` — projection geometry definition

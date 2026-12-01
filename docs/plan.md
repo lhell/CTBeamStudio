@@ -2,7 +2,7 @@
 # CTBeamStudio — Implementation Plan
 
 **Project:** `Res_Indep_CTO` / `src/visualization/`
-**As of:** 2026-11-30
+**As of:** 2026-12-01
 **Start:** Wed, 2026-10-14
 
 ## Guiding Principles
@@ -1177,6 +1177,7 @@ brainstorm → spec → plan).
 | D-27 | 2026-11-26 | A commit contains **only** the files from its own session (`git add <file>`); `git add .` / `git add -A` / `git commit -a` are off-limits | The tree may contain the user's unrelated or half-finished changes — blanket staging drags them in unchecked. `git status --short` before staging is part of the definition of done |
 | D-28 | 2026-11-27 | Public docs get their own phase 13 (`T-13-xx`) instead of being spread across existing phases | No existing phase has docs as its topic; T-104/T-107 were one-offs, not a home for systematic docs hygiene |
 | D-29 | 2026-11-27 (superseded 2026-11-30) | Audit R9 (DE → EN) was deferred until explicit maintainer approval; T-13-08 executed it on 2026-11-30 and the ledger is now English | The maintainer wanted the translation eventually; the audit did not perform it. Approval was given on 2026-11-30, so the German-ledger convention in AGENTS.md was retired; T-/D numbers are unchanged |
+| D-30 | 2026-12-01 | Conda env renamed `ct-viewer` → `ctbeamstudio`; `INSTALLATION.md`, `LINTING.md`, `SECURITY.md` filed under `docs/`; `run_app.cmd` under `scripts/`; demo GIF and storyboard export under `media/demo/`; `.opencode/` and `.streamlit/` untracked | The root should read as project entry points only (README, AGENTS, LICENSE/NOTICE, packaging/build files). Build-critical files stay at the root because tools hardcode them (`pyproject.toml`, `environment.yml`, `Dockerfile`, `.gitignore`, `.dockerignore`); per-machine agent/Streamlit config is local state, not source |
 
 ## Open Questions
 

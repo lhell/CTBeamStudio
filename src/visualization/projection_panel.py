@@ -1486,7 +1486,7 @@ def render_forward_projection_tab(
                 "forward projection would return zeros, so nothing was "
                 "started. Install it via conda-forge (conda install -c "
                 "conda-forge parallelproj) and launch the app from the "
-                "ct-viewer environment, e.g. via run_app.cmd."
+                "ctbeamstudio environment, e.g. via scripts\\run_app.cmd."
             )
         else:
             # The projection axis is the scan's projection count from the

@@ -7,10 +7,10 @@
 #      an email on first start ("Welcome to Streamlit! Email:"). That prompt reads
 #      stdin, so a server started with --server.headless false blocks forever
 #      instead of ever binding port 8501.
-#   2. The desktop shortcut itself, pointing at run_app.cmd with that same flag so
+#   2. The desktop shortcut itself, pointing at scripts\run_app.cmd with that same flag so
 #      Streamlit opens http://localhost:8501 in the user's default browser.
 #
-# The shortcut runs run_app.cmd, which activates the conda env ct-viewer (needed
+# The shortcut runs scripts/run_app.cmd, which activates the conda env ctbeamstudio (needed
 # for parallelproj) -- this script never calls python or streamlit itself.
 #
 # Usage (from anywhere, Windows only):
@@ -19,7 +19,7 @@
 
 [CmdletBinding()]
 param(
-    # Repo root that contains run_app.cmd. Defaults to the parent of this script.
+    # Repo root that contains scripts\run_app.cmd. Defaults to the parent of this script.
     # Resolved in the body: $PSScriptRoot is not reliable inside a param default.
     [string]$RepoPath = '',
 
@@ -39,7 +39,7 @@ if (-not $RepoPath) {
 }
 
 $RepoPath = (Resolve-Path $RepoPath).Path
-$runApp = Join-Path $RepoPath 'run_app.cmd'
+$runApp = Join-Path $RepoPath 'scripts\run_app.cmd'
 if (-not (Test-Path $runApp)) {
     throw "run_app.cmd not found at $runApp - pass -RepoPath <repo root>."
 }
@@ -67,15 +67,15 @@ $lnk = Join-Path $desktop "$Name.lnk"
 $shell = New-Object -ComObject WScript.Shell
 $shortcut = $shell.CreateShortcut($lnk)
 $shortcut.TargetPath = Join-Path $env:SystemRoot 'System32\cmd.exe'
-$shortcut.Arguments = '/c run_app.cmd --server.headless false'
+$shortcut.Arguments = '/c scripts\run_app.cmd --server.headless false'
 $shortcut.WorkingDirectory = $RepoPath
-$shortcut.Description = 'Start CTBeamStudio (conda env ct-viewer) and open http://localhost:8501'
+$shortcut.Description = 'Start CTBeamStudio (conda env ctbeamstudio) and open http://localhost:8501'
 $shortcut.WindowStyle = 7  # minimized: the log keeps running, the browser is the UI
-$icon = Join-Path $env:USERPROFILE 'miniforge3\envs\ct-viewer\python.exe'
+$icon = Join-Path $env:USERPROFILE 'miniforge3\envs\ctbeamstudio\python.exe'
 if (Test-Path $icon) { $shortcut.IconLocation = "$icon,0" }
 $shortcut.Save()
 Write-Host "created  $lnk"
 
 Write-Host ''
-Write-Host "Double-click '$Name' on the desktop: it activates ct-viewer, starts the" -ForegroundColor Green
+Write-Host "Double-click '$Name' on the desktop: it activates ctbeamstudio, starts the" -ForegroundColor Green
 Write-Host 'server on port 8501 and opens http://localhost:8501 in your default browser.' -ForegroundColor Green

@@ -16,7 +16,7 @@ describes a real acquisition.
 the projection geometry, running the forward projection, and comparing simulated vs.
 measured sinograms with MAE/RMSE/SSIM:
 
-<img src="ctbeam_demo.gif" width="960" alt="CTBeamStudio demo — demo phantom, 2D/3D views, geometry, forward projection, sinogram comparison" />
+<img src="media/demo/ctbeam_demo.gif" width="960" alt="CTBeamStudio demo — demo phantom, 2D/3D views, geometry, forward projection, sinogram comparison" />
 
 ## Features
 
@@ -87,7 +87,7 @@ not yet on every push, and `main` has no CI gate for the Docker targets yet.
 
 ## Installation
 
-For detailed installation instructions, see [INSTALLATION.md](INSTALLATION.md).
+For detailed installation instructions, see [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ### Quick Start
 
@@ -113,11 +113,11 @@ streamlit run src/visualization/app.py
 **Local with Conda (required for real forward projection):**
 ```bash
 conda env create -f environment.yml
-conda activate ct-viewer
+conda activate ctbeamstudio
 streamlit run src/visualization/app.py
 ```
 
-On Windows, `run_app.cmd` wraps those steps (it activates `ct-viewer` and warns
+On Windows, `scripts/run_app.cmd` wraps those steps (it activates `ctbeamstudio` and warns
 if parallelproj is missing). Using pip alone is fine for the viewer, but
 "Run Forward Projection" then returns zeros.
 
@@ -128,7 +128,7 @@ once (Windows only):
 powershell -ExecutionPolicy Bypass -File scripts\install_desktop_shortcut.ps1
 ```
 
-It creates the shortcut (running `run_app.cmd --server.headless false`) and, if
+It creates the shortcut (running `scripts/run_app.cmd --server.headless false`) and, if
 missing, `%USERPROFILE%\.streamlit\credentials.toml` — without that file
 Streamlit's first-run email prompt blocks a non-interactive start.
 
@@ -153,7 +153,7 @@ Streamlit's first-run email prompt blocks a non-interactive start.
 
 ## Development
 
-Project code runs in the conda environment `ct-viewer` (parallelproj is conda-forge
+Project code runs in the conda environment `ctbeamstudio` (parallelproj is conda-forge
 only — see [docs/local-environment.md](docs/local-environment.md)):
 
 ```bash
@@ -174,7 +174,7 @@ See [NOTICE](NOTICE) for information about third-party components.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) for our security policy and best practices.
+See [docs/SECURITY.md](docs/SECURITY.md) for our security policy and best practices.
 
 ## Citation
 

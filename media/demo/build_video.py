@@ -4,7 +4,7 @@ The voice is the clock: every scene's picture is stretched (or frozen) to cover
 its narration, never the other way round. See
 docs/superpowers/plans/2026-11-17-demo-voiceover-video.md for the model.
 
-Usage (inside the ct-viewer env):
+Usage (inside the ctbeamstudio env):
 
     # 1. contact sheet to pin scene boundaries (timestamps burned in)
     python media/demo/build_video.py sheet --source <frames dir> --fps 2

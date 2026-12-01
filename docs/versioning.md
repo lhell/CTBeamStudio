@@ -261,5 +261,5 @@ docker push ghcr.io/lhell/ctbeamstudio:1.0.0
 docker inspect --format='{{index .RepoDigests 0}}' ctbeamstudio:1.0.0
 ```
 
-Related: [`INSTALLATION.md`](../INSTALLATION.md) for setup, [`README.md`](../README.md)
+Related: [`INSTALLATION.md`](INSTALLATION.md) for setup, [`README.md`](../README.md)
 for usage.

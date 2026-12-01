@@ -3,7 +3,7 @@
 These tests exercise the real joseph3d line tracer, which requires the
 ``parallelproj`` package. They are skipped automatically when parallelproj is
 not installed (e.g. in the plain development environment on Python 3.13); run
-them inside the ``ct-viewer`` conda environment.
+them inside the ``ctbeamstudio`` conda environment.
 """
 
 import numpy as np

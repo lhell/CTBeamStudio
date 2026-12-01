@@ -5,6 +5,12 @@
 **Contract:** `docs/versioning.md` (rules), this file (the work)
 **Decision (2026-11-17):** the image is called **`ctbeamstudio`**, not `ct-viewer`.
 
+> **Superseded in part (2026-12-01, D-30):** the conda env was renamed
+> `ct-viewer` → `ctbeamstudio`, so the table row and the paragraph below that
+> keep the env at `ct-viewer` no longer describe the current state. The
+> distribution name stays `ct-viewer` as decided here. The rest of this plan
+> (image naming, tag scheme, release automation) is unchanged.
+
 ## Goal
 
 One unambiguous answer to "which image is release 1.0.0?", plus a release

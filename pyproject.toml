@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ct-viewer"
-version = "1.0.0"
+version = "1.1.0"
 description = "A web-based visualization tool for CT orientation and 3D volume rendering"
 readme = "README.md"
 license = {text = "MIT"}

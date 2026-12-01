@@ -3,7 +3,7 @@
 How this project numbers releases, tags commits, builds images, and keeps the two
 systems from drifting apart.
 
-Last reviewed: 2026-11-17 (image renamed to `ctbeamstudio`, T-106).
+Last reviewed: 2026-12-01 (1.1.0 release prepared, T-12-01).
 
 ---
 
@@ -201,11 +201,11 @@ can always retag.
 
 ---
 
-## 9. State of this repository (2026-11-27)
+## 9. State of this repository (2026-12-01)
 
 | Item | State |
 |------|-------|
-| `pyproject.toml` version | `1.0.0` |
+| `pyproject.toml` version | `1.1.0` (release commit prepared 2026-12-01, T-12-01; not yet tagged) |
 | Git release tags | `v1.0.0` (published 2026-11-17, T-106); `archive/MPR` is also a **tag**, not a branch |
 | Local image tags | `ctbeamstudio:slim` (retagged 2026-11-17, T-73/T-106); stale `ct-viewer:latest`, `ct-viewer:v1.0.0` from pre-split builds still on disk |
 | Docker tag convention | use `1.0.0` (no `v`); `v1.0.0` is a git-style spelling |
@@ -216,6 +216,8 @@ can always retag.
 
 Known follow-ups:
 
+- After the `v1.1.0` tag run: record the new digest and the tarball size in the
+  "Published images" row above and in the ledger (T-12-01).
 - Enable immutable tags in the GHCR package settings (manual step, T-106).
 - Close T-105: GHCR push on `main`/PR is still not configured; releases are
   tag-triggered only.

@@ -42,7 +42,7 @@ the mixed notation in the table is intentional. Unstructured new numbers from
 | 9 | Sinogram & measurement data | T-64 – T-66, T-90, T-92, T-93, T-98, T-102 |
 | 10 | Comparison simulated vs. measured | T-67 – T-69 |
 | 11 | App & Viewer (integration, layout, 3D) | T-70, T-82 – T-89, T-94 – T-97, T-99 – T-101, T-103, T-109, T-110, T-11-01 – T-11-15 |
-| 12 | Release Readiness | T-104 – T-107 |
+| 12 | Release Readiness | T-104 – T-107, T-12-01 |
 | 13 | Documentation (public docs & CI consistency) | T-13-01 – T-13-08 |
 | – | Research backlog | T-75 – T-77 |
 
@@ -983,6 +983,18 @@ Next milestone (grilling round of Nov 13, 2026): close the loose ends in deploy/
   - No promise the UI does not deliver (NumPy volumes), no links to untracked files.
   - The test bar in `AGENTS.md` matches the run.
 - **Status:** ✅ Done (Nov 18, 2026) — README reorganized: core feature (simulated vs. measured) first, features by workflow (comparison / forward projection / geometry / viewer / engineering), roadmap → brief status section, usage switched to the three tabs, development section added, NumPy volume promise removed (no UI path). `AGENTS.md`: invented `slow` marker and "7 slow tests deselected" removed, `bash` prerequisite of `test_release_push.py` documented. Run: `362 passed`; the 4 errors in `test_release_push.py` are local (no `bash` on `PATH`), not caused by this change.
+
+### `[x]` T-12-01 — Prepare release 1.1.0 (version bump and doc sync)
+- **Goal:** The tree is in "release 1.1.0" state: one version number everywhere it is pinned, docs that describe the current image updated, and nothing else changed. Tagging and pushing stay a separate, deliberate step (versioning.md §3.1: only released code gets a tag).
+- **Background:** 54 commits landed after `v1.0.0` (2026-11-17), all backwards compatible: action queue (T-109), scan projection count + 3D overlay toggle (T-110), row sinogram with shared level/window, zoom and centre-row default (T-11-01), square comparison views (T-11-03), FP blocked when parallelproj is missing (T-11-04), always-on queue window (T-11-07), sinogram level/window options (T-11-08), zoom persistence (T-11-11), native folder/file dialogs (T-11-12), demo phantom choice (T-11-13), GPU device-independent FP (T-08-01), source z offset (T-08-02), DICOM origin frame (T-01-01). SemVer: MINOR (versioning.md §4).
+- **Files:** `pyproject.toml`, `.github/CITATION.cff`, `README.md`, `docs/INSTALLATION.md`, `docs/customer-docker-guide.md`, `docs/versioning.md`, `docs/plan.md`
+- **Depends on:** T-106 (release workflow), T-11-13, T-11-15
+- **Implementation:**
+  1. `pyproject.toml` and `.github/CITATION.cff` → `1.1.0` (CITATION: `date-released: 2026-12-01`).
+  2. Every place that pins the *current* image → `1.1.0`: README quick start (pull/run), `docs/INSTALLATION.md` (build/save/load), `docs/customer-docker-guide.md` (image line, tarball, pull, run commands, save, troubleshooting, update example). Generic examples in `docs/versioning.md` §1–§5/§11 and the `1.0.0` literals in `tests/unit/test_release_*.py` stay as they are.
+  3. `docs/versioning.md` §9: `pyproject.toml` row → `1.1.0` (prepared, not yet tagged), "Last reviewed" → 2026-12-01, follow-up "record digest + tarball size after the `v1.1.0` run". `1.0.0` stays in the "Published images" row — it is still the image the registry serves.
+- **Acceptance:** `pyproject.toml`, CITATION and every current-facing doc agree on `1.1.0`; `1.0.0` survives only as the published image, the historical ledger entries and the generic examples; `python scripts/check_docs.py` clean; suite green, 0 skips; tree clean before the tag.
+- **Status:** ✅ Done (Dec 01, 2026) — bump + doc sync as above; `scripts/check_docs.py` OK, suite green (current count in `AGENTS.md`), no code change. **Open (manual, by the maintainer):** `git tag -a v1.1.0 -m "CTBeamStudio 1.1.0"` on the release commit, `git push origin main --follow-tags`; the `release.yml` run then builds/pushes the image and fills the digest — record it in `docs/versioning.md` §9 afterwards.
 
 ## Phase 13 — Documentation (Nov 27, 2026)
 

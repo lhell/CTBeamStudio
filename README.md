@@ -93,8 +93,8 @@ For detailed installation instructions, see [docs/INSTALLATION.md](docs/INSTALLA
 
 **Docker (Recommended):** pull the published image, or build it yourself.
 ```bash
-docker pull ghcr.io/lhell/ctbeamstudio:1.0.0
-docker run -p 8501:8501 -v /path/to/dicom:/data:ro ghcr.io/lhell/ctbeamstudio:1.0.0
+docker pull ghcr.io/lhell/ctbeamstudio:1.1.0
+docker run -p 8501:8501 -v /path/to/dicom:/data:ro ghcr.io/lhell/ctbeamstudio:1.1.0
 ```
 The image includes parallelproj and torch, so the forward projection works
 (point the app at `/data` inside the container). Building locally:

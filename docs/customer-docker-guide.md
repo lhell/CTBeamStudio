@@ -4,7 +4,7 @@ This is the operator-facing guide for running CTBeamStudio as a container. It
 assumes no Python, no conda, and no network access after the image is on the
 machine. Everything the app needs is inside the image.
 
-The image to use is **`ctbeamstudio:1.0.0`** — version tags always mean the
+The image to use is **`ctbeamstudio:1.1.0`** — version tags always mean the
 `full` variant, the one with forward projection. `slim` is a local build
 target only and is never published (see [Troubleshooting](#troubleshooting)).
 
@@ -24,13 +24,13 @@ No internet connection is needed after the image has been loaded once.
 **From a tarball** (works offline, no registry account):
 
 ```bash
-docker load -i ctbeamstudio-1.0.0-full.tar.gz
+docker load -i ctbeamstudio-1.1.0-full.tar.gz
 ```
 
 **From the registry** (published on release by `.github/workflows/release.yml`, T-106):
 
 ```bash
-docker pull ghcr.io/lhell/ctbeamstudio:1.0.0
+docker pull ghcr.io/lhell/ctbeamstudio:1.1.0
 ```
 
 Confirm it arrived:
@@ -52,7 +52,7 @@ docker run -d --name ctbeamstudio -p 8501:8501 `
   -v "C:\data\ct:/data:ro" `
   -v ctbeamstudio-cache:/app/data `
   --restart unless-stopped `
-  ctbeamstudio:1.0.0
+  ctbeamstudio:1.1.0
 ```
 
 **Linux / macOS**
@@ -62,7 +62,7 @@ docker run -d --name ctbeamstudio -p 8501:8501 \
   -v /data/ct:/data:ro \
   -v ctbeamstudio-cache:/app/data \
   --restart unless-stopped \
-  ctbeamstudio:1.0.0
+  ctbeamstudio:1.1.0
 ```
 
 | Flag | Why |
@@ -95,7 +95,7 @@ docker stop ctbeamstudio          # stop (data untouched)
 docker start ctbeamstudio         # start again
 docker logs ctbeamstudio          # see what the app printed
 docker rm -f ctbeamstudio         # remove the container
-docker load -i ctbeamstudio-1.0.1-full.tar && \
+docker load -i ctbeamstudio-1.1.0-full.tar && \
   docker rm -f ctbeamstudio &&  # then run the docker run command from step 3
 ```
 
@@ -103,14 +103,14 @@ To ship the image to another machine, export it there (versioned with the
 release number):
 
 ```bash
-docker save ctbeamstudio:1.0.0 -o ctbeamstudio-1.0.0-full.tar
+docker save ctbeamstudio:1.1.0 -o ctbeamstudio-1.1.0-full.tar
 ```
 
 ## Troubleshooting
 
 | Symptom | Cause / fix |
 |---|---|
-| `parallelproj not available. Forward projection will return zeros.` | You are not on the `full` variant. Use the version-tagged image (`ctbeamstudio:1.0.0`); `slim` is a local build target only. |
+| `parallelproj not available. Forward projection will return zeros.` | You are not on the `full` variant. Use the version-tagged image (`ctbeamstudio:1.1.0`); `slim` is a local build target only. |
 | `Ports are not available: 8501` | Something else uses 8501. Map another port: `-p 8502:8501`, then open port 8502. |
 | The DICOM folder path shows no series | Path must be the **container** path (`/data/...`), not `C:\...`. Check the mount with `docker exec ctbeamstudio ls /data`. |
 | `No DICOM files found` | Point at the folder that holds the `.dcm`/`.ima` files directly; the scanner does not descend into subfolders. |

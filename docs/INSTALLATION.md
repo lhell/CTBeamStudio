@@ -505,14 +505,14 @@ the container path (`/data/...`), not the host path.
 
 ```bash
 docker build -t ctbeamstudio:full --target full .
-docker build -t ctbeamstudio:1.0.0 --target full .
+docker build -t ctbeamstudio:1.1.0 --target full .
 ```
 
 ### Hand the image to a non-developer
 
 ```bash
-docker save ctbeamstudio:1.0.0 -o ctbeamstudio-1.0.0-full.tar   # on your machine
-docker load -i ctbeamstudio-1.0.0-full.tar                     # on the target machine
+docker save ctbeamstudio:1.1.0 -o ctbeamstudio-1.1.0-full.tar   # on your machine
+docker load -i ctbeamstudio-1.1.0-full.tar                     # on the target machine
 ```
 
 Full instructions: [docs/customer-docker-guide.md](customer-docker-guide.md).

@@ -218,6 +218,13 @@ Known follow-ups:
 
 - After the `v1.1.0` tag run: record the new digest and the tarball size in the
   "Published images" row above and in the ledger (T-12-01).
+- After the `v1.1.0` tag run: confirm that `latest` really points at `1.1.0`
+  (`docker manifest inspect ghcr.io/lhell/ctbeamstudio:latest`). The alias push
+  is a *tolerated* failure, so a rejected repoint is only a `::warning::` in the
+  run log. If `latest` still resolves to `1.0.0` (immutable tags are
+  package-wide), repoint it manually in the package settings or drop the
+  immutability switch — `latest` must name the newest stable release, and
+  `1.0.0` stays reachable through its own version tag.
 - Enable immutable tags in the GHCR package settings (manual step, T-106).
 - Close T-105: GHCR push on `main`/PR is still not configured; releases are
   tag-triggered only.

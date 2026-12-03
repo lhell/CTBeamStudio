@@ -71,12 +71,13 @@ OCI label instead.
 2. **`latest` is an alias, never an identity.** Tag every release build with both
    the version and `latest`. Never deploy `latest`.
 3. **Version tags are history.** Do not rebuild over an existing version tag.
-   Bump instead. Enable immutable tags in the registry so this is enforced.
-   GHCR's immutable-tags switch is package-wide: it would also reject a
-   repoint of `X.Y` and `latest`, which is by design a repoint. Therefore
-   `scripts/release_push.sh` pushes the aliases first with a *tolerated*
-   failure (warning only) and the version tag `X.Y.Z` last, so a rejected
-   alias can never abort the release identity. Pre-release versions (a `-`
+   Bump instead. That rule is kept by process, not by a registry switch: GHCR's
+   immutable-tags setting is package-wide and would reject the repoint of `X.Y`
+   and `latest`, which exists by design (D-31, 2026-12-03). So the aliases are
+   pushed first with a *tolerated* failure (warning only) and the version tag
+   `X.Y.Z` last, so a rejected alias can never abort the release identity; the
+   version tag is never repointed because the tag scheme does not offer a rerun
+   (a slipped version becomes the next version). Pre-release versions (a `-`
    suffix, e.g. `1.1.0-rc.1`) push the version tag only — `latest` must never
    point at an RC, and `X.Y`-aliases of a suffixed version are bogus.
 4. **Development builds use commit tags**, not version numbers:
@@ -178,8 +179,12 @@ A Docker tag is a pointer that can be repointed. Pushing again to the same tag
 silently replaces the image in the registry, so two machines can pull
 `1.0.0` and receive different code.
 
-- Enable **immutable tags** on the registry (GHCR, Docker Hub and ECR all offer
-  this). Then a second push to `1.0.0` fails and forces a version bump.
+- Enable **immutable tags** on the registry (Docker Hub, ECR, Artifact Registry
+  and GitLab offer this). Then a second push to `1.0.0` fails and forces a
+  version bump. Exception, deliberately: this project does **not** use the
+  GHCR setting, because it is package-wide and would also block the intended
+  `X.Y`/`latest` repoint (D-31). There, the rule "version tags are history"
+  is kept by process (section 3.3).
 - The digest (`sha256:...`) is the only immutable identity. Pull and deploy by
   digest when reproducibility matters.
 
@@ -201,35 +206,29 @@ can always retag.
 
 ---
 
-## 9. State of this repository (2026-12-01)
+## 9. State of this repository (2026-12-03)
 
 | Item | State |
 |------|-------|
-| `pyproject.toml` version | `1.1.0` (release commit prepared 2026-12-01, T-12-01; not yet tagged) |
-| Git release tags | `v1.0.0` (published 2026-11-17, T-106); `archive/MPR` is also a **tag**, not a branch |
+| `pyproject.toml` version | `1.1.0` (released 2026-12-03, T-12-01) |
+| Git release tags | `v1.0.0` (published 2026-11-17, T-106), `v1.1.0` (published 2026-12-03, T-12-01); `archive/MPR` is also a **tag**, not a branch |
 | Local image tags | `ctbeamstudio:slim` (retagged 2026-11-17, T-73/T-106); stale `ct-viewer:latest`, `ct-viewer:v1.0.0` from pre-split builds still on disk |
 | Docker tag convention | use `1.0.0` (no `v`); `v1.0.0` is a git-style spelling |
 | Dockerfile targets | `full` (customer, published) and `slim` (local only) |
-| Published images | `ghcr.io/lhell/ctbeamstudio:1.0.0` (aliases `1.0`, `latest`, all `full`); digest `sha256:c62b760ce38f385199ec0c91be1fd43daecd43eb1441a1a0d62e37d0fa696ee8`; offline asset `ctbeamstudio-1.0.0-full.tar.gz` (735 MB) |
+| Published images | `ghcr.io/lhell/ctbeamstudio:1.1.0` (aliases `1.1`, `latest`, all `full`); digest `sha256:3039f8c2ec2b07ba2bbfba1841a6354d3cc518a9f49ee5566dfe92828bccbf78`; offline asset `ctbeamstudio-1.1.0-full.tar.gz` (751 MB). Previous release still served: `1.0.0` (alias `1.0`), digest `sha256:c62b760c…`, asset 735 MB |
 | CI | `.github/workflows/ci.yml` — data guard, flake8/black/isort, pytest; `.github/workflows/release.yml` — tag build/push + GitHub Release |
-| Container release | automated for `v*.*.*` tags (T-106, first real run 2026-11-17); push on every `main`/PR still open (T-105) |
+| Container release | automated for `v*.*.*` tags (T-106, first real run 2026-11-17; `v1.1.0` run 2026-12-03); push on every `main`/PR still open (T-105) |
 
 Known follow-ups:
 
-- After the `v1.1.0` tag run: record the new digest and the tarball size in the
-  "Published images" row above and in the ledger (T-12-01).
-- After the `v1.1.0` tag run: confirm that `latest` really points at `1.1.0`
-  (`docker manifest inspect ghcr.io/lhell/ctbeamstudio:latest`). The alias push
-  is a *tolerated* failure, so a rejected repoint is only a `::warning::` in the
-  run log. If `latest` still resolves to `1.0.0` (immutable tags are
-  package-wide), repoint it manually in the package settings or drop the
-  immutability switch — `latest` must name the newest stable release, and
-  `1.0.0` stays reachable through its own version tag.
-- Enable immutable tags in the GHCR package settings (manual step, T-106).
 - Close T-105: GHCR push on `main`/PR is still not configured; releases are
   tag-triggered only.
 - Remove or retag the stale local images `ct-viewer:latest` / `ct-viewer:v1.0.0`
   (pre-dates the two-target split; `docker rmi` when no longer needed).
+- The immutable-tags idea from T-106 is **not** in use and contradicts the
+  alias scheme: it is package-wide, so it would reject the intended repoint of
+  `1.1`/`latest` (the `v1.1.0` run repointed both successfully). Immutability
+  comes from the digest, not from a registry switch — see section 7.
 
 ---
 
@@ -248,12 +247,16 @@ Known follow-ups:
    last — see section 3; pre-release tags push the version tag only),
 5. creates the GitHub Release with the resulting digest,
 6. gzips the `docker save` tarball and uploads it as the offline asset when
-   it fits GitHub's 2 GiB release-asset cap (v1.0.0 actual: **735 MB** gz —
-   the 3.05 GiB image compresses well; the cap skip is a fallback only).
+   it fits GitHub's 2 GiB release-asset cap (v1.0.0 actual: **735 MB** gz,
+   v1.1.0: **751 MB** — the 3.05 GiB image compresses well; the cap skip is a
+   fallback only).
 
 The workflow's first real run was `v1.0.0` on 2026-11-17 (T-106): lockstep
-check, image build/push, digest in the release notes, gzip tarball asset.
-The manual procedure in section 5 remains the fallback.
+check, image build/push, digest in the release notes, gzip tarball asset. The
+second run, `v1.1.0` on 2026-12-03 (T-12-01), confirmed the alias path end to
+end: `1.1.0` was live ~160 s after the tag push, and `1.1` plus `latest` were
+repointed to the new digest (`1.0.0` untouched, still reachable). The manual
+procedure in section 5 remains the fallback.
 
 ---
 
